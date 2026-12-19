@@ -29,6 +29,11 @@ DO_SLUG = {
     "경상북도": "gyeongbuk", "경상남도": "gyeongnam", "제주특별자치도": "jeju",
 }
 
+# 검색엔진 소유 확인 태그 (Google Search Console / 네이버 서치어드바이저)
+VERIFY_META = (
+    '<meta name="google-site-verification" content="5sPnUTymWE3XDvnvt8dhxr4hCkepRWbHeUGcq1pkQV4">'
+)
+
 # (슬러그, 이름, 조건) — 목록 페이지는 3곳 이상일 때만 만든다 (빈 페이지 금지)
 FACETS = [
     ("pet", "반려동물 동반", lambda c: c["pets"].startswith("가능")),
@@ -145,7 +150,7 @@ class Renderer:
         robots = '<meta name="robots" content="noindex">' if self.sample else ""
         return f"""<!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}">{robots}
+<title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}">{robots}{VERIFY_META}
 <link rel="canonical" href="{esc(self.base_url + '/' + urllib.parse.quote(rel))}">
 <link rel="stylesheet" href="/assets/style.css">{ld}</head>
 <body><div class="w"><header class="top"><a href="/">⛺ {SITE_NAME}</a><span class="muted">매일 자동 갱신 · {self.today}</span></header>
