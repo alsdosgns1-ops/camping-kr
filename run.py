@@ -41,15 +41,22 @@ def run(site_name, sample=None):
         items, dropped = core.validate(items, prev, site.REQUIRED, 1 if sample else site.MIN_COUNT)
         added, removed, changed = core.diff(prev or [], items)
 
+        # 부가 데이터(사진 갤러리, 날씨): 실패해도 빌드는 계속한다
+        extras, notes = ({}, [])
+        if hasattr(site, "extras"):
+            extras, notes = site.extras(None if sample else os.environ.get(site.KEY_ENV), items)
+
         out = core.DIST / site_name
         shutil.rmtree(out, ignore_errors=True)
-        rels = site.build(items, out, base_url, os.environ.get("COUPANG_URL", ""), sample=bool(sample))
+        rels = site.build(items, out, base_url, os.environ.get("COUPANG_URL", ""), sample=bool(sample), extras=extras)
         core.write_sitemap(out, base_url, rels)
         if not sample:
             core.save_snapshot(site_name, items)
 
         report = (f"{site_name} 빌드 성공\n항목 {len(items)}건 (필드 누락 제외 {dropped}건)\n"
                   f"페이지 {len(rels)}개\n변경: 신규 {len(added)} · 삭제 {len(removed)} · 수정 {len(changed)}")
+        if notes:
+            report += "\n" + "\n".join(notes)
         if added[:5]:
             report += "\n신규: " + ", ".join(a["name"] for a in added[:5])
         code = 0

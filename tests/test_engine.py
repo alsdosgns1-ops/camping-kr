@@ -65,7 +65,13 @@ class BuildTest(unittest.TestCase):
                 self.assertTrue((out / rel / "index.html").exists() if rel.endswith("/") or not rel else True)
             home = (out / "index.html").read_text("utf-8")
             self.assertIn("쿠팡 파트너스 활동의 일환", home)
-            self.assertIn("전국 캠핑장 <em>45곳</em>", home)
+            self.assertIn("전국 캠핑장 45곳", home)
+            self.assertTrue((out / "map" / "index.html").exists())
+            pts = json.loads((out / "assets" / "camps.json").read_text("utf-8"))
+            self.assertEqual(len(pts), 45)
+            self.assertTrue((out / "theme" / "summer" / "index.html").exists())   # 테마 페이지
+            self.assertTrue((out / "facet" / "online" / "index.html").exists())   # 새 조건 페이지
+            self.assertTrue((out / "assets" / "app.js").exists() and (out / "assets" / "style.css").exists())
             sm = (out / "sitemap.xml").read_text("utf-8")
             self.assertEqual(sm.count("<url>"), len(rels))
             self.assertIn("%EA%B0%80%ED%8F%89%EA%B5%B0", sm)  # 가평군, URL 인코딩
@@ -93,6 +99,129 @@ class BuildTest(unittest.TestCase):
             rels = site.build(its, pathlib.Path(d), "https://x.pages.dev")
         self.assertEqual(len(rels), len(set(rels)))  # 같은 주소에 두 번 쓰지 않는다
         self.assertEqual({c["do"] for c in its if "강원" in c["do"]}, {"강원특별자치도"})
+
+
+class FeatureTest(unittest.TestCase):
+    def _build(self, **kw):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        out = pathlib.Path(d.name)
+        site.build(items(), out, "https://x.pages.dev", **kw)
+        return out
+
+    def test_cards_use_small_images_and_lazy(self):
+        html = (self._build() / "region" / "gyeonggi" / "index.html").read_text("utf-8")
+        self.assertIn('class="card"', html)
+        self.assertIn("https://wsrv.nl/?url=", html)
+        self.assertIn('loading="lazy"', html)
+        self.assertIn('data-o="https://example.invalid/sample/1.jpg"', html)  # 실패 시 원본으로 대체
+
+    def test_no_empty_sections(self):
+        html = (self._build() / "index.html").read_text("utf-8")
+        self.assertNotIn('<div class="grid"></div>', html)
+
+    def test_detail_actions_gallery_weather(self):
+        its = items()
+        c = its[0]
+        extras = {"images": {c["id"]: {"m": c["modified"], "u": ["https://example.invalid/g1.jpg"]}},
+                  "weather": {"base": "2026-12-19 02시", "areas": {f'{c["do"]}|{c["sigungu"]}': [
+                      {"date": "2026-12-19", "tmin": -3.0, "tmax": 5.0, "pop": 20, "sky": "맑음"}]}}}
+        with tempfile.TemporaryDirectory() as d:
+            site.build(its, pathlib.Path(d), "https://x.pages.dev", extras=extras)
+            html = (pathlib.Path(d) / "camp" / c["id"] / "index.html").read_text("utf-8")
+        self.assertIn('href="tel:010-0000-0001"', html)
+        self.assertIn('class="bar"', html)                 # 모바일 하단 고정 버튼
+        self.assertIn("g1.jpg", html)                       # 갤러리
+        self.assertIn("3일 날씨", html)
+        self.assertIn("샘플로", html)                        # &apos; 풀림
+        self.assertNotIn("&amp;apos;", html)
+        self.assertIn('"@type": "BreadcrumbList"', html)
+        self.assertIn('og:image', html)
+
+    def test_external_links_open_new_window(self):
+        out = self._build()
+        html = (out / "camp" / "100001" / "index.html").read_text("utf-8")
+        import re
+        kakao = re.findall(r'<a [^>]*href="https://map\.kakao\.com[^"]*"[^>]*>', html)
+        self.assertTrue(kakao)
+        for a in kakao:
+            self.assertIn('target="_blank"', a)
+            self.assertIn("noopener", a)
+        self.assertIn("카카오맵에서 보기", html)
+
+    def test_list_page_has_and_filter_chips(self):
+        html = (self._build() / "region" / "gyeonggi" / "index.html").read_text("utf-8")
+        self.assertIn('class="chip" data-f="pet" aria-pressed="false"', html)
+        self.assertIn('data-f="pet', html)            # 카드에도 조건 표시
+        self.assertIn("data-reset", html)
+
+    def test_minimap_json_is_script_safe(self):
+        its = items()
+        its[0]["name"] = "</script><b>x"
+        with tempfile.TemporaryDirectory() as d:
+            site.build(its, pathlib.Path(d), "https://x.pages.dev")
+            html = (pathlib.Path(d) / "region" / "gyeonggi" / "index.html").read_text("utf-8")
+        self.assertNotIn("</script><b>x", html)
+
+
+class ExtrasTest(unittest.TestCase):
+    def test_kma_grid_seoul(self):
+        self.assertEqual(site.kma_grid(37.5665, 126.9780), (60, 127))  # 기상청 서울 격자
+
+    def test_parse_forecast(self):
+        rows = [{"fcstDate": "20261220", "fcstTime": t, "category": c, "fcstValue": v} for t, c, v in [
+            ("0600", "TMN", "-4.0"), ("1500", "TMX", "6.0"), ("1200", "SKY", "1"), ("1200", "POP", "10"),
+            ("1200", "TMP", "5"), ("1800", "PTY", "0")]]
+        rows += [{"fcstDate": "20261221", "fcstTime": "1200", "category": c, "fcstValue": v}
+                 for c, v in [("TMP", "2"), ("PTY", "3"), ("POP", "70")]]
+        days = site.parse_forecast(rows)
+        self.assertEqual(days[0], {"date": "2026-12-20", "tmin": -4.0, "tmax": 6.0, "pop": 10, "sky": "맑음"})
+        self.assertEqual((days[1]["sky"], days[1]["pop"]), ("눈", 70))
+
+    def test_weather_unregistered_key_stops_quietly(self):
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            return {"OpenAPI_ServiceResponse": {"cmmMsgHeader": {"returnReasonCode": "30"}}}
+        w, note = site.fetch_weather("k", items(), get=get)
+        self.assertEqual((w, len(calls)), ({}, 1))
+        self.assertIn("미신청", note)
+
+    def test_weather_http_403_stops_quietly(self):
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            raise RuntimeError("API 요청 1회 실패 (HTTPError: HTTP Error 403: Forbidden)")
+        w, note = site.fetch_weather("k", items(), get=get)
+        self.assertEqual((w, len(calls)), ({}, 1))
+        self.assertIn("미신청", note)
+
+    def test_images_budget_and_cache(self):
+        its = items()
+        calls = []
+
+        def get(url):
+            calls.append(url)
+            return {"response": {"body": {"items": {"item": [{"imageUrl": "https://example.invalid/a.jpg"}]}}}}
+        cache = {"gone": {"m": "", "u": []}}
+        note = site.fetch_images("k", its, cache, budget=10, get=get)
+        self.assertEqual(len(calls), 10)
+        self.assertNotIn("gone", cache)                      # 사라진 캠핑장은 지운다
+        self.assertIn("35곳", note)
+        site.fetch_images("k", its, cache, budget=100, get=get)
+        self.assertEqual(len(cache), 45)
+        calls.clear()
+        site.fetch_images("k", its, cache, budget=100, get=get)
+        self.assertEqual(calls, [])                          # 바뀐 곳이 없으면 호출 안 함
+
+    def test_images_stop_after_failures(self):
+        def get(url):
+            raise OSError("down")
+        cache = {}
+        site.fetch_images("k", items(), cache, budget=100, get=get)
+        self.assertEqual(cache, {})
 
 
 class NormalizeTest(unittest.TestCase):
