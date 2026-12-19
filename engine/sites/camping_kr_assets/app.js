@@ -1,4 +1,4 @@
-/* 캠핑장 찾기: 정렬, 지도(카카오), 지도 페이지의 검색·조건·내 주변. 실패해도 본문은 그대로 보인다. */
+/* 캠핑·반려동물 여행: 정렬, 지도(카카오), 찜·비교·공유, 준비물 체크, 지도 페이지의 검색·조건·내 주변. 실패해도 본문은 그대로 보인다. */
 (function () {
   "use strict";
   var KEY = document.documentElement.getAttribute("data-kakao");
@@ -23,6 +23,7 @@
       var cards = Array.prototype.slice.call(box.children);
       var k = sel.value;
       cards.sort(function (a, b) {
+        if (k === "d") return a.dataset.d - b.dataset.d;
         if (k === "n") return a.dataset.n.localeCompare(b.dataset.n, "ko");
         if (k === "m") return (b.dataset.m || "").localeCompare(a.dataset.m || "");
         return (b.dataset.i - a.dataset.i) || a.dataset.n.localeCompare(b.dataset.n, "ko");
@@ -179,6 +180,140 @@
       });
     });
   });
+
+
+  // ---------- 찜 (이 기기에만 저장) ----------
+  var SKEY = "camp-saved";
+  function saved() { try { return JSON.parse(localStorage.getItem(SKEY) || "[]"); } catch (e) { return []; } }
+  function setSaved(a) { try { localStorage.setItem(SKEY, JSON.stringify(a.slice(0, 50))); } catch (e) { /* 저장 불가 */ } }
+  function paintSave(btn) {
+    var on = saved().indexOf(btn.dataset.id) >= 0;
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    btn.querySelector("span").textContent = on ? "찜함" : "찜하기";
+  }
+  document.querySelectorAll("button.save[data-id]").forEach(function (btn) {
+    paintSave(btn);
+    btn.addEventListener("click", function () {
+      var a = saved(), i = a.indexOf(btn.dataset.id);
+      if (i >= 0) a.splice(i, 1); else a.unshift(btn.dataset.id);
+      setSaved(a);
+      document.querySelectorAll('button.save[data-id="' + btn.dataset.id + '"]').forEach(paintSave);
+    });
+  });
+  var badge = document.querySelector("[data-saved-count]");
+  if (badge) { var nS = saved().length; badge.textContent = nS ? String(nS) : ""; }
+
+  // ---------- 공유 (휴대폰은 공유 창, PC는 주소 복사) ----------
+  document.querySelectorAll("button.share").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var data = { title: document.title, url: location.href.split("?")[0] };
+      var label = btn.querySelector("span");
+      function done(t) { label.textContent = t; setTimeout(function () { label.textContent = "공유하기"; }, 2000); }
+      if (navigator.share) { navigator.share(data).catch(function () {}); return; }
+      if (navigator.clipboard) navigator.clipboard.writeText(data.url).then(function () { done("주소를 복사했습니다"); }, function () { done("복사하지 못했습니다"); });
+      else done("주소창의 주소를 복사해 주세요");
+    });
+  });
+
+  // ---------- 준비물 체크리스트 (체크 상태를 이 기기에 저장) ----------
+  var CKEY = "camp-checklist";
+  var checks = document.querySelectorAll(".checklist input[type=checkbox]");
+  if (checks.length) {
+    var st = {};
+    try { st = JSON.parse(localStorage.getItem(CKEY) || "{}"); } catch (e) { st = {}; }
+    var prog = document.getElementById("ck-count");
+    var paint = function () {
+      var n = 0, t = 0;
+      checks.forEach(function (c) { if (!c.closest("[hidden]")) { t++; if (c.checked) n++; } });
+      if (prog) prog.textContent = "챙긴 것 " + n + " / " + t;
+    };
+    checks.forEach(function (c) {
+      c.checked = !!st[c.id];
+      c.addEventListener("change", function () {
+        st[c.id] = c.checked;
+        try { localStorage.setItem(CKEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ }
+        paint();
+      });
+    });
+    document.querySelectorAll(".ck-opt").forEach(function (opt) {
+      var box = document.getElementById(opt.dataset.box);
+      var key = "opt-" + opt.dataset.box;
+      opt.checked = !!st[key] || location.hash === "#" + opt.dataset.box.replace("box-", "");
+      box.hidden = !opt.checked;
+      opt.addEventListener("change", function () {
+        st[key] = opt.checked; box.hidden = !opt.checked;
+        try { localStorage.setItem(CKEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ }
+        paint();
+      });
+    });
+    var rs = document.getElementById("ck-reset");
+    if (rs) rs.addEventListener("click", function () {
+      checks.forEach(function (c) { c.checked = false; st[c.id] = false; });
+      try { localStorage.setItem(CKEY, JSON.stringify(st)); } catch (e) { /* 저장 불가 */ }
+      paint();
+    });
+    paint();
+  }
+
+  // ---------- 찜 목록·비교 페이지 ----------
+  var savedBox = document.getElementById("saved");
+  if (savedBox) {
+    var names = JSON.parse(document.getElementById("fnames").textContent);
+    fetch("/assets/camps.json").then(function (r) { return r.json(); }).then(function (data) {
+      var byId = {};
+      data.forEach(function (p) { byId[p[0]] = p; });
+      var ids = saved().filter(function (id) { return byId[id]; });
+      var cmp = document.getElementById("compare");
+      if (!ids.length) {
+        savedBox.innerHTML = '<p>아직 찜한 캠핑장이 없습니다. 캠핑장 페이지에서 <b>찜하기</b>를 누르면 여기에 모입니다. 찜 목록은 이 기기의 브라우저에만 저장됩니다.</p><p><a class="btn" href="/map/">지도에서 찾기</a></p>';
+        return;
+      }
+      savedBox.innerHTML = "";
+      var pick = [];
+      ids.forEach(function (id) {
+        var p = byId[id];
+        var row = document.createElement("div"); row.className = "srow";
+        var lab = document.createElement("label");
+        var cb = document.createElement("input"); cb.type = "checkbox"; cb.value = id;
+        lab.appendChild(cb); lab.appendChild(document.createTextNode(" 비교"));
+        var c = card(p, null);
+        var rm = document.createElement("button"); rm.type = "button"; rm.className = "btn ghost sm"; rm.textContent = "빼기";
+        rm.addEventListener("click", function () {
+          setSaved(saved().filter(function (x) { return x !== id; }));
+          row.remove(); pick = pick.filter(function (x) { return x !== id; }); drawCmp();
+        });
+        cb.addEventListener("change", function () {
+          if (cb.checked) { if (pick.length >= 3) { cb.checked = false; cmp.querySelector(".muted").textContent = "비교는 3곳까지 고를 수 있습니다."; return; } pick.push(id); }
+          else pick = pick.filter(function (x) { return x !== id; });
+          drawCmp();
+        });
+        row.appendChild(c); row.appendChild(lab); row.appendChild(rm);
+        savedBox.appendChild(row);
+      });
+      function drawCmp() {
+        var msg = cmp.querySelector(".muted"), tbl = cmp.querySelector("table");
+        if (pick.length < 2) { msg.textContent = "비교할 캠핑장을 2~3곳 고르세요."; tbl.hidden = true; return; }
+        msg.textContent = "";
+        var ps = pick.map(function (id) { return byId[id]; });
+        var rows = [["이름", function (p) { return p[1]; }], ["지역", function (p) { return p[4]; }],
+          ["유형", function (p) { return p[6]; }], ["반려동물", function (p) { return p[8] || "-"; }],
+          ["사이트 수", function (p) { return p[9] ? p[9] + "개" : "-"; }], ["예약 경로", function (p) { return p[10] || "-"; }]];
+        Object.keys(names).forEach(function (f) {
+          if (ps.some(function (p) { return (" " + p[7] + " ").indexOf(" " + f + " ") >= 0; }))
+            rows.push([names[f], function (p) { return (" " + p[7] + " ").indexOf(" " + f + " ") >= 0 ? "✓" : "-"; }]);
+        });
+        tbl.innerHTML = "";
+        rows.forEach(function (r) {
+          var tr = document.createElement("tr");
+          var th = document.createElement("th"); th.scope = "row"; th.textContent = r[0]; tr.appendChild(th);
+          ps.forEach(function (p) { var td = document.createElement("td"); td.textContent = r[1](p); tr.appendChild(td); });
+          tbl.appendChild(tr);
+        });
+        tbl.hidden = false;
+      }
+      drawCmp();
+    });
+  }
 
   // ---------- 지도 페이지 ----------
   var big = document.getElementById("bigmap");

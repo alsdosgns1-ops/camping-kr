@@ -14,7 +14,7 @@ concurrency: camping_kr
 jobs:
   build-deploy:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       SITE: camping_kr
     steps:

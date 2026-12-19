@@ -233,5 +233,56 @@ class NormalizeTest(unittest.TestCase):
         self.assertEqual(site.normalize({"tel": "1522-1861-"})["tel"], "1522-1861")
 
 
+class TravelTest(unittest.TestCase):
+    """반려동물 여행·근교·일출일몰·국립공원 요금·찜/체크리스트 페이지."""
+
+    def test_sun_times_seoul_winter(self):
+        from datetime import date
+        from engine.sites import camping_kr_extra as X
+        rise, sset = X.sun_times(37.5665, 126.978, date(2026, 12, 21))
+        self.assertTrue("07:40" <= rise <= "07:50", rise)  # 서울 동지 일출 약 07:43
+        self.assertTrue("17:10" <= sset <= "17:22", sset)  # 일몰 약 17:17
+
+    def test_platform(self):
+        from engine.sites import camping_kr_extra as X
+        self.assertEqual(X.platform("https://booking.naver.com/x")[0], "네이버 예약")
+        self.assertEqual(X.platform("https://reservation.knps.or.kr/")[0], "국립공원 예약")
+        self.assertEqual(X.platform("http://my-camp.kr")[0], "홈페이지 예약")
+        self.assertEqual(X.platform("")[0], "")
+
+    def test_parse_knps(self):
+        from engine.sites import camping_kr_extra as X
+        text = ("상세식별자,국립공원명,시설명,자료단위,상세유형,시설번호,기준인원,주중요금(원),주말성수기요금(원),요금조건,"
+                "규격및바닥정보,입퇴실정보,이용조건,편의시설정보,주소\n"
+                "a,가야산,백운동 야영장,x,하우스(4인),A1,4,55000,70000,,,오후 3시,,,경북 성주군\n"
+                "b,가야산,백운동 야영장,x,하우스(4인),A2,4,50000,70000,,,,,,경북 성주군\n")
+        f = X.parse_knps(text)[0]
+        self.assertEqual((f["park"], f["name"]), ("가야산", "백운동 야영장"))
+        self.assertEqual(f["kinds"][0], {"kind": "하우스", "n": 2, "wd": [50000, 55000], "we": [70000, 70000]})
+
+    def test_pet_api_unregistered_is_quiet(self):
+        from engine.sites import camping_kr_extra as X
+
+        def opener(*a, **k):
+            raise OSError("offline")
+        notes, cache = X.collect("k", items(), {}, lambda u: {"OpenAPI_ServiceResponse": {}}, opener=opener)
+        self.assertTrue(any("미신청" in n for n in notes), notes)
+
+    def test_pages_exist_and_identity(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        out = pathlib.Path(d.name)
+        pets = [{"id": str(i), "t": "관광지", "n": f"공원{i}", "a": "경기도 가평군", "lat": 37.8, "lng": 127.5, "img": ""}
+                for i in range(4)]
+        rels = site.build(items(), out, "https://x.pages.dev", extras={"pets": pets})
+        for r in ("pet/", "checklist/", "saved/"):
+            self.assertIn(r, rels)
+        home = (out / "index.html").read_text("utf-8")
+        self.assertIn("반려동물", home.split("</h1>")[0])  # 첫 화면 제목에 반려동물
+        self.assertIn('href="/pet/"', home)
+        ck = (out / "checklist" / "index.html").read_text("utf-8")
+        self.assertIn('id="pet"', ck)
+
+
 if __name__ == "__main__":
     unittest.main()
