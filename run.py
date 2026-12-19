@@ -1,0 +1,73 @@
+"""사이트 하나를 수집 → 검증 → 빌드한다.
+
+    python run.py camping_kr                  # 실제 API (DATA_GO_KR_KEY 필요)
+    python run.py camping_kr --sample FILE    # 샘플 데이터로 빌드 (스냅샷 저장 안 함, noindex)
+
+검증에 실패하면 exit 1 → 워크플로가 배포를 건너뛰어 직전 버전이 그대로 남는다.
+결과 요약은 out/report_<site>.txt 에 쓰고, notify.py 가 텔레그램으로 보낸다.
+"""
+import argparse
+import importlib
+import os
+import shutil
+import sys
+import traceback
+from datetime import date
+
+from engine import core
+
+
+def key_expiry_note():
+    exp = os.environ.get("API_KEY_EXPIRES")  # 예: 2028-11-30
+    if not exp:
+        return ""
+    left = (date.fromisoformat(exp) - date.today()).days
+    return f"\n⚠️ API 키 만료 {left}일 전 ({exp}) — 공공데이터포털에서 연장하세요" if left <= 30 else ""
+
+
+def run(site_name, sample=None):
+    site = importlib.import_module(f"engine.sites.{site_name}")
+    base_url = os.environ.get("SITE_URL", "https://example.pages.dev")
+    try:
+        if sample:
+            raw = site.load_fixture(sample)
+        else:
+            key = os.environ.get(site.KEY_ENV)
+            if not key:
+                raise core.ValidationError(f"환경변수 {site.KEY_ENV} 가 없습니다")
+            raw = site.fetch(key)
+        items = [site.normalize(r) for r in raw]
+        prev = None if sample else core.load_snapshot(site_name)
+        items, dropped = core.validate(items, prev, site.REQUIRED, 1 if sample else site.MIN_COUNT)
+        added, removed, changed = core.diff(prev or [], items)
+
+        out = core.DIST / site_name
+        shutil.rmtree(out, ignore_errors=True)
+        rels = site.build(items, out, base_url, os.environ.get("COUPANG_URL", ""), sample=bool(sample))
+        core.write_sitemap(out, base_url, rels)
+        if not sample:
+            core.save_snapshot(site_name, items)
+
+        report = (f"{site_name} 빌드 성공\n항목 {len(items)}건 (필드 누락 제외 {dropped}건)\n"
+                  f"페이지 {len(rels)}개\n변경: 신규 {len(added)} · 삭제 {len(removed)} · 수정 {len(changed)}")
+        if added[:5]:
+            report += "\n신규: " + ", ".join(a["name"] for a in added[:5])
+        code = 0
+    except core.ValidationError as e:
+        report, code = f"{site_name} 검증 실패 — 배포하지 않고 직전 버전을 유지합니다\n{e}", 1
+    except Exception:
+        report, code = f"{site_name} 오류 — 배포하지 않습니다\n{traceback.format_exc()[-1500:]}", 1
+
+    report += key_expiry_note()
+    core.OUT.mkdir(exist_ok=True)
+    core.report_path(site_name).write_text(report, "utf-8")
+    print(report)
+    return code
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("site")
+    ap.add_argument("--sample", help="샘플 JSON 경로 (API 원본 형식의 배열)")
+    a = ap.parse_args()
+    sys.exit(run(a.site, a.sample))
