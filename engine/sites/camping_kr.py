@@ -32,6 +32,7 @@ DO_SLUG = {
 # 검색엔진 소유 확인 태그 (Google Search Console / 네이버 서치어드바이저)
 VERIFY_META = (
     '<meta name="google-site-verification" content="5sPnUTymWE3XDvnvt8dhxr4hCkepRWbHeUGcq1pkQV4">'
+    '<meta name="naver-site-verification" content="5743db90a5923ae69e0dc9b1f3e22c61d4b4707b">'
 )
 
 # (슬러그, 이름, 조건) — 목록 페이지는 3곳 이상일 때만 만든다 (빈 페이지 금지)
