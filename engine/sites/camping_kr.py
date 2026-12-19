@@ -27,7 +27,7 @@ WEATHER_API = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVila
 ASSETS = pathlib.Path(__file__).parent / "camping_kr_assets"
 
 # 카카오 지도 JavaScript 키: 웹페이지에 공개되는 값이며, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다
-KAKAO_JS_KEY = os.environ.get("KAKAO_JS_KEY") or "942b3eba333e1566f7f32d3eaad04b9a"
+KAKAO_JS_KEY = os.environ.get("KAKAO_JS_KEY") or "e49a275ae135797d5b7ca00a3863e608"
 
 # API에 옛 이름과 새 이름이 섞여 온다 → 하나로 합친다 (안 그러면 같은 주소에 페이지가 덮어써짐)
 DO_CANON = {
