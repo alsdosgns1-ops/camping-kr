@@ -3,6 +3,7 @@ name: camping_kr daily
 on:
   schedule:
     - cron: "0 18 * * *"  # 매일 03:00 KST
+    - cron: "0 21 * * *"  # 06:00 KST 재시도 (03시 실행이 API 장애로 실패해도 그날 안에 갱신)
   workflow_dispatch:
 
 permissions:
@@ -17,17 +18,28 @@ jobs:
     env:
       SITE: camping_kr
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      # 06:00 재시도는 03:00 실행이 이미 성공했으면(오늘 날짜 스냅샷 커밋 있음) 아무것도 하지 않는다
+      - name: Skip retry if already updated today
+        id: gate
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 21 * * *" ] && [ "$(cat data/last_run.txt 2>/dev/null)" = "$(date -u +%F)" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"; echo "오늘 이미 갱신됨 → 건너뜀"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.skip != '1'
         with:
           python-version: "3.12"
 
       - name: Test
+        if: steps.gate.outputs.skip != '1'
         run: python -m unittest discover -s tests -t .
 
       # 검증 실패 시 exit 1 → 아래 배포·커밋은 건너뛰고 직전 버전이 그대로 서비스된다
       - name: Fetch, validate, build
+        if: steps.gate.outputs.skip != '1'
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           API_KEY_EXPIRES: ${{ vars.API_KEY_EXPIRES }}
@@ -36,6 +48,7 @@ jobs:
         run: python run.py $SITE
 
       - name: Deploy to Cloudflare Pages
+        if: steps.gate.outputs.skip != '1'
         uses: cloudflare/wrangler-action@v3
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -44,6 +57,7 @@ jobs:
 
       # 매일 데이터 스냅샷을 커밋 → 저장소 활동이 생겨 60일 비활성 규칙으로 cron이 꺼지지 않는다
       - name: Commit data snapshot
+        if: steps.gate.outputs.skip != '1'
         run: |
           git config user.name "site-engine-bot"
           git config user.email "site-engine-bot@users.noreply.github.com"
@@ -52,7 +66,7 @@ jobs:
           git push
 
       - name: Telegram report
-        if: always()
+        if: always() && steps.gate.outputs.skip != '1'
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

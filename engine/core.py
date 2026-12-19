@@ -22,16 +22,19 @@ def esc(s):
     return html.escape(str(s if s is not None else ""), quote=True)
 
 
-def http_get_json(url, retries=3):
+def http_get_json(url, retries=6, timeout=60):
+    """공공데이터포털은 해외(GitHub 러너)에서 가끔 응답이 수 분씩 멈춘다 → 넉넉히 재시도.
+    최악의 경우 약 8분 (6회 × 60초 + 대기 150초), 워크플로 제한 20분 안."""
     for attempt in range(retries):
         try:
             req = urllib.request.Request(url, headers={"User-Agent": "site-engine/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as r:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except Exception:
+        except Exception as e:
             if attempt == retries - 1:
-                raise
-            time.sleep(5 * (attempt + 1))
+                raise RuntimeError(f"API 요청 {retries}회 실패 ({type(e).__name__}: {e})") from e
+            print(f"API 요청 실패 {attempt + 1}/{retries}: {type(e).__name__}: {e} — 재시도", flush=True)
+            time.sleep(10 * (attempt + 1))
 
 
 def validate(items, prev, required, min_count, max_change=0.3, max_drop=0.1):
