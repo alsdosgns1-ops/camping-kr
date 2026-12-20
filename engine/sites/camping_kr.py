@@ -1,4 +1,4 @@
-"""KR 캠핑·반려동물 여행 사이트: 고캠핑 + 반려동물 동반여행 + 국립공원 야영장 → 정적 페이지.
+"""KR 캠핑장 사이트: 고캠핑 + 국립공원 야영장 (+ 반려동물 동반여행은 조건 카테고리 중 하나) → 정적 페이지.
 
 페이지는 정적 HTML이라 검색엔진이 그대로 읽는다. 지도·검색·정렬·내 주변은 브라우저에서만 동작하는 덤이며,
 실패해도 본문(목록·상세 정보)은 정상으로 보인다.
@@ -20,7 +20,7 @@ from engine.core import esc, http_get_json, write_page
 KEY_ENV = "DATA_GO_KR_KEY"
 REQUIRED = ("id", "name", "do", "addr")
 MIN_COUNT = 500
-SITE_NAME = "캠핑과 반려동물 여행"
+SITE_NAME = "캠핑장 찾기"
 SOURCE = "한국관광공사 고캠핑 정보 조회서비스·반려동물 동반여행 서비스, 국립공원공단 예약시설상세정보 (공공데이터포털)"
 API = "https://apis.data.go.kr/B551011/GoCamping/basedList"
 IMAGE_API = "https://apis.data.go.kr/B551011/GoCamping/imageList"
@@ -563,7 +563,7 @@ def _weather_html(days, base):
             f'<p class="muted">기상청 단기예보 ({esc(base)} 발표, 캠핑장 주변 시군구 기준)</p></section>')
 
 
-ASSET_VERSION = "5"
+ASSET_VERSION = "6"
 
 
 class Renderer:
@@ -604,7 +604,7 @@ class Renderer:
 <script src="/assets/app.js?v={ASSET_VERSION}" defer></script>{ld}</head>
 <body{' class="has-bar"' if bar else ''}><a class="skip" href="#main">본문 바로가기</a>
 <header class="top"><div class="w hd"><a class="logo" href="/">{SITE_NAME}</a>
-<nav aria-label="주 메뉴"><a href="/pet/">반려동물 여행</a><a href="/map/">지도</a><a href="/near/">근교</a><a href="/checklist/">준비물</a><a href="/saved/">찜<span class="cnt" data-saved-count></span></a></nav></div></header>
+<nav aria-label="주 메뉴"><a href="/map/">지도</a><a href="/near/">근교</a><a href="/theme/">테마</a><a href="/checklist/">준비물</a><a href="/saved/">찜<span class="cnt" data-saved-count></span></a></nav></div></header>
 <main id="main" class="w{' wide' if wide else ''}">{banner}{crumb}{body}{self.affiliate(aff)}
 <footer>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
 </main>{bar}</body></html>"""
@@ -726,7 +726,7 @@ def _pet_section(c, ds, extras):
     places = extras.get("pets") or []
     details = extras.get("pet_detail") or {}
     small = "소형" in c["pets"]
-    body = ('<section class="c pet-zone"><h2>반려동물과 함께</h2>'
+    body = ('<section class="c"><h2>반려동물 동반 안내</h2>'
             f'<p class="lead">{"소형견만 함께 들어갈 수 있다고 등록된 곳입니다." if small else "크기 제한 없이 반려동물 동반이 가능하다고 등록된 곳입니다. 마릿수·구역 제한은 예약 전에 확인하세요."}</p>')
     m = X.pet_match(c, places)
     d = details.get(m["id"]) if m else None
@@ -784,7 +784,6 @@ def _detail(c, do, ds, camps, extras):
              ("트레일러·카라반 동반", ", ".join(x for x, ok in (("트레일러", c.get("trailer")), ("카라반", c.get("carav_ok"))) if ok))]
     rows = "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
     body += f'<section class="c"><h2>기본 정보</h2><table class="facts">{rows}</table></section>'
-    body += _pet_section(c, ds, extras)  # 반려동물 정보는 기본 정보 바로 다음 (사이트 정체성)
 
     if c.get("sites") or c.get("bottom") or c.get("toilets") or c.get("showers"):
         tiles = "".join(f'<div class="stat"><b>{n}</b><span>{k} 사이트</span></div>' for k, n in c.get("sites", {}).items())
@@ -812,6 +811,7 @@ def _detail(c, do, ds, camps, extras):
     knps = (extras.get("_knps_by_camp") or {}).get(c["id"])
     if knps:
         body += _knps_html(knps)
+    body += _pet_section(c, ds, extras)  # 반려동물 동반 캠핑장만: 조건·근처 동반 여행지 (요금 다음)
     if wx:
         body += _weather_html(wx, wx_all.get("base", ""))
 
@@ -1025,13 +1025,13 @@ def _checklist_page(emit):
                  + (f'<p><label class="toggle"><input type="checkbox" class="ck-opt" data-box="box-{key}"> 이 목록 함께 챙기기</label></p>'
                     if opt else "")
                  + f'<ul class="ck" id="box-{key}">{items_html}</ul></section>')
-    emit("checklist/", "캠핑 준비물 체크리스트 (반려동물·겨울 포함)",
+    emit("checklist/", "캠핑 준비물 체크리스트",
          "캠핑 갈 때 챙길 것: 기본 장비, 요리, 옷과 세면, 겨울 캠핑, 반려동물 준비물까지 체크하며 챙기세요.",
          '<h1>캠핑 준비물 체크리스트</h1><p class="lead">하나씩 체크하며 챙기세요. 체크한 내용은 이 기기에 저장되어 '
          '다음에 열어도 남아 있습니다. 반려동물과 겨울 목록은 필요할 때 켜세요.</p>'
          '<p class="row"><span id="ck-count" class="muted" aria-live="polite"></span>'
          '<button type="button" class="btn ghost sm" id="ck-reset">체크 모두 지우기</button></p>' + secs,
-         crumbs=[("준비물", "checklist/")], aff="pet")
+         crumbs=[("준비물", "checklist/")])
 
 
 def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
@@ -1116,7 +1116,9 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     emit("theme/", "계절·테마별 캠핑장", "여름 물놀이, 가을 단풍, 봄꽃, 겨울 눈꽃, 일출·일몰 명소 등 테마별 캠핑장 모음.",
          '<h1>계절·테마별 캠핑장</h1><p class="lead">고캠핑에 등록된 테마와 조건으로 캠핑장을 모았습니다.</p>'
          + "".join(f'<section class="c"><h2>{h}</h2><div class="grid">{"".join(nat_links[k])}</div></section>'
-                   for k, h in (("theme", "계절·테마"), ("facet", "조건")) if nat_links[k]),
+                   for k, h in (("theme", "계절·테마"), ("facet", "조건")) if nat_links[k])
+         + ('<p class="row"><a class="btn ghost" href="/pet/">반려동물 동반 여행지 (관광지·식당 등) 지역별 보기</a></p>'
+            if extras.get("pets") else ""),
          crumbs=[("테마", "theme/")])
 
     # 상세 페이지
@@ -1161,30 +1163,16 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     # 홈
     with_img = [c for c in items if c.get("image")]
     picks = sorted(with_img, key=lambda c: c["modified"], reverse=True)[:16]
-    n_pet_all = sum(1 for c in items if c["pets"].startswith("가능"))
     body = ('<section class="intro">'
-            '<p class="kicker">캠핑 · 반려동물 여행</p>'
-            '<h1>반려견과 함께, 오늘 밤은 숲에서</h1>'
-            f'<p class="lead">반려동물과 함께 갈 수 있는 캠핑장 {n_pet_all:,}곳과 동반 여행지 {n_places:,}곳, '
-            f'전국 캠핑장 {len(items):,}곳을 지도·지역·도시 근교로 찾습니다. 정보는 매일 새벽 공공데이터로 새로 고칩니다.</p>'
+            '<h1>오늘 밤은 숲에서 쉬어 가세요</h1>'
+            f'<p class="lead">전국 캠핑장 {len(items):,}곳을 지도와 지역, 도시 근교, 조건과 계절 테마로 찾습니다. '
+            '정보는 매일 새벽 공공데이터로 새로 고칩니다.</p>'
             '<form class="search" role="search" action="/map/"><label class="sr" for="hq">검색</label>'
             '<input id="hq" name="q" type="search" placeholder="예: 가평, 글램핑, 숲속…" autocomplete="off" enterkeyhint="search">'
             '<button class="btn">검색</button></form>'
-            '<div class="hero-acts"><a class="btn" href="/pet/">반려동물과 떠나기</a>'
-            '<a class="btn ghost" href="/map/">지도에서 찾기</a></div></section>')
+            '<div class="hero-acts"><a class="btn" href="/map/">지도에서 찾기</a>'
+            '<a class="btn ghost" href="/near/">도시 근교 캠핑장</a></div></section>')
     shown = set()
-    pets = sorted((c for c in with_img if c["pets"].startswith("가능")), key=lambda c: (c["pets"] == "가능", c["modified"]),
-                  reverse=True)[:8]  # 중대형견도 되는 곳 먼저
-    shown |= {c["id"] for c in pets}
-    if pets:
-        body += ('<section class="c pet-zone"><h2>반려견과 함께 가는 캠핑장</h2>'
-                 f'<p class="muted">반려동물 동반이 가능한 캠핑장은 {n_pet_all:,}곳, 그중 중대형견도 되는 곳은 '
-                 f'{sum(1 for c in items if c["pets"] == "가능"):,}곳입니다. 동반 조건은 곳마다 다르니 예약 전에 확인하세요.</p>'
-                 '<div class="strip cards-strip">' + "".join(_card(c) for c in pets) + '</div>'
-                 '<p class="row"><a class="btn ghost" href="/pet/">반려동물 여행 모아 보기</a>'
-                 '<a class="btn ghost" href="/facet/bigdog/">중대형견 가능 캠핑장</a></p></section>')
-    if pet_near_links:
-        body += f'<section class="c"><h2>도시 근교 반려견 캠핑장</h2><div class="grid">{"".join(pet_near_links)}</div></section>'
     if near_links:
         body += f'<section class="c"><h2>도시 근교 캠핑장</h2><div class="grid">{"".join(near_links)}</div></section>'
     picks = [c for c in picks if c["id"] not in shown][:8]
@@ -1209,10 +1197,10 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     for kind, h in (("facet", "조건별"), ("theme", "계절·테마별")):
         if nat_links[kind]:  # 빈 구역은 만들지 않는다
             body += f'<section class="c"><h2>{h}</h2><div class="grid">{"".join(nat_links[kind])}</div></section>'
-    if pet_region_links:
-        body += (f'<section class="c"><h2>지역별 반려동물 동반 여행지</h2><div class="grid">{"".join(pet_region_links)}</div>'
-                 '</section>')
-    emit("", "반려동물과 함께하는 캠핑·여행 찾기",
-         f"반려동물 동반 캠핑장 {n_pet_all:,}곳과 동반 여행지 {n_places:,}곳, 전국 캠핑장 {len(items):,}곳을 지도·지역·도시 근교·조건별로 매일 갱신합니다.",
+    if pet_region_links:  # 반려동물은 조건 카테고리 중 하나로만 (홈 맨 아래 한 줄)
+        body += ('<p class="row"><a class="btn ghost" href="/pet/">반려동물 동반 여행지 지역별 보기 '
+                 f'<span class="muted">{n_places:,}곳</span></a></p>')
+    emit("", "전국 캠핑장 지역·조건·지도로 찾기",
+         f"전국 캠핑장 {len(items):,}곳을 지도·지역·도시 근교·조건·계절 테마별로 찾습니다. 정보는 매일 공공데이터로 갱신합니다.",
          body, image=_first_image(picks))
     return rels

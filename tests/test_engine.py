@@ -278,8 +278,14 @@ class TravelTest(unittest.TestCase):
         for r in ("pet/", "checklist/", "saved/"):
             self.assertIn(r, rels)
         home = (out / "index.html").read_text("utf-8")
-        self.assertIn("반려동물", home.split("</h1>")[0])  # 첫 화면 제목에 반려동물
-        self.assertIn('href="/pet/"', home)
+        head = home.split("</h1>")[0]
+        self.assertNotIn("반려", head)                  # 기본은 캠핑: 사이트 이름·첫 화면 제목에 반려동물 강조 없음
+        self.assertNotIn('<a href="/pet/">', home.split("</header>")[0])  # 주 메뉴에도 없음
+        self.assertIn('href="/pet/"', home)             # 카테고리로는 찾아갈 수 있음
+        self.assertIn('href="/pet/"', (out / "theme" / "index.html").read_text("utf-8"))
+        self.assertIn('href="/facet/pet/"', home)       # 조건별 목록의 '반려동물 동반'
+        detail = next((out / "camp").rglob("index.html")).read_text("utf-8")
+        self.assertNotIn("pet-zone", detail)
         ck = (out / "checklist" / "index.html").read_text("utf-8")
         self.assertIn('id="pet"', ck)
 
