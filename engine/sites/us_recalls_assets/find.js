@@ -1,78 +1,264 @@
-// 내 차 찾기: 제조사·모델·연식 메뉴 + VIN 해석 (브라우저에서만 동작, 실패해도 본문은 그대로)
+// Car Recall Lookup: one search box (make, model, year or recall number) and a VIN check.
+// Without JS the pages still work: the brand list and links do the same job.
 (function () {
-  var form = document.getElementById("find");
-  if (!form) return;
-  var mk = form.elements.make, md = form.elements.model, yr = form.elements.year;
-  var vin = form.elements.vin, msg = form.querySelector(".msg");
-  var data = null;
-
-  // Python slug()와 같은 규칙
-  function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  "use strict";
   function key(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, ""); }
-  function opt(sel, label, items) {
-    sel.innerHTML = "";
-    sel.appendChild(new Option(label, ""));
-    items.forEach(function (it) { sel.appendChild(new Option(it[1], it[0])); });
-    sel.disabled = !items.length;
+  function slug(s) { return String(s || "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, ""); }
+  function words(s) { return String(s || "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean); }
+  function el(tag, text, attrs) {
+    var e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    for (var k in attrs || {}) e.setAttribute(k, attrs[k]);
+    return e;
   }
-  function say(t) { msg.textContent = t || ""; }
-  function makeOf(s) { return data && data.makes.filter(function (m) { return m.slug === s; })[0]; }
-  function modelOf(m, s) { return m && m.models.filter(function (x) { return x.slug === s; })[0]; }
+  function plural(n, w) { return n.toLocaleString("en-US") + " " + w + (n === 1 ? "" : "s"); }
+  function span(ys) { return ys.length > 1 ? ys[0] + "–" + ys[ys.length - 1] : String(ys[0]); }
 
-  // VIN 조회는 목록을 다 받은 뒤에만 판단한다 (안 받아졌는데 "리콜 없음"이라고 하면 안 됨)
-  var ready = fetch("/index.json").then(function (r) { return r.json(); }).then(function (d) {
-    data = d;
-    opt(mk, "Make", d.makes.map(function (m) { return [m.slug, m.name]; }));
-    opt(md, "Model", []); opt(yr, "Year", []);
-    return d;
-  });
-  ready.catch(function () {});
-
-  mk.addEventListener("change", function () {
-    var m = makeOf(mk.value);
-    opt(md, "Model", m ? m.models.map(function (x) { return [x.slug, x.name]; }) : []);
-    opt(yr, "Year", []);
-  });
-  md.addEventListener("change", function () {
-    var x = modelOf(makeOf(mk.value), md.value);
-    opt(yr, "Year", x ? x.years.slice().reverse().map(function (y) { return [String(y), String(y)]; }) : []);
-  });
-
-  function go(path) { window.location.href = path; }
-
-  function byVin(v) {
-    say("Looking up your VIN…");
-    ready.then(function () {
-      return fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + v + "?format=json");
-    })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        var r = (d.Results || [])[0] || {};
-        var m = makeOf(slug(r.Make));
-        if (!m) { say("No recalls on file for this vehicle in our database (2015+). Confirm with your VIN at nhtsa.gov/recalls."); return; }
-        var x = m.models.filter(function (x) { return key(x.name) === key(r.Model); })[0];
-        var y = parseInt(r.ModelYear, 10);
-        if (x && x.years.indexOf(y) >= 0) return go("/" + m.slug + "/" + x.slug + "/" + y + "/");
-        if (x) {
-          say("No recalls on file for the " + (y || "") + " " + x.name + " in our database (2015+). Showing other years…");
-          setTimeout(function () { go("/" + m.slug + "/" + x.slug + "/"); }, 2000);
-          return;
-        }
-        say("We couldn't match your exact model. Pick it from the list.");
-        setTimeout(function () { go("/" + m.slug + "/"); }, 1500);
-      })
-      .catch(function () { say("VIN lookup is unavailable right now. Use the menus above."); });
-  }
-
-  form.addEventListener("submit", function (e) {
-    e.preventDefault();
-    var v = (vin.value || "").trim().toUpperCase();
-    if (v) {
-      if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(v)) { say("A VIN has 17 letters and numbers (no I, O or Q)."); return; }
-      return byVin(v);
+  var data = null, loading = null, entries = [];
+  function load() {
+    if (!loading) {
+      loading = fetch("/index.json").then(function (r) {
+        if (!r.ok) throw new Error("index");
+        return r.json();
+      }).then(function (d) {
+        data = d;
+        d.makes.forEach(function (m) {
+          entries.push({ make: m, model: null, words: words(m.name), key: key(m.name), mkey: "", n: 0 });
+          m.models.forEach(function (x) {
+            entries.push({ make: m, model: x, words: words(m.name + " " + x.name), key: key(m.name + x.name),
+                           mkey: key(x.name), n: x.n || 0 });
+          });
+        });
+        return d;
+      });
     }
-    if (!mk.value) { say("Choose a make, or enter your VIN."); return; }
-    if (!md.value) return go("/" + mk.value + "/");
-    go("/" + mk.value + "/" + md.value + "/" + (yr.value ? yr.value + "/" : ""));
-  });
+    return loading;
+  }
+
+  // ── search box ──────────────────────────────────────────
+  var RECALL = /^\s*(\d{2})\s*v\s*-?\s*([0-9a-z]{3})(?:000)?\s*$/i;
+
+  // nicknames people type → words in our brand names
+  var ALIAS = { chevy: "chevrolet", vw: "volkswagen", benz: "mercedes", merc: "mercedes", mb: "mercedes",
+                range: "land", hd: "harley", caddy: "cadillac", alfa: "alfa", rr: "rolls" };
+
+  function parse(q) {
+    var year = null, rest = [];
+    words(q).map(function (w) { return ALIAS[w] || w; }).forEach(function (w) {
+      var n = parseInt(w, 10);
+      if (/^\d{4}$/.test(w) && n >= 2015 && n <= 2030 && year === null) year = n;
+      else rest.push(w);
+    });
+    return { year: year, tokens: rest, joined: rest.join("") };
+  }
+
+  function matches(e, p) {
+    if (!p.tokens.length) return false;
+    var ok = p.tokens.every(function (t) {
+      return e.words.some(function (w) { return w.indexOf(t) === 0; }) || e.key.indexOf(t) >= 0;
+    });
+    return ok || (p.joined.length >= 2 && e.key.indexOf(p.joined) >= 0);
+  }
+
+  function score(e, p) {
+    // words that name the make ("mercedes", "ford") are dropped before comparing the model
+    var mw = words(e.make.name);
+    var qm = p.tokens.filter(function (t) {
+      return !mw.some(function (w) { return w.indexOf(t) === 0; });
+    }).join("");
+    if (!e.model) return qm === "" ? -1 : 5;           // only the make typed: the make itself first
+    if (e.mkey === qm) return 0;
+    if (e.mkey.indexOf(qm) === 0) return 1;
+    return 2;
+  }
+
+  function suggest(q) {
+    var m = RECALL.exec(q);
+    if (m) {
+      var id = (m[1] + "v" + m[2]).toLowerCase() + "000";
+      return [{ label: "Recall " + m[1] + "V-" + m[2].toUpperCase(), meta: "NHTSA campaign", url: "/recall/" + id + "/" }];
+    }
+    if (!data) return [];
+    var p = parse(q);
+    var hits = entries.filter(function (e) { return matches(e, p); });
+    hits.sort(function (a, b) { return score(a, p) - score(b, p) || b.n - a.n || a.words.length - b.words.length; });
+    return hits.slice(0, 8).map(function (e) {
+      var ms = e.make.slug;
+      if (!e.model) return { label: e.make.name, meta: "All models", url: "/" + ms + "/" };
+      var x = e.model, name = e.make.name + " " + x.name;
+      if (p.year && x.years.indexOf(p.year) >= 0)
+        return { label: p.year + " " + name, meta: "See recalls", url: "/" + ms + "/" + x.slug + "/" + p.year + "/" };
+      var meta = span(x.years) + " · " + plural(e.n, "recall");
+      if (p.year) meta = "No " + p.year + " recalls · " + meta;
+      return { label: name, meta: meta, url: "/" + ms + "/" + x.slug + "/" };
+    });
+  }
+
+  function initSearch(form) {
+    var input = form.querySelector("input"), list = form.querySelector('[role="listbox"]');
+    var status = form.querySelector('[role="status"]'), items = [], active = -1;
+    if (!input || !list) return;
+
+    function close() {
+      list.hidden = true; list.innerHTML = ""; active = -1;
+      input.setAttribute("aria-expanded", "false"); input.removeAttribute("aria-activedescendant");
+    }
+    function go(url) { window.location.href = url; }
+    function mark(i) {
+      var lis = list.querySelectorAll('[role="option"]');
+      for (var j = 0; j < lis.length; j++) lis[j].setAttribute("aria-selected", j === i ? "true" : "false");
+      active = i;
+      if (i >= 0 && lis[i]) {
+        input.setAttribute("aria-activedescendant", lis[i].id);
+        if (lis[i].scrollIntoView) lis[i].scrollIntoView({ block: "nearest" });
+      } else input.removeAttribute("aria-activedescendant");
+    }
+    function render() {
+      var q = input.value;
+      if (!q.trim()) { close(); status.textContent = ""; return; }
+      items = suggest(q);
+      list.innerHTML = "";
+      items.forEach(function (s, i) {
+        var li = el("li", null, { id: "q-opt-" + i, role: "option", "aria-selected": "false" });
+        li.appendChild(el("b", s.label));
+        li.appendChild(el("span", s.meta));
+        li.addEventListener("mousedown", function (ev) { ev.preventDefault(); go(s.url); });
+        list.appendChild(li);
+      });
+      if (!items.length && data) {
+        list.appendChild(el("li", "No match. Try the brand name, like Ford or Toyota.",
+                            { "class": "none", role: "option", "aria-disabled": "true", id: "q-none" }));
+      }
+      var open = list.children.length > 0;
+      list.hidden = !open;
+      input.setAttribute("aria-expanded", open ? "true" : "false");
+      active = -1;
+      status.textContent = data ? (items.length ? plural(items.length, "suggestion") : "No match") : "";
+    }
+
+    input.addEventListener("focus", function () { load().then(function () { if (input.value) render(); }, function () {}); });
+    input.addEventListener("input", function () {
+      if (data) render(); else load().then(render, function () {});
+    });
+    input.addEventListener("keydown", function (ev) {
+      if (ev.key === "ArrowDown" && items.length) {
+        ev.preventDefault();
+        if (list.hidden) render();
+        mark(Math.min(active + 1, items.length - 1));
+      } else if (ev.key === "ArrowUp" && items.length) {
+        ev.preventDefault();
+        mark(Math.max(active - 1, 0));
+      } else if (ev.key === "Escape") {
+        close();
+      }
+    });
+    input.addEventListener("blur", function () { setTimeout(close, 150); });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var run = function () {
+        var s = suggest(input.value);
+        if (s.length) return go(s[active >= 0 && active < s.length ? active : 0].url);
+        render();
+        input.focus();
+      };
+      if (data || RECALL.test(input.value)) run(); else load().then(run, function () { go("/"); });
+    });
+  }
+
+  // ── VIN check ───────────────────────────────────────────
+  var VIN = /^[A-HJ-NPR-Z0-9]{17}$/;
+  var NHTSA = "https://www.nhtsa.gov/recalls";
+
+  function findModel(make, r) {
+    var cands = [r.Model, r.Series, r.Trim, (r.Model || "") + " " + (r.Trim || "")]
+      .map(key).filter(function (k) { return k.length >= 2; });
+    var best = null, bestLen = 0;
+    make.models.forEach(function (x) {
+      var k = key(x.name);
+      cands.forEach(function (c) {
+        if (c === k) {
+          if (k.length + 100 > bestLen) { best = x; bestLen = k.length + 100; }
+        } else if (k.length >= 3 && c.length >= 3 && (k.indexOf(c) === 0 || c.indexOf(k) === 0)) {
+          var l = Math.min(k.length, c.length);
+          if (l > bestLen) { best = x; bestLen = l; }
+        }
+      });
+    });
+    return best;
+  }
+
+  function initVin(form) {
+    var input = form.querySelector('input[name="vin"]'), out = form.querySelector(".vin-result");
+    var count = form.querySelector("#vin-count");
+    if (!input || !out) return;
+    function show(parts) {
+      out.innerHTML = "";
+      var p = el("p");
+      parts.forEach(function (x) {
+        if (typeof x === "string") p.appendChild(document.createTextNode(x));
+        else p.appendChild(el("a", x[0], { href: x[1] }));
+      });
+      out.appendChild(p);
+    }
+    input.addEventListener("input", function () {
+      var v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+      if (v !== input.value) input.value = v;
+      if (count) count.textContent = v.length + "/17";
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      var v = input.value.trim().toUpperCase();
+      var nhtsa = NHTSA + "?vin=" + encodeURIComponent(v);
+      if (!VIN.test(v)) {
+        show(["A VIN has 17 letters and numbers. It never uses the letters I, O or Q."]);
+        input.focus();
+        return;
+      }
+      show(["Looking up your VIN…"]);
+      Promise.all([load(), fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + v + "?format=json")
+        .then(function (r) { return r.json(); })])
+        .then(function (res) {
+          var r = ((res[1] && res[1].Results) || [])[0] || {};
+          var year = parseInt(r.ModelYear, 10);
+          if (!r.Make || !year) {
+            show(["We couldn’t read that VIN. Check the 17 characters, or try it at ", ["nhtsa.gov/recalls", nhtsa], "."]);
+            return;
+          }
+          var desc = year + " " + r.Make.charAt(0) + r.Make.slice(1).toLowerCase() + " " + (r.Model || "");
+          var make = data.makes.filter(function (m) { return m.slug === slug(r.Make); })[0];
+          if (!make) {
+            show(["This VIN is a " + desc + ". We don’t cover this brand. Check it at ", ["nhtsa.gov/recalls", nhtsa], "."]);
+            return;
+          }
+          var x = findModel(make, r);
+          var exact = "To see whether this exact car still needs a repair, check it at ";
+          if (!x) {
+            show(["This VIN is a " + year + " " + make.name + " " + (r.Model || "") + ". We couldn’t match the model name. ",
+                  ["Pick it from the " + make.name + " list", "/" + make.slug + "/"], ". " + exact,
+                  ["nhtsa.gov/recalls", nhtsa], "."]);
+            return;
+          }
+          var name = year + " " + make.name + " " + x.name;
+          if (x.years.indexOf(year) >= 0) {
+            show(["This VIN is a " + name + ". ", ["See its recalls", "/" + make.slug + "/" + x.slug + "/" + year + "/"],
+                  ". " + exact, ["nhtsa.gov/recalls", nhtsa], "."]);
+          } else {
+            show(["This VIN is a " + name + ". We found no recalls for that model year. ",
+                  ["See other " + make.name + " " + x.name + " years", "/" + make.slug + "/" + x.slug + "/"],
+                  ". To be sure, check it at ", ["nhtsa.gov/recalls", nhtsa], "."]);
+          }
+        })
+        .catch(function () {
+          show(["VIN lookup isn’t available right now. Use the search, or check it at ", ["nhtsa.gov/recalls", nhtsa], "."]);
+        });
+    });
+  }
+
+  function start() {
+    var s = document.querySelectorAll("form[data-search]");
+    for (var i = 0; i < s.length; i++) initSearch(s[i]);
+    var v = document.querySelectorAll("form[data-vin]");
+    for (var j = 0; j < v.length; j++) initVin(v[j]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
 })();

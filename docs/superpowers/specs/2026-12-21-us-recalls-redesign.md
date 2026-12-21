@@ -1,6 +1,6 @@
 # carrecalllookup.com redesign: UX first, no "AI template" feel
 
-Status: draft v1 (round 1 = own audit + data measurements). Rounds 2–5 append below.
+Status: final, implemented 2026-12-21 (5 review rounds: own audit, research, UX walkthrough, copy/data rules, accessibility/SEO/feasibility).
 
 ## Why
 The owner says the live site "looks AI-made" and is not user-friendly. Most visitors land from Google on a
@@ -193,3 +193,44 @@ NHTSA, Edmunds, Cars.com, CR, CARFAX and DVSA blocked fetching, so nothing below
 
 ### I. Not changing
 URLs, page set, sitemap and the data pipeline. The disclaimer meaning stays the same. No ads yet.
+
+## Round 5: final review (accessibility, SEO, feasibility)
+- **The family rule in plan v2 D6 is broken.**
+  - "First word with digits stripped" groups 52 BMW "i" models and 29 Porsche models under an empty key.
+  - It also puts F-150 together with F-550 SD.
+- **Line colour #dfe2e7 is only 1.3:1.** Borders of inputs, chips and buttons need at least 3:1.
+- **Year chips:** wrap them onto more lines. No horizontal scroll at 360px, so no year is hidden. Mark the current year with `aria-current`.
+- **Search box:** use the ARIA 1.2 combobox pattern.
+  - Put the polite live status on a separate element ("8 suggestions"), not on the listbox.
+  - Call `mousedown` `preventDefault` on options.
+  - The VIN counter is not a live region.
+- **Home page:** no header search there. Two search boxes would duplicate IDs.
+- **Recall titles:** keep the vehicle and the ID in the `<title>`. Single-recall year pages put the headline in the title.
+- **Search IDs:** six recall IDs contain letters, so the search pattern becomes `\d{2}V-?[0-9A-Z]{3}(000)?`.
+- **Fallbacks:**
+  - no phone number → "Call a {Make} dealer";
+  - no maker number → NHTSA "23V-283".
+- **Model pages:** show compact rows (headline, years, date). Show "Act now" in full; show "Other" as the newest 15 plus the year chips.
+
+## Final plan (what gets built today)
+Plan v2 as written, with these changes from round 5:
+
+1. **Siblings** (replaces D6 family_key):
+   - Same make.
+   - Two models are siblings when one model_key is a prefix of the other, and the shorter key is at least 3 characters. Examples: F150 → F150HYBRID and F150LIGHTNINGBEV; C300 → C3004MATIC; 911 → 911 variants; EXPLORER → EXPLORERHYBRID.
+   - Rank siblings by shared length and show at most 6. If there are none, show no section.
+   - `family_key` equality also counts, which covers words such as HYBRID or 4MATIC.
+2. **Pills only for dnd, park, fire and pending.** The software/OTA fix shows only in the Fix line, never as a pill. This keeps pill clutter low.
+3. **Cut today:**
+   - the make-page live filter;
+   - VIN close-match lists (exact Model/Series/Trim match, otherwise a link to the make page);
+   - brand tiles (a "Popular" line of links plus an A–Z grid instead);
+   - maker-code search.
+4. **Colours:** line #dfe2e7 for dividers only; borders of inputs, chips and buttons #8a919c.
+5. **Tests that pin the risky parts:**
+   - the page URL set is unchanged;
+   - headline and fix are never empty on all real recalls, with no em dash, no "is recalling" and no "In the affected vehicles";
+   - sibling cases;
+   - the free wording;
+   - every page has unique `id`s and no jump from h1 to h3;
+   - there are no emoji anywhere in the built HTML.

@@ -164,8 +164,9 @@ class RedesignRulesTest(unittest.TestCase):
         self.assertEqual(keys(item(consequence="It may cause a fire.")), ["fire"])
         self.assertEqual(keys(item(consequence="Risk of a crash.")), [])  # 'Safety risk' 태그는 없다
         self.assertEqual(keys(item(remedy="The remedy is currently under development.")), ["pending"])
-        self.assertEqual(keys(item(remedy="Tesla released an over-the-air software update.")), ["ota"])
-        self.assertEqual(keys(item(remedy="Dealers will update the software.")), ["software"])
+        # 소프트웨어·OTA 수리는 태그가 아니라 수리 문장으로만 보여준다 (5차 검토)
+        self.assertEqual(keys(item(remedy="Tesla released an over-the-air software update.")), [])
+        self.assertEqual(keys(item(remedy="Dealers will update the software.")), [])
 
     def test_family_key(self):
         self.assertEqual(T.family_key("C 300"), T.family_key("C 300 4MATIC"))

@@ -294,10 +294,6 @@ def tags(item):
         out.append("fire")
     if fix_pending(item):
         out.append("pending")
-    elif ota(item):
-        out.append("ota")
-    elif software_only(item):
-        out.append("software")
     return [(k, TAG_LABELS[k]) for k in out]
 
 

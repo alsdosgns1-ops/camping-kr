@@ -1,12 +1,16 @@
-"""us_recalls 정적 페이지: 홈, 제조사, 모델, 모델·연식, 리콜 건, 위험·최근 목록, 소개 (설계 문서 6장).
+"""us_recalls 정적 페이지: 홈, 제조사, 모델, 모델·연식, 리콜 건, 위험·최근 목록, 소개, 404.
 
-모든 목록 페이지에는 리콜 요약 카드가 직접 들어간다 (링크만 모은 얇은 페이지 금지).
+2026-12-21 개편 (docs/superpowers/specs/2026-12-21-us-recalls-redesign.md):
+- 방문자가 첫 화면에서 '내 차에 리콜이 있나 / 얼마나 위험한가 / 뭘 해야 하나'를 바로 알게 한다.
+- 카드·이모지·'Safety risk' 알약을 없애고, 문제를 문장으로 쓴 줄 목록으로 보여준다.
+- '할 일'과 VIN 안내는 페이지마다 한 번만.
+URL·페이지 구성은 바꾸지 않는다.
 """
 import json
-import re
 import pathlib
+import re
 import shutil
-from collections import defaultdict
+from collections import Counter, defaultdict
 from datetime import date, timedelta
 
 from engine.core import esc, write_page
@@ -15,7 +19,9 @@ from engine.sites import us_recalls_text as T
 ASSETS = pathlib.Path(__file__).parent / "us_recalls_assets"
 SITE_NAME = "Car Recall Lookup"
 NHTSA_URL = "https://www.nhtsa.gov/recalls"
+HOTLINE = "1-888-327-4236"
 LATEST_DAYS = 90
+POPULAR = ["ford", "chevrolet", "toyota", "honda", "nissan", "jeep", "hyundai", "kia", "subaru", "ram", "gmc", "tesla"]
 
 
 # ── 데이터 묶기 ──────────────────────────────────────────────
@@ -64,10 +70,35 @@ def _uniq(lists):
     return _newest(out)
 
 
-# ── HTML 조각 ────────────────────────────────────────────────
+def siblings(model, names, limit=6):
+    """같은 제조사 안의 형제 모델: 한쪽 model_key가 다른 쪽의 접두어(짧은 쪽 3자 이상)이거나 family_key가 같다.
+    F-150 ↔ F-150 Hybrid, C 300 ↔ C 300 4MATIC. F-150 ↔ F-550 SD 는 아니다."""
+    k = T.model_key(model)
+    fk = T.family_key(model)
+    found = []
+    for other in names:
+        if other == model:
+            continue
+        o = T.model_key(other)
+        if not o or o == k:
+            continue
+        short, long_ = sorted((k, o), key=len)
+        if (len(short) >= 3 and long_.startswith(short)) or T.family_key(other) == fk:
+            shared = len(short) if long_.startswith(short) else len(fk)
+            found.append((-shared, other))
+    return [o for _, o in sorted(found)][:limit]
+
+
+# ── 문구 조각 ────────────────────────────────────────────────
 
 def recall_url(it):
     return f"/recall/{it['id'].lower()}/"
+
+
+def nhtsa_no(it):
+    """편지에 찍히는 형태: 23V283000 → 23V-283"""
+    i = it["id"]
+    return f"{i[:3]}-{i[3:6]}"
 
 
 def _plural(n, word):
@@ -81,52 +112,148 @@ def _fmt_date(d):
         return ""
 
 
-def badge(it):
-    level, label = T.risk(it)
-    return f'<span class="badge b-{level}">{esc(label)}</span>' if level else ""
+def _tel(num):
+    return f'<a href="tel:{re.sub(r"[^0-9]", "", num)}">{esc(num)}</a>'
 
 
-def _vehicle_line(it, limit=4):
+def maker_of(it):
+    """리콜을 낸 제조사 이름 (MFGNAME에 들어 있는 브랜드, 없으면 첫 차량 브랜드)."""
+    makes = []
+    for make, _, _ in it["vehicles"]:
+        if make not in makes:
+            makes.append(make)
+    mfr = (it.get("mfr") or "").upper()
+    for make in makes:
+        if make in mfr or make.split("-")[0] in mfr:
+            return T.make_name(make)
+    return T.make_name(makes[0]) if makes else "the maker"
+
+
+def tag_html(it):
+    return "".join(f'<span class="tag t-{k}">{esc(label)}</span>' for k, label in T.tags(it))
+
+
+def _years_text(ys):
+    ys = sorted(set(ys))
+    return f"{ys[0]}–{ys[-1]}" if len(ys) > 1 else str(ys[0])
+
+
+def vehicle_line(it, limit=4):
     groups = defaultdict(list)
     for make, model, year in it["vehicles"]:
         groups[(make, model)].append(year)
-    parts = []
-    for (make, model), ys in list(groups.items())[:limit]:
-        ys = sorted(set(ys))
-        yr = f"{ys[0]}–{ys[-1]}" if len(ys) > 1 else str(ys[0])
-        parts.append(f"{yr} {T.make_name(make)} {T.model_name(model)}")
+    parts = [f"{_years_text(ys)} {T.make_name(make)} {T.model_name(model)}"
+             for (make, model), ys in list(groups.items())[:limit]]
     more = len(groups) - limit
     return ", ".join(parts) + (f" and {more} more" if more > 0 else "")
 
 
-def card(it, show_vehicles=True):
-    s = T.summary(it)
-    label, icon = T.component(it["component"])
-    level, _ = T.risk(it)
-    rows = [("What's wrong", s["wrong"]), ("Risk", s["risk"]),
-            ("Fix", s["fix"] + (" (free)" if s["free"] and "free" not in s["fix"].lower() else "")),
-            ("What to do", s["todo"])]
-    body = "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in rows if v)
-    veh = f'<p class="veh">{esc(_vehicle_line(it))}</p>' if show_vehicles else ""
-    return (f'<article class="card r-{level or "none"}">'
-            f'<h3><a href="{recall_url(it)}">{icon} {esc(label)} recall</a> {badge(it)}</h3>'
-            f'<p class="meta">NHTSA {esc(it["id"])} · {esc(_fmt_date(it["report_date"]))}'
-            f'{" · " + _plural(it["units"], "vehicle") + " affected" if it["units"] else ""}</p>'
-            f'{veh}<dl>{body}</dl></article>')
+def _fix_text(it):
+    fix = T.fix_line(it)
+    if T.is_free(it) and "free" not in fix.lower():
+        fix += " Free."
+    return fix
 
 
-def cards(items, show_vehicles=True):
-    return '<div class="cards">' + "".join(card(it, show_vehicles) for it in items) + "</div>"
+def row(it, show_vehicles=True, compact=False, years=None):
+    """리콜 한 건 = 문제 문장 제목 + (태그) + 메타 한 줄 + 위험/수리 두 줄."""
+    label = T.component(it["component"])[0]
+    meta = [esc(label), esc(_fmt_date(it["report_date"]))]
+    if it["units"]:
+        meta.append(_plural(it["units"], "vehicle"))
+    meta.append(f"NHTSA {esc(nhtsa_no(it))}")
+    no = T.maker_number(it)
+    if no and len(no) <= 14:
+        meta.append(f"{esc(maker_of(it))} no. {esc(no)}")
+    tags = tag_html(it)
+    veh = ""
+    if years:
+        veh = f'<p class="veh">Model years {esc(_years_text(years))}</p>'
+    elif show_vehicles:
+        veh = f'<p class="veh">{esc(vehicle_line(it))}</p>'
+    body = ""
+    if not compact:
+        risk = T.risk_line(it)
+        body = ((f'<p><span class="k">Risk</span> {esc(risk)}</p>' if risk else "")
+                + f'<p><span class="k">Fix</span> {esc(_fix_text(it))}</p>')
+    return (f'<article class="recall{" urgent" if T.urgent(it) else ""}">'
+            f'<h3><a href="{recall_url(it)}">{esc(T.headline(it))}</a></h3>'
+            f'{f"<p class=tags>{tags}</p>" if tags else ""}{veh}'
+            f'<p class="meta">{" · ".join(meta)}</p>{body}</article>')
 
 
-VIN_BOX = (f'<p class="vin">Has your specific car been fixed? <a href="{NHTSA_URL}" rel="nofollow">'
-           f'Check your VIN at nhtsa.gov/recalls</a>. This page lists recalls for the model and year, '
-           f'not for one specific vehicle.</p>')
+def rows(items, **kw):
+    return '<div class="recalls">' + "".join(row(it, **kw) for it in items) + "</div>"
 
-FOOTER = (f'<footer><p>Independent site. Not affiliated with NHTSA or any automaker.</p>'
-          f'<p>Data: NHTSA recall database (public domain), updated daily. '
-          f'Official source: <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a>. '
-          f'<a href="/about/">About this site</a></p></footer>')
+
+def _severity_line(items):
+    c = Counter(k for it in items for k, _ in T.tags(it))
+    parts = []
+    if c["dnd"]:
+        parts.append(f'<span class="tag t-dnd">{c["dnd"]} do not drive</span>')
+    if c["park"]:
+        parts.append(f'<span class="tag t-park">{c["park"]} park outside</span>')
+    if c["fire"]:
+        parts.append(f'<span class="tag t-fire">{c["fire"]} fire risk</span>')
+    if c["pending"]:
+        parts.append(f'<span class="tag t-pending">{c["pending"]} fix not ready yet</span>')
+    return f'<p class="sev">{"".join(parts)}</p>' if parts else ""
+
+
+def _warn_lines(items):
+    """운행 금지·옥외 주차는 제조사의 지시로, 문장으로 분명히."""
+    out = ""
+    for key, text in (("dnd", "says not to drive vehicles covered by {n} until they’re repaired"),
+                      ("park", "says to park vehicles covered by {n} outside, away from buildings, until they’re repaired")):
+        hit = [it for it in items if key in [k for k, _ in T.tags(it)]]
+        if hit:
+            n = "this recall" if len(hit) == 1 else f"these {len(hit)} recalls"
+            out += f'<p class="warn"><strong>{esc(maker_of(hit[0]))} {text.format(n=n)}.</strong></p>'
+    return out
+
+
+def _free_line(items, make_name):
+    if all(T.is_free(it) for it in items):
+        return f"Repairs are free at {esc(make_name)} dealers."
+    return f"Most repairs are free at {esc(make_name)} dealers. Check the details of each recall."
+
+
+def vin_form(note=""):
+    return (
+        f'<form class="vin" action="{NHTSA_URL}" method="get" data-vin>'
+        '<label for="vin">Check your VIN</label>'
+        '<div class="field"><input id="vin" name="vin" maxlength="17" autocomplete="off" spellcheck="false" '
+        'autocapitalize="characters" inputmode="text" aria-describedby="vin-help vin-count" '
+        'placeholder="17 letters and numbers">'
+        '<button type="submit">Check</button></div>'
+        '<p class="hint"><span id="vin-count">0/17</span> · <span id="vin-help">Your VIN is on the driver’s side of '
+        'the dashboard (look through the windshield), on the driver’s door jamb, and on your registration.</span></p>'
+        f'{note}<div class="vin-result" id="vin-result" role="status"></div></form>'
+    )
+
+
+def search_form(big=False):
+    ph = "Make and model, like Honda Accord 2018" if big else "Make, model or recall number"
+    return (
+        f'<form class="search{" big" if big else ""}" action="/" role="search" data-search>'
+        '<label for="q" class="vh">Search by make, model, year or recall number</label>'
+        '<div class="field"><input id="q" name="q" type="search" role="combobox" aria-expanded="false" '
+        'aria-controls="q-list" aria-autocomplete="list" autocomplete="off" spellcheck="false" '
+        f'placeholder="{ph}"><button type="submit">Search</button></div>'
+        '<ul id="q-list" role="listbox" aria-label="Suggestions" hidden></ul>'
+        '<p class="vh" id="q-status" role="status"></p></form>'
+    )
+
+
+FOOTER = (
+    '<footer class="site"><div class="wrap">'
+    f'<p><strong>{SITE_NAME}</strong> is an independent site, not affiliated with NHTSA or any automaker. '
+    "Recall details come from NHTSA’s public recall database and are checked for updates every day. "
+    f'Always confirm with your VIN at <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a>.</p>'
+    f'<p>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)} · <a href="/latest/">Latest recalls</a> · '
+    '<a href="/do-not-drive/">Do not drive list</a> · <a href="/about/">About this site</a></p>'
+    "<!--UPDATED--></div></footer>"
+)
 
 
 class Layout:
@@ -135,12 +262,13 @@ class Layout:
         self.sample = sample
         self.updated = updated
 
-    def page(self, rel, title, desc, body, crumbs=()):
+    def page(self, rel, title, desc, body, crumbs=(), header_search=True):
         """crumbs: [(이름, rel)] — 홈 다음부터."""
         canon = f"{self.base}/{rel}"
         trail = [("Home", "")] + list(crumbs)
-        nav = " › ".join(
-            f'<a href="/{r}">{esc(n)}</a>' if i < len(trail) - 1 else esc(n) for i, (n, r) in enumerate(trail)
+        nav = " <span aria-hidden=true>›</span> ".join(
+            f'<a href="/{r}">{esc(n)}</a>' if i < len(trail) - 1 else f'<span aria-current="page">{esc(n)}</span>'
+            for i, (n, r) in enumerate(trail)
         ) if crumbs else ""
         ld = json.dumps({
             "@context": "https://schema.org", "@type": "BreadcrumbList",
@@ -148,44 +276,109 @@ class Layout:
                                 for i, (n, r) in enumerate(trail)],
         }, ensure_ascii=False).replace("</", "<\\/")
         robots = '<meta name="robots" content="noindex">' if self.sample else ""
-        banner = '<div class="banner">Sample data — test build, not real recall information.</div>' if self.sample else ""
+        banner = '<div class="banner">Sample data: test build, not real recall information.</div>' if self.sample else ""
+        search = search_form() if header_search else ""
+        footer = FOOTER.replace("<!--UPDATED-->", f'<p class="updated">Data last checked {esc(self.updated)}.</p>')
         return (
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{esc(title)}</title><meta name=\"description\" content=\"{esc(desc)}\">"
             f'<link rel="canonical" href="{esc(canon)}">{robots}'
             '<link rel="stylesheet" href="/assets/style.css">'
-            f'<script type="application/ld+json">{ld}</script></head><body>{banner}'
-            f'<header><a class="logo" href="/">🚗 {SITE_NAME}</a></header>'
-            f'<main>{"<nav class=crumbs>" + nav + "</nav>" if nav else ""}{body}'
-            f'<p class="updated">Data updated {esc(self.updated)}.</p></main>{FOOTER}</body></html>'
+            f'<script type="application/ld+json">{ld}</script>'
+            '<script src="/assets/find.js" defer></script></head><body>'
+            f'<a class="skip" href="#main">Skip to content</a>{banner}'
+            f'<header class="site"><div class="wrap"><a class="logo" href="/">{SITE_NAME}</a>{search}'
+            '<a class="about" href="/about/">About</a></div></header>'
+            f'<main id="main" class="wrap">{"<nav class=crumbs aria-label=Breadcrumb>" + nav + "</nav>" if nav else ""}'
+            f"{body}</main>{footer}</body></html>"
         )
 
 
 # ── 페이지별 ─────────────────────────────────────────────────
+
+def _year_chips(ms, mds, years, current=None):
+    links = []
+    for y in sorted(years):
+        cur = ' aria-current="page"' if y == current else ""
+        links.append(f'<a href="/{ms}/{mds}/{y}/"{cur}>{y}<span>{len(years[y])}</span></a>')
+    allcur = ' aria-current="page"' if current is None else ""
+    links.append(f'<a class="all" href="/{ms}/{mds}/"{allcur}>All years</a>')
+    return f'<nav class="years" aria-label="Model years">{"".join(links)}</nav>'
+
+
+def _grouped(items, compact=False, other_limit=None, **kw):
+    act = [it for it in items if T.urgent(it)]
+    other = [it for it in items if not T.urgent(it)]
+    out = ""
+    if act:
+        out += f'<h2>Act now <span class="count">{len(act)}</span></h2>{rows(act, compact=compact, **kw)}'
+    if other:
+        shown = other[:other_limit] if other_limit else other
+        head = f'Other recalls <span class="count">{len(other)}</span>' if act else "Recalls"
+        cls = "" if act else ' class="vh"'
+        out += f"<h2{cls}>{head}</h2>{rows(shown, compact=compact, **kw)}"
+        if len(shown) < len(other):
+            out += (f'<p class="more">Showing the newest {len(shown)} of {len(other)}. '
+                    "Pick a model year above to see every recall for that year.</p>")
+    return out
+
+
+def _help_box(items, make_name):
+    phones = []
+    for it in items:
+        for who, num in T.contacts(it):
+            if (who, num) not in phones:
+                phones.append((who, num))
+    mine = [p for p in phones if p[0].lower() == make_name.lower()] or phones[:1]
+    line = (f"{esc(mine[0][0])} customer service: {_tel(mine[0][1])}" if mine
+            else f"Any {esc(make_name)} dealer service desk can look up your car.")
+    return ('<section class="help"><h2>Questions about a repair?</h2>'
+            f"<p>{line}. Have the recall number ready. It’s listed under each recall.</p>"
+            f"<p>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)}</p></section>")
+
+
+def _also(make, model, year=None):
+    ms = T.slug(make["raw"])
+    by_raw = {md["raw"]: (mds, md) for mds, md in make["models"].items()}
+    sib = siblings(model["raw"], list(by_raw))
+    if not sib:
+        return ""
+    links = []
+    for raw in sib:
+        mds, md = by_raw[raw]
+        if year is not None and year in md["years"]:
+            links.append(f'<li><a href="/{ms}/{mds}/{year}/">{year} {esc(make["name"])} {esc(md["name"])}</a></li>')
+        else:
+            links.append(f'<li><a href="/{ms}/{mds}/">{esc(make["name"])} {esc(md["name"])}</a></li>')
+    return ('<section class="also"><h2>Similar models</h2>'
+            "<p>Recalls are sometimes filed under a related model name. Check these too:</p>"
+            f'<ul>{"".join(links)}</ul></section>')
+
 
 def _year_page(L, make, model, year, years, lst):
     ms, mds = T.slug(make["raw"]), T.slug(model["raw"])
     rel = f"{ms}/{mds}/{year}/"
     name = f"{year} {make['name']} {model['name']}"
     n = len(lst)
-    danger = sum(1 for it in lst if T.risk(it)[0] in ("dnd", "park"))
-    nb = []
-    for y in (year - 1, year + 1):
-        if y in years:
-            nb.append(f'<a href="/{ms}/{mds}/{y}/">{y}: {_plural(len(years[y]), "recall")}</a>')
-    nb.append(f'<a href="/{ms}/{mds}/">all {esc(model["name"])} years</a>')
-    nb_html = f'<p class="nb">Other years: {" · ".join(nb)}</p>'
-    verb = "carries" if danger == 1 else "carry"
-    warn = (f'<p class="alert">⚠️ {danger} of these recalls {verb} a '
-            f'do-not-drive or park-outside warning.</p>') if danger else ""
-    body = (f"<h1>{esc(name)} Recalls</h1>"
-            f'<p class="lead">{_plural(n, "recall")} on file for the {esc(name)}, newest first.</p>'
-            f"{warn}{VIN_BOX}{cards(lst, show_vehicles=False)}{nb_html}")
-    labels = ", ".join(sorted({T.component(it["component"])[0].lower() for it in lst}))
-    desc = f"{name} recalls: {_plural(n, 'safety recall')} ({labels}). What's wrong, the risk and the free fix."
+    answer = (
+        '<section class="answer" aria-label="Summary">'
+        f'<p class="big"><strong>{_plural(n, "recall")}</strong> for the {esc(name)}.</p>'
+        f"{_severity_line(lst)}{_warn_lines(lst)}"
+        f"<p>{_free_line(lst, make['name'])} Not every {esc(name)} is included. Your VIN shows which recalls "
+        "apply to your car and whether they’ve been fixed.</p>"
+        f"{vin_form()}</section>"
+    )
+    body = (f"<h1>{esc(name)} recalls</h1>{answer}{_year_chips(ms, mds, years, year)}"
+            f"{_grouped(lst, show_vehicles=False)}{_help_box(lst, make['name'])}{_also(make, model, year)}")
+    if n == 1:
+        title = f"{name} recall: {T._clip(T.headline(lst[0]), 70).rstrip('.')} | {SITE_NAME}"
+    else:
+        title = f"{name} Recalls ({n}) | {SITE_NAME}"
+    heads = "; ".join(T.headline(it).rstrip(".") for it in lst[:2])
+    desc = f"{_plural(n, 'recall')} for the {name}: {heads}. What to do and how to check your VIN."
     crumbs = [(make["name"], f"{ms}/"), (model["name"], f"{ms}/{mds}/"), (str(year), rel)]
-    return rel, L.page(rel, f"{name} Recalls ({n}) | {SITE_NAME}", desc, body, crumbs)
+    return rel, L.page(rel, title, desc[:300], body, crumbs)
 
 
 def _model_page(L, make, model):
@@ -194,17 +387,37 @@ def _model_page(L, make, model):
     name = f"{make['name']} {model['name']}"
     years = model["years"]
     all_items = _uniq(years.values())
-    rows = "".join(
-        f'<tr><td><a href="/{ms}/{mds}/{y}/">{y} {esc(name)}</a></td><td>{len(years[y])}</td>'
-        f'<td>{"⚠️" if any(T.risk(it)[0] in ("dnd", "park") for it in years[y]) else ""}</td></tr>'
-        for y in sorted(years, reverse=True))
-    body = (f"<h1>{esc(name)} Recalls by Year</h1>"
-            f'<p class="lead">{_plural(len(all_items), "recall")} across {_plural(len(years), "model year")} '
-            f"since 2015.</p>"
-            f'<table class="years"><tr><th>Model year</th><th>Recalls</th><th>Warning</th></tr>{rows}</table>'
-            f"{VIN_BOX}<h2>All {esc(name)} recalls</h2>{cards(all_items)}")
+    yrs_of = defaultdict(list)
+    for y, lst in years.items():
+        for it in lst:
+            yrs_of[it["id"]].append(y)
     ys = sorted(years)
-    desc = f"All {name} recalls by model year ({ys[0]}–{ys[-1]}): {_plural(len(all_items), 'recall')}, with plain-English summaries."
+    answer = (
+        '<section class="answer" aria-label="Summary">'
+        f'<p class="big"><strong>{_plural(len(all_items), "recall")}</strong> for the {esc(name)}, '
+        f"model years {_years_text(ys)}.</p>{_severity_line(all_items)}"
+        "<p>Pick your model year to see what applies to your car.</p></section>"
+    )
+    act = [it for it in all_items if T.urgent(it)]
+    other = [it for it in all_items if not T.urgent(it)]
+
+    def compact(lst):
+        return '<div class="recalls">' + "".join(
+            row(it, compact=True, years=yrs_of[it["id"]]) for it in lst) + "</div>"
+    groups = ""
+    if act:
+        groups += f'<h2>Act now <span class="count">{len(act)}</span></h2>{compact(act)}'
+    if other:
+        shown = other[:15]
+        head = f'Other recalls <span class="count">{len(other)}</span>' if act else f'Recalls <span class="count">{len(other)}</span>'
+        groups += f"<h2>{head}</h2>{compact(shown)}"
+        if len(shown) < len(other):
+            groups += (f'<p class="more">Showing the newest {len(shown)} of {len(other)}. '
+                       "Pick a model year above to see every recall for that year.</p>")
+    body = (f"<h1>{esc(name)} recalls</h1>{answer}{_year_chips(ms, mds, years)}{groups}"
+            f"{_help_box(all_items, make['name'])}{_also(make, model)}")
+    desc = (f"All {name} recalls by model year ({ys[0]}–{ys[-1]}): {_plural(len(all_items), 'recall')}. "
+            "Pick your year to see the problem, the risk and the fix.")
     return rel, L.page(rel, f"{name} Recalls by Year | {SITE_NAME}", desc, body,
                        [(make["name"], f"{ms}/"), (model["name"], rel)])
 
@@ -214,102 +427,170 @@ def _make_page(L, make):
     rel = f"{ms}/"
     models = make["models"]
     all_items = _uniq(lst for md in models.values() for lst in md["years"].values())
-    danger = sum(1 for it in all_items if T.risk(it)[0] in ("dnd", "park"))
-    rows = []
-    for mds, md in sorted(models.items(), key=lambda kv: kv[1]["name"]):
+    cells = []
+    for mds, md in sorted(models.items(), key=lambda kv: kv[1]["name"].lower()):
         its = _uniq(md["years"].values())
-        rows.append(f'<tr><td><a href="/{ms}/{mds}/">{esc(md["name"])}</a></td><td>{len(its)}</td>'
-                    f'<td>{esc(_fmt_date(its[0]["report_date"]))}</td></tr>')
-    body = (f"<h1>{esc(make['name'])} Recalls</h1>"
-            f'<p class="lead">{_plural(len(all_items), "recall")} on {_plural(len(models), "model")} since 2015'
-            f'{f", {danger} with a do-not-drive or park-outside warning" if danger else ""}.</p>'
-            f'<table class="models"><tr><th>Model</th><th>Recalls</th><th>Latest</th></tr>{"".join(rows)}</table>'
-            f"<h2>Latest {esc(make['name'])} recalls</h2>{cards(all_items[:10])}")
-    desc = f"{make['name']} recall list: {_plural(len(all_items), 'recall')} on {_plural(len(models), 'model')} since 2015. Find your model and year."
+        cells.append(f'<li><a href="/{ms}/{mds}/"><b>{esc(md["name"])}</b>'
+                     f'<span>{_plural(len(its), "recall")} · {_years_text(md["years"])}</span></a></li>')
+    body = (f"<h1>{esc(make['name'])} recalls</h1>"
+            '<section class="answer" aria-label="Summary">'
+            f'<p class="big"><strong>{_plural(len(all_items), "recall")}</strong> on '
+            f'{_plural(len(models), "model")}, model years 2015 and newer.</p>{_severity_line(all_items)}'
+            "<p>Choose your model below.</p></section>"
+            f'<h2>Models</h2><ul class="models">{"".join(cells)}</ul>'
+            f"<h2>Latest {esc(make['name'])} recalls</h2>{rows(all_items[:6], compact=True)}")
+    desc = (f"{make['name']} recalls by model: {_plural(len(all_items), 'recall')} on {_plural(len(models), 'model')} "
+            "since the 2015 model year. Find your model and year.")
     return rel, L.page(rel, f"{make['name']} Recalls by Model | {SITE_NAME}", desc, body, [(make["name"], rel)])
 
 
 def _recall_page(L, it, model_slug):
     rel = recall_url(it).lstrip("/")
-    label, icon = T.component(it["component"])
-    s = T.summary(it)
+    label = T.component(it["component"])[0]
+    maker = maker_of(it)
+    no = T.maker_number(it)
+    head = T.headline(it)
     groups = defaultdict(set)
     for make, model, year in it["vehicles"]:
         groups[(make, model)].add(year)
     veh = "".join(
-        f'<li><a href="/{T.slug(make)}/">{esc(T.make_name(make))}</a> {esc(T.model_name(model))}: '
-        + ", ".join(f'<a href="/{T.slug(make)}/{model_slug[(make, model)]}/{y}/">{y}</a>' for y in sorted(ys))
+        f'<li><b>{esc(T.make_name(make))} {esc(T.model_name(model))}</b> '
+        + " ".join(f'<a href="/{T.slug(make)}/{model_slug[(make, model)]}/{y}/">{y}</a>' for y in sorted(ys))
         + "</li>"
         for (make, model), ys in sorted(groups.items()))
-    sections = [("What's wrong", it["defect"]), ("Risk", it["consequence"]), ("The fix", it["remedy"]),
-                ("Notes", it["notes"])]
-    full = "".join(f"<h2>{k}</h2><p>{esc(v)}</p>" for k, v in sections if v)
-    facts = [("NHTSA campaign", it["id"]), ("Manufacturer", it["mfr"]), ("Component", it["component"]),
-             ("Reported", _fmt_date(it["report_date"])), ("Owners notified", _fmt_date(it["owner_date"])),
-             ("Vehicles affected", f"{it['units']:,}" if it["units"] else "")]
-    dl = "".join(f"<dt>{k}</dt><dd>{esc(v)}</dd>" for k, v in facts if v)
-    title = f"{_vehicle_line(it, 2)} {label} Recall"
-    body = (f"<h1>{icon} {esc(title)} {badge(it)}</h1>"
-            f'<div class="summary"><p><b>In short:</b> {esc(s["wrong"])}</p><p><b>What to do:</b> {esc(s["todo"])}</p></div>'
-            f'<dl class="facts">{dl}</dl><h2>Vehicles covered</h2><ul class="veh-list">{veh}</ul>{full}{VIN_BOX}')
-    desc = f"{title} (NHTSA {it['id']}): {s['wrong']}"[:300]
-    return rel, L.page(rel, f"{title} ({it['id']}) | {SITE_NAME}", desc, body, [(f"Recall {it['id']}", rel)])
+
+    steps = []
+    keys = [k for k, _ in T.tags(it)]
+    if "dnd" in keys:
+        steps.append(f"<strong>{esc(maker)} says not to drive these vehicles until they’re repaired.</strong> "
+                     "Ask the dealer about towing or a loaner car.")
+    if "park" in keys:
+        steps.append(f"<strong>{esc(maker)} says to park outside, away from buildings, until the repair is done.</strong>")
+    if "pending" in keys:
+        steps.append(f"When this recall was filed on {esc(_fmt_date(it['report_date']))}, {esc(maker)} said the fix "
+                     "was still being developed. Your VIN check shows the current status.")
+    steps.append(f'Check your VIN at <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a> to see if your car '
+                 "is included and whether it was already fixed.")
+    ref = f"{esc(maker)} recall number {esc(no)}" if no else f"NHTSA recall number {esc(nhtsa_no(it))}"
+    phones = T.contacts(it)
+    if phones:
+        who, num = phones[0]
+        steps.append(f"Call a {esc(maker)} dealer, or {esc(who)} customer service at {_tel(num)}, and give them "
+                     f"{ref}.")
+    else:
+        steps.append(f"Call a {esc(maker)} dealer and give them {ref}.")
+    steps.append("The repair is free." if T.is_free(it)
+                 else f"Ask {esc(maker)} whether the repair is free for your car.")
+    steps.append("Bought it used? Recalls stay with the car, so you can still get the repair.")
+
+    status = [f'<span class="tag t-{k}">{esc(lbl)}</span>' for k, lbl in T.tags(it)]
+    status.append('<span class="tag t-free">Free repair</span>' if T.is_free(it)
+                  else '<span class="tag t-pending">Ask about cost</span>')
+    replaced = T.replaced_by(it)
+    repl = (f'<p class="note">This recall was replaced by <a href="/recall/{replaced.lower()}/">recall '
+            f"{replaced[:3]}-{replaced[3:6]}</a>.</p>") if replaced else ""
+
+    official = "".join(f"<h3>{k}</h3><p>{esc(v)}</p>" for k, v in
+                       [("Problem", it["defect"]), ("Risk", it["consequence"]), ("Fix", it["remedy"]),
+                        ("Notes", it["notes"])] if v)
+    started = {"MFR": "The manufacturer", "ODI": "NHTSA investigation"}.get(it.get("initiator", ""), "")
+    facts = [("NHTSA campaign", f"{nhtsa_no(it)} ({it['id']})"), (f"{maker} recall number", no),
+             ("Manufacturer", it["mfr"]), ("Part", f"{label} ({it['component'].title()})"),
+             ("Reported to NHTSA", _fmt_date(it["report_date"])), ("Owner letters", _fmt_date(it["owner_date"])),
+             ("Vehicles affected", f"{it['units']:,}" if it["units"] else ""), ("Started by", started)]
+    dl = "".join(f"<dt>{esc(k)}</dt><dd>{esc(v)}</dd>" for k, v in facts if v)
+    vline = vehicle_line(it, 3)
+    body = (f"<h1>{esc(head)}</h1>"
+            f'<p class="sub">{esc(vline)} · {esc(label)} recall</p>'
+            f'<p class="tags">{"".join(status)}</p>{repl}'
+            '<section class="answer todo"><h2>What to do now</h2>'
+            f'<ol>{"".join(f"<li>{s}</li>" for s in steps)}</ol></section>'
+            f'<h2>Vehicles covered</h2><ul class="veh-list">{veh}</ul>'
+            "<h2>Official recall notice</h2>"
+            '<p class="note">The summary above is shortened. This is the full text NHTSA published.</p>'
+            f'<div class="official">{official}</div>'
+            f'<h2>Recall facts</h2><dl class="facts">{dl}</dl>')
+    title = f"{vehicle_line(it, 2)} recall: {label.lower()} ({nhtsa_no(it)}) | {SITE_NAME}"
+    desc = f"{head} Affects {vline}. NHTSA {nhtsa_no(it)}. What to do and who to call."
+    return rel, L.page(rel, title, desc[:300], body, [(f"Recall {nhtsa_no(it)}", rel)])
 
 
 def _list_page(L, rel, h1, lead, items, desc):
-    body = f"<h1>{esc(h1)}</h1><p class=\"lead\">{esc(lead)}</p>{cards(items)}"
+    body = (f"<h1>{esc(h1)}</h1>"
+            f'<section class="answer" aria-label="Summary"><p class="big"><strong>{_plural(len(items), "recall")}</strong>. '
+            f"{esc(lead)}</p></section>"
+            f'<h2 class="vh">Recalls</h2>{rows(items)}')
     return rel, L.page(rel, f"{h1} | {SITE_NAME}", desc, body, [(h1, rel)])
 
 
-FIND_FORM = (
-    '<form id="find" action="/" onsubmit="return false"><div class="row">'
-    '<select name="make" aria-label="Make" disabled><option>Make</option></select>'
-    '<select name="model" aria-label="Model" disabled><option>Model</option></select>'
-    '<select name="year" aria-label="Year" disabled><option>Year</option></select></div>'
-    '<div class="row"><input name="vin" maxlength="17" placeholder="or enter your 17-character VIN" '
-    'aria-label="VIN" autocomplete="off" spellcheck="false"><button type="submit">Find recalls</button></div>'
-    '<p class="msg" role="status"></p></form><script src="/assets/find.js" defer></script>'
-)
+FAQ = [
+    ("Are recall repairs free?",
+     "Almost always. Federal law requires the automaker to fix safety defects at no cost for vehicles up to "
+     "15 years old. Tires need to be brought in within 60 days of the recall notice."),
+    ("Does a recall listed here mean my car has the problem?",
+     "Not always. Many recalls cover only cars built in certain date ranges. Your VIN is the sure way to check."),
+    ("I already paid for this repair. Can I get the money back?",
+     "Ask the automaker. Many recalls include a reimbursement plan for owners who paid for the same repair earlier."),
+    ("Is this an official government site?",
+     "No. We’re an independent site. The recall details come from NHTSA’s public database, checked daily."),
+]
 
 
 def _home(L, tr, items):
-    brands = "".join(f'<li><a href="/{ms}/">{esc(m["name"])}</a></li>'
-                     for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"]))
+    counts = {ms: len(_uniq(lst for md in m["models"].values() for lst in md["years"].values()))
+              for ms, m in tr.items()}
+    popular = " · ".join(f'<a href="/{ms}/">{esc(tr[ms]["name"])}</a>' for ms in POPULAR if ms in tr)
+    brands = "".join(f'<li><a href="/{ms}/">{esc(m["name"])} <span>{counts[ms]:,}</span></a></li>'
+                     for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"].lower()))
     dnd = sum(1 for it in items if it["do_not_drive"])
-    body = ('<h1>Check car recalls by make, model and year</h1>'
-            f'<p class="lead">{_plural(len(items), "safety recall")} on {_plural(len(tr), "brand")} '
-            'since the 2015 model year, explained in plain English and updated daily from NHTSA data.</p>'
-            '<!--FIND-->'
-            f'<h2>Brands</h2><ul class="brands">{brands}</ul>'
-            f'<p class="alert"><a href="/do-not-drive/">{_plural(dnd, "do-not-drive recall")}</a> · '
-            '<a href="/park-outside/">park-outside (fire risk) recalls</a> · <a href="/latest/">latest recalls</a></p>'
-            f"<h2>Latest recalls</h2>{cards(_newest(items)[:10])}")
-    desc = "Free car recall lookup: search US vehicle safety recalls by make, model and year, with plain-English summaries. Updated daily."
-    return "", L.page("", f"{SITE_NAME}: Car Recalls by Make, Model & Year", desc, body)
+    park = sum(1 for it in items if it["park_outside"])
+    faq = "".join(f"<h3>{esc(q)}</h3><p>{esc(a)}</p>" for q, a in FAQ)
+    body = (
+        '<section class="hero"><h1>Look up recalls for your car</h1>'
+        f'<p class="lead">US safety recalls for {len(tr)} brands, model years 2015 and newer. '
+        "Updated daily from NHTSA.</p>"
+        f"{search_form(big=True)}{vin_form()}</section>"
+        f'<h2>Browse by brand</h2><p class="popular"><span>Popular:</span> {popular}</p>'
+        f'<ul class="brands">{brands}</ul>'
+        '<h2>Urgent recalls</h2>'
+        f'<p class="urgent-links"><a href="/do-not-drive/"><b>{dnd}</b> do-not-drive recalls</a>'
+        f'<a href="/park-outside/"><b>{park}</b> park-outside recalls (fire risk)</a></p>'
+        f'<h2>Latest recalls</h2>{rows(_newest(items)[:6], compact=True)}'
+        '<p class="more"><a href="/latest/">See all recent recalls</a></p>'
+        f'<section class="faq"><h2>Good to know</h2>{faq}</section>'
+    )
+    desc = ("Free car recall lookup: search US vehicle safety recalls by make, model, year or VIN. "
+            "See what’s wrong, the risk and the fix. Updated daily from NHTSA.")
+    return "", L.page("", f"{SITE_NAME}: Car Recalls by Make, Model & Year", desc, body, header_search=False)
 
 
 def _about(L):
     rel = "about/"
     body = ("<h1>About Car Recall Lookup</h1>"
-            "<p>This is an independent website. It is not affiliated with NHTSA, the US Department of "
+            "<p>Car Recall Lookup is an independent website. It is not affiliated with NHTSA, the US Department of "
             "Transportation, or any automaker.</p>"
-            f'<p>Recall data comes from the NHTSA recall database (public domain) and is refreshed every day. '
+            "<h2>Where the data comes from</h2>"
+            "<p>Every recall comes from NHTSA’s public recall database. We download it every day and rebuild the site. "
             "We cover cars, SUVs, pickups and motorcycles from 48 major brands, model year 2015 and newer. "
             "Commercial trucks, RVs and buses are not included.</p>"
-            "<p>Our pages list recalls for a model and model year. They cannot tell whether one specific "
-            f'vehicle has been repaired. For that, enter your VIN at <a href="{NHTSA_URL}" rel="nofollow">'
-            "nhtsa.gov/recalls</a> or contact a dealer. Recall repairs are free.</p>"
-            "<p>Summaries are shortened from the official text. Always read the full recall notice.</p>")
-    return rel, L.page(rel, f"About | {SITE_NAME}", "About Car Recall Lookup: data source, coverage and limits.",
-                       body, [("About", rel)])
+            "<h2>How the summaries are written</h2>"
+            "<p>The short summaries on each page are taken from the official notice: the first sentence that "
+            "describes the problem, the risk, and what the dealer will do. Each recall page also shows the full "
+            "official text.</p>"
+            "<h2>What we can’t tell you</h2>"
+            "<p>Our pages list recalls for a model and model year. They can’t tell whether one specific car is "
+            f'included or already repaired. For that, enter your VIN at <a href="{NHTSA_URL}" rel="nofollow">'
+            "nhtsa.gov/recalls</a> or call a dealer.</p>")
+    return rel, L.page(rel, f"About | {SITE_NAME}", "About Car Recall Lookup: where the data comes from, "
+                       "how summaries are written, and what the site can’t tell you.", body, [("About", rel)])
 
 
 def _not_found(L):
     """Cloudflare Pages는 404.html이 있으면 없는 주소에 이 파일을 404로 준다."""
-    body = ("<h1>Page not found</h1>"
-            "<p>We couldn't find that page. The recall list may have changed, or the address may be mistyped.</p>"
-            '<p><a href="/">Search recalls by make, model and year</a> · '
-            '<a href="/latest/">Latest recalls</a></p>')
+    body = ("<h1>We can’t find that page</h1>"
+            "<p>The address may be mistyped, or the recall list may have changed. "
+            "Search for your car above, or go to the <a href=\"/\">home page</a> or the "
+            '<a href="/latest/">latest recalls</a>.</p>')
     html = L.page("", f"Page not found | {SITE_NAME}", "Page not found.", body)
     return re.sub(r'<link rel="canonical" href="[^"]*">(<meta name="robots" content="noindex">)?',
                   '<meta name="robots" content="noindex">', html, count=1)
@@ -318,7 +599,7 @@ def _not_found(L):
 def index_json(tr):
     return {"makes": [
         {"slug": ms, "name": m["name"], "models": [
-            {"slug": mds, "name": md["name"], "years": sorted(md["years"])}
+            {"slug": mds, "name": md["name"], "years": sorted(md["years"]), "n": len(_uniq(md["years"].values()))}
             for mds, md in sorted(m["models"].items(), key=lambda kv: kv[1]["name"])]}
         for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"])]}
 
@@ -348,20 +629,21 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
 
     latest_from = (date.fromisoformat(newest) - timedelta(days=LATEST_DAYS)).isoformat()
     pages.append(_list_page(L, "do-not-drive/", "Do Not Drive Recalls",
-                            "The automaker says these vehicles should not be driven until repaired.",
+                            "The automaker says these vehicles should not be driven until they’re repaired.",
                             _newest(it for it in items if it["do_not_drive"]),
-                            "Do-not-drive car recalls: vehicles that should not be driven until repaired."))
+                            "Do-not-drive car recalls: vehicles the automaker says should not be driven until repaired."))
     pages.append(_list_page(L, "park-outside/", "Park Outside Recalls",
-                            "Fire risk: park these vehicles outside and away from buildings until repaired.",
+                            "Fire risk. The automaker says to park these vehicles outside, away from buildings, "
+                            "until they’re repaired.",
                             _newest(it for it in items if it["park_outside"]),
                             "Park-outside car recalls: vehicles with a fire risk that should be parked outdoors."))
     pages.append(_list_page(L, "latest/", "Latest Car Recalls",
-                            f"Recalls reported in the {LATEST_DAYS} days up to {_fmt_date(newest)}.",
+                            f"Reported in the {LATEST_DAYS} days up to {_fmt_date(newest)}, newest at the top.",
                             _newest(it for it in items if it["report_date"] >= latest_from),
                             "The newest US car, SUV, truck and motorcycle recalls, updated daily."))
     pages.append(_about(L))
     rel, html = _home(L, tr, items)
-    pages.append((rel, html.replace("<!--FIND-->", FIND_FORM + home_extra)))
+    pages.append((rel, html.replace("</section><h2>Browse", f"{home_extra}</section><h2>Browse", 1)))
 
     for rel, html in pages:
         write_page(out_dir, rel, html)
@@ -369,4 +651,3 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
     (out_dir / "index.json").write_text(json.dumps(index_json(tr), separators=(",", ":")), "utf-8")
     shutil.copytree(ASSETS, out_dir / "assets", dirs_exist_ok=True)
     return [rel for rel, _ in pages]
-

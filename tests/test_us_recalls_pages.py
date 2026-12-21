@@ -41,32 +41,83 @@ class PagesTest(unittest.TestCase):
             self.assertTrue((self.out / rel).exists(), rel)
         self.assertFalse((self.out / "ford/f-650").exists())
 
-    def test_every_year_page_has_card(self):
+    def test_every_year_page_has_recall_row(self):
         pages = self.year_pages()
         self.assertGreater(len(pages), 10)
         for p in pages:
-            self.assertIn('class="card', p.read_text("utf-8"), p)
+            html = p.read_text("utf-8")
+            self.assertIn('class="recall', html, p)
+            self.assertNotIn('class="card', html, p)
 
-    def test_year_page_heading(self):
+    def test_year_page_answer_first(self):
         html = self.read("honda/accord/2016/index.html")
-        self.assertIn("<h1>2016 Honda Accord Recalls</h1>", html)
-        self.assertIn("1 recall on file", html)
-        self.assertIn("2015", html)  # 이웃 연식
-        self.assertIn("2017", html)
+        self.assertIn("<h1>2016 Honda Accord recalls</h1>", html)
+        self.assertIn('class="answer"', html)
+        self.assertIn("<strong>1 recall</strong>", html)
+        self.assertLess(html.index('class="answer"'), html.index('class="recall'))  # 답이 목록보다 먼저
+        self.assertIn('name="vin"', html)
 
-    def test_no_empty_neighbours(self):
-        html = self.read("ford/ranger/2023/index.html")  # 이웃 연식 없음
-        self.assertNotIn("Other years:  ·", html)
-        self.assertIn("all Ranger years", html)
+    def test_year_chips(self):
+        html = self.read("honda/accord/2016/index.html")
+        self.assertIn('<a href="/honda/accord/2016/" aria-current="page"', html)
+        self.assertIn('href="/honda/accord/2015/"', html)
+        self.assertIn('href="/honda/accord/2017/"', html)
+        self.assertIn('href="/honda/accord/"', html)  # 모든 연식
 
-    def test_dnd_badge(self):
-        self.assertIn("Do not drive", self.read("ford/ranger/2023/index.html"))
+    def test_act_now_group(self):
+        html = self.read("ford/ranger/2023/index.html")
+        self.assertIn("Act now", html)
+        self.assertIn("Do not drive", html)
+        self.assertIn("says not to drive", html)
+
+    def test_no_safety_risk_pill(self):
+        for p in self.out.rglob("*.html"):
+            self.assertNotIn("Safety risk", p.read_text("utf-8"), p)
+
+    def test_no_emoji(self):
+        emoji = re.compile("[\U0001F300-\U0001FAFF\u2600-\u27BF\uFE0F]")
+        for p in self.out.rglob("*.html"):
+            self.assertIsNone(emoji.search(p.read_text("utf-8")), p)
+
+    def test_ids_unique_and_headings_in_order(self):
+        for p in self.out.rglob("*.html"):
+            html = p.read_text("utf-8")
+            ids = re.findall(r' id="([^"]+)"', html)
+            self.assertEqual(len(ids), len(set(ids)), p)
+            levels = [int(x) for x in re.findall(r"<h([1-6])[ >]", html)]
+            self.assertEqual(levels.count(1), 1, p)
+            for a, b in zip(levels, levels[1:]):
+                self.assertLessEqual(b, a + 1, p)
 
     def test_footer_and_vin(self):
         for p in self.out.rglob("*.html"):
-            self.assertIn("Not affiliated with NHTSA", p.read_text("utf-8"), p)
+            self.assertIn("not affiliated with NHTSA", p.read_text("utf-8"), p)
         for p in self.year_pages():
             self.assertIn("nhtsa.gov/recalls", p.read_text("utf-8"), p)
+
+    def test_header_search_everywhere_but_home(self):
+        self.assertEqual(self.read("index.html").count('role="combobox"'), 1)
+        self.assertEqual(self.read("honda/accord/2016/index.html").count('role="combobox"'), 1)
+        self.assertIn('href="#main"', self.read("honda/accord/2016/index.html"))  # 건너뛰기 링크
+
+    def test_free_wording(self):
+        self.assertIn("Repairs are free", self.read("honda/accord/2016/index.html"))
+
+    def test_recall_page(self):
+        html = self.read("recall/23v283000/index.html")
+        title = re.search(r"<title>([^<]*)</title>", html).group(1)
+        self.assertIn("Ford", title)
+        self.assertIn("23V-283", title)
+        self.assertIn("<h1>The lug nuts on the driver", html)
+        self.assertIn('href="tel:18664367332"', html)
+        self.assertIn("23S17", html)
+        self.assertIn("Ford says not to drive", html)
+        self.assertIn("Bought it used?", html)
+
+    def test_recall_page_without_phone(self):
+        html = self.read("recall/19v060000/index.html")
+        self.assertIn("Call a Honda dealer", html)
+        self.assertIn("P3W", html)
 
     def test_canonical(self):
         self.assertIn(f'<link rel="canonical" href="{BASE}/honda/accord/2016/">',
@@ -94,8 +145,26 @@ class PagesTest(unittest.TestCase):
 
     def test_home_has_form(self):
         html = self.read("index.html")
-        for s in ('id="find"', 'name="vin"', "/assets/find.js", 'href="/honda/"'):
-            self.assertIn(s, html)
+        for t in ('id="q"', 'name="vin"', "/assets/find.js", 'href="/honda/"', "Look up recalls for your car"):
+            self.assertIn(t, html)
+
+    def test_index_json_counts(self):
+        data = json.loads(self.read("index.json"))
+        honda = next(m for m in data["makes"] if m["slug"] == "honda")
+        accord = next(m for m in honda["models"] if m["slug"] == "accord")
+        self.assertEqual(accord["n"], 1)
+
+    def test_siblings(self):
+        names = ["F-150", "F-150 HYBRID", "F-150 LIGHTNING BEV", "F-550 SD", "C 300", "C 300 4MATIC", "CLS63",
+                 "911", "911 CARRERA", "918 SPYDER", "EXPLORER", "EXPLORER HYBRID", "EXPEDITION", "GT"]
+        sib = lambda m: P.siblings(m, names)
+        self.assertEqual(sib("F-150"), ["F-150 HYBRID", "F-150 LIGHTNING BEV"])
+        self.assertEqual(sib("F-150 HYBRID"), ["F-150", "F-150 LIGHTNING BEV"])
+        self.assertEqual(sib("C 300"), ["C 300 4MATIC"])
+        self.assertEqual(sib("911"), ["911 CARRERA"])
+        self.assertEqual(sib("EXPLORER"), ["EXPLORER HYBRID"])
+        self.assertEqual(sib("GT"), [])
+        self.assertEqual(sib("F-550 SD"), [])
 
     def test_find_js_copied(self):
         self.assertIn("vpic.nhtsa.dot.gov", self.read("assets/find.js"))
