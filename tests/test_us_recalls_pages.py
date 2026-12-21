@@ -123,6 +123,19 @@ class EdgeTest(unittest.TestCase):
         self.assertIn("20v001000", html)
         self.assertIn("20v002000", html)
 
+    def test_model_slug_ignores_counts(self):
+        base = items()[0]
+
+        def mk(cid, model, years):
+            it = copy.deepcopy(base)
+            it["id"], it["vehicles"] = cid, [["MERCEDES-BENZ", model, y] for y in years]
+            return it
+
+        a = P.tree([mk("20V001000", "GLE400", [2019, 2020, 2021]), mk("20V002000", "GLE 400", [2020])])
+        b = P.tree([mk("20V001000", "GLE400", [2020]), mk("20V002000", "GLE 400", [2019, 2020, 2021])])
+        self.assertEqual(list(a["mercedes-benz"]["models"]), ["gle-400"])
+        self.assertEqual(list(b["mercedes-benz"]["models"]), ["gle-400"])
+
     def test_sample_noindex(self):
         out = self.build(items(), sample=True)
         self.assertIn("noindex", (out / "index.html").read_text("utf-8"))

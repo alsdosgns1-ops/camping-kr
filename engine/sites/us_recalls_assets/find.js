@@ -19,11 +19,14 @@
   function makeOf(s) { return data && data.makes.filter(function (m) { return m.slug === s; })[0]; }
   function modelOf(m, s) { return m && m.models.filter(function (x) { return x.slug === s; })[0]; }
 
-  fetch("/index.json").then(function (r) { return r.json(); }).then(function (d) {
+  // VIN 조회는 목록을 다 받은 뒤에만 판단한다 (안 받아졌는데 "리콜 없음"이라고 하면 안 됨)
+  var ready = fetch("/index.json").then(function (r) { return r.json(); }).then(function (d) {
     data = d;
     opt(mk, "Make", d.makes.map(function (m) { return [m.slug, m.name]; }));
     opt(md, "Model", []); opt(yr, "Year", []);
-  }).catch(function () {});
+    return d;
+  });
+  ready.catch(function () {});
 
   mk.addEventListener("change", function () {
     var m = makeOf(mk.value);
@@ -39,7 +42,9 @@
 
   function byVin(v) {
     say("Looking up your VIN…");
-    fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + v + "?format=json")
+    ready.then(function () {
+      return fetch("https://vpic.nhtsa.dot.gov/api/vehicles/DecodeVinValues/" + v + "?format=json");
+    })
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var r = (d.Results || [])[0] || {};
@@ -48,7 +53,11 @@
         var x = m.models.filter(function (x) { return key(x.name) === key(r.Model); })[0];
         var y = parseInt(r.ModelYear, 10);
         if (x && x.years.indexOf(y) >= 0) return go("/" + m.slug + "/" + x.slug + "/" + y + "/");
-        if (x) return go("/" + m.slug + "/" + x.slug + "/");
+        if (x) {
+          say("No recalls on file for the " + (y || "") + " " + x.name + " in our database (2015+). Showing other years…");
+          setTimeout(function () { go("/" + m.slug + "/" + x.slug + "/"); }, 2000);
+          return;
+        }
         say("We couldn't match your exact model. Pick it from the list.");
         setTimeout(function () { go("/" + m.slug + "/"); }, 1500);
       })

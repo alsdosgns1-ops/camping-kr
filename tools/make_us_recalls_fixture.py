@@ -24,8 +24,8 @@ MAX_ROWS = 40
 def main(zip_path, out_path):
     kept = {k: 0 for k in CAMPAIGNS}
     with zipfile.ZipFile(zip_path) as z, z.open(z.namelist()[0]) as f, \
-            open(out_path, "w", encoding="latin-1", newline="") as out:
-        for line in io.TextIOWrapper(f, encoding="latin-1", newline=""):
+            open(out_path, "w", encoding="utf-8", newline="") as out:
+        for line in io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline=""):
             camp = line.split("\t", 2)[1]
             if camp in kept and kept[camp] < MAX_ROWS:
                 kept[camp] += 1

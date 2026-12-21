@@ -5,7 +5,7 @@
 import json
 import pathlib
 import shutil
-from collections import Counter, defaultdict
+from collections import defaultdict
 from datetime import date, timedelta
 
 from engine.core import esc, write_page
@@ -21,12 +21,14 @@ LATEST_DAYS = 90
 
 def tree(items):
     """{make_slug: {"name", "raw", "models": {model_slug: {"name", "raw", "years": {year: [item]}}}}}"""
-    # 같은 model_key(F-150/F150)를 한 모델로 묶고, 표시 이름은 가장 많이 쓰인 원문(동률이면 긴 쪽)
-    spellings = defaultdict(Counter)
+    # 같은 model_key(F-150/F150)를 한 모델로 묶는다. 표시 이름(=URL)은 건수와 무관하게 정한다:
+    # 구분자(공백·하이픈)가 가장 많은 표기, 같으면 알파벳순 첫 번째. 건수로 고르면 새 리콜 하나에
+    # URL이 바뀌어 색인된 페이지가 404가 된다.
+    spellings = defaultdict(set)
     for it in items:
         for make, model, _ in it["vehicles"]:
-            spellings[(make, T.model_key(model))][model] += 1
-    display = {k: max(c.items(), key=lambda kv: (kv[1], len(kv[0])))[0] for k, c in spellings.items()}
+            spellings[(make, T.model_key(model))].add(model)
+    display = {k: min(s, key=lambda m: (-len(T.slug(m).split("-")), m)) for k, s in spellings.items()}
 
     out = {}
     for it in items:

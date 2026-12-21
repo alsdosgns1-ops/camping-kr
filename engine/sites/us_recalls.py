@@ -38,8 +38,14 @@ EXCLUDE_RE = re.compile(
 )
 
 
+_ID_RE = re.compile(r"^\d{2}[VEC]\d{6}$")  # 예: 23V283000 (URL·파일 경로에 그대로 쓰므로 엄격히)
+_REDUNDANT = re.compile(r"^REDUNDANT\s+", re.I)  # NHTSA가 중복 표시로 붙인 모델명 접두어
+
+
 def in_scope(row, max_year):
     if len(row) < N_FIELDS or row[RCLTYPE] != "V" or row[MAKE] not in BRANDS:
+        return False
+    if not _ID_RE.match(row[CAMPNO].strip()) or not T.slug(row[MODEL]):
         return False
     y = row[YEAR]
     if not y.isdigit() or not MIN_YEAR <= int(y) <= max_year:
@@ -52,6 +58,8 @@ def group_rows(lines, max_year):
     camps = {}
     for line in lines:
         row = line.rstrip("\r\n").split("\t")
+        if len(row) > MODEL:
+            row[MODEL] = _REDUNDANT.sub("", row[MODEL].strip())
         if in_scope(row, max_year):
             camps.setdefault(row[CAMPNO], []).append(row)
     return list(camps.values())
@@ -59,7 +67,7 @@ def group_rows(lines, max_year):
 
 def _stream(zip_bytes, max_year):
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as z, z.open(z.namelist()[0]) as f:
-        return group_rows(io.TextIOWrapper(f, encoding="latin-1", newline=""), max_year)
+        return group_rows(io.TextIOWrapper(f, encoding="utf-8", errors="replace", newline=""), max_year)
 
 
 def fetch(key=None):
@@ -67,7 +75,7 @@ def fetch(key=None):
 
 
 def load_fixture(path):
-    with open(path, encoding="latin-1", newline="") as f:
+    with open(path, encoding="utf-8", errors="replace", newline="") as f:
         return group_rows(f, 2027)  # 테스트가 날짜에 따라 바뀌지 않게 고정
 
 
@@ -80,6 +88,15 @@ def _title(make, model, comp):
     return f"{T.make_name(make)} {T.model_name(model)} {T.component(comp)[0].lower()} recall"
 
 
+# 원본은 UTF-8인데 일부 문장부호가 C1 제어문자(U+0080~009F, 원래 cp1252 글자)로 남아 있다: ’ “ ” • …
+_CLEAN = {c: bytes([c]).decode("cp1252", "ignore") for c in range(0x80, 0xA0)}
+_CLEAN[0xA0] = " "  # NBSP
+
+
+def _text(s):
+    return s.translate(_CLEAN).strip()
+
+
 def normalize(rows):
     first = rows[0]
     vehicles = sorted({(r[MAKE], r[MODEL].strip(), int(r[YEAR])) for r in rows})
@@ -87,16 +104,16 @@ def normalize(rows):
     return {
         "id": first[CAMPNO].strip(),
         "name": _title(vehicles[0][0], vehicles[0][1], first[COMPNAME]),
-        "mfr": first[MFGNAME].strip(),
-        "component": first[COMPNAME].strip(),
+        "mfr": _text(first[MFGNAME]),
+        "component": _text(first[COMPNAME]),
         "vehicles": [list(v) for v in vehicles],
         "units": int(units) if units.isdigit() else 0,
         "report_date": _date(first[RCDATE]),
         "owner_date": _date(first[ODATE]),
-        "defect": first[DEFECT].strip(),
-        "consequence": first[CONSEQUENCE].strip(),
-        "remedy": first[REMEDY].strip(),
-        "notes": first[NOTES].strip(),
+        "defect": _text(first[DEFECT]),
+        "consequence": _text(first[CONSEQUENCE]),
+        "remedy": _text(first[REMEDY]),
+        "notes": _text(first[NOTES]),
         "do_not_drive": any(r[DO_NOT_DRIVE].strip() == "Yes" for r in rows),
         "park_outside": any(r[PARK_OUTSIDE].strip() == "Yes" for r in rows),
         "initiator": first[INFLUENCED].strip(),

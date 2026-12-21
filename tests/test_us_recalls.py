@@ -1,4 +1,5 @@
 import json
+import tempfile
 import pathlib
 import unittest
 
@@ -23,7 +24,43 @@ def row(make="HONDA", model="CIVIC", year="2020", kind="V"):
     return r
 
 
+def tsv_line(r):
+    return "\t".join(r) + "\r\n"
+
+
 class DataTest(unittest.TestCase):
+    def test_utf8_text(self):  # 원본은 UTF-8 (°, NBSP, NHTSA가 남긴 U+0092 따옴표)
+        r = row()
+        r[15] = "20250101"
+        r[19] = "Below 41\u00b0F the PRE-SAFE\u00ae part may fail.\u00a0Subaru\u0092s fix is free."
+        with tempfile.TemporaryDirectory() as d:
+            f = pathlib.Path(d) / "x.tsv"
+            f.write_bytes(tsv_line(r).encode("utf-8"))
+            it = site.normalize(site.load_fixture(f)[0])
+        self.assertIn("41\u00b0F", it["defect"])
+        self.assertIn("PRE-SAFE\u00ae", it["defect"])
+        self.assertIn("Subaru\u2019s", it["defect"])
+        self.assertNotIn("\u00c2", it["defect"])
+        self.assertNotIn("\u00a0", it["defect"])
+
+    def test_c1_bullet(self):
+        r = row()
+        r[15], r[19] = "20250101", "Repairs: \u0095 Model Year 2020."
+        it = site.normalize(site.group_rows([tsv_line(r)], 2027)[0])
+        self.assertEqual(it["defect"], "Repairs: \u2022 Model Year 2020.")
+
+    def test_redundant_prefix_merges(self):
+        r1, r2 = row(model="F-250"), row(model="REDUNDANT F-250")
+        it = site.normalize(site.group_rows([tsv_line(r1), tsv_line(r2)], 2027)[0])
+        self.assertEqual(it["vehicles"], [["HONDA", "F-250", 2020]])
+
+    def test_bad_ids_and_empty_models_dropped(self):
+        rows = [row(model="--"), row(model="")]
+        bad = row()
+        bad[1] = "../evil"
+        rows.append(bad)
+        self.assertEqual(site.group_rows([tsv_line(r) for r in rows], 2027), [])
+
     def test_scope_ids(self):
         self.assertEqual({i["id"] for i in items()},
                          {"23V283000", "22V346000", "19V060000", "22V013000", "22V781000"})
