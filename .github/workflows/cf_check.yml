@@ -10,5 +10,5 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: |
           curl -s -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
-            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects?per_page=50" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/pages/projects" \
             | python3 -c "import json,sys;d=json.load(sys.stdin);print('success',d.get('success'),d.get('errors'));[print('PROJECT',repr(p['name']),p.get('subdomain'),p.get('domains'),p.get('created_on')) for p in d.get('result') or []]"
