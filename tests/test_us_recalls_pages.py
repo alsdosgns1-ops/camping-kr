@@ -77,6 +77,14 @@ class PagesTest(unittest.TestCase):
         self.assertIn("", self.rels)
         self.assertIn("honda/accord/2016/", self.rels)
 
+    def test_not_found_page(self):
+        # 404.html이 없으면 Cloudflare Pages가 없는 주소에 홈을 200으로 돌려준다(중복 페이지)
+        html = self.read("404.html")
+        self.assertIn('<meta name="robots" content="noindex">', html)
+        self.assertNotIn('rel="canonical"', html)
+        self.assertIn('href="/"', html)
+        self.assertNotIn("404.html", self.rels)  # 사이트맵에 넣지 않는다
+
     def test_index_json(self):
         data = json.loads(self.read("index.json"))
         honda = next(m for m in data["makes"] if m["slug"] == "honda")

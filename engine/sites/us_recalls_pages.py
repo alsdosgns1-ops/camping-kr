@@ -3,6 +3,7 @@
 모든 목록 페이지에는 리콜 요약 카드가 직접 들어간다 (링크만 모은 얇은 페이지 금지).
 """
 import json
+import re
 import pathlib
 import shutil
 from collections import defaultdict
@@ -303,6 +304,17 @@ def _about(L):
                        body, [("About", rel)])
 
 
+def _not_found(L):
+    """Cloudflare Pages는 404.html이 있으면 없는 주소에 이 파일을 404로 준다."""
+    body = ("<h1>Page not found</h1>"
+            "<p>We couldn't find that page. The recall list may have changed, or the address may be mistyped.</p>"
+            '<p><a href="/">Search recalls by make, model and year</a> · '
+            '<a href="/latest/">Latest recalls</a></p>')
+    html = L.page("", f"Page not found | {SITE_NAME}", "Page not found.", body)
+    return re.sub(r'<link rel="canonical" href="[^"]*">(<meta name="robots" content="noindex">)?',
+                  '<meta name="robots" content="noindex">', html, count=1)
+
+
 def index_json(tr):
     return {"makes": [
         {"slug": ms, "name": m["name"], "models": [
@@ -353,6 +365,7 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
 
     for rel, html in pages:
         write_page(out_dir, rel, html)
+    (out_dir / "404.html").write_text(_not_found(L), "utf-8")
     (out_dir / "index.json").write_text(json.dumps(index_json(tr), separators=(",", ":")), "utf-8")
     shutil.copytree(ASSETS, out_dir / "assets", dirs_exist_ok=True)
     return [rel for rel, _ in pages]
