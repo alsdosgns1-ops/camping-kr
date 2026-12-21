@@ -28,9 +28,12 @@ def make_name(make):
     return MAKE_NAMES.get(make) or make.title()
 
 
+_PARTS = {"IN": "In"}  # Plug-In
+
+
 def _part(p):
-    if not p:
-        return p
+    if not p or p in _PARTS:
+        return _PARTS.get(p, p)
     if any(c.isdigit() for c in p) or len(p) <= 3:
         return p.upper()
     return p.capitalize()
@@ -95,7 +98,22 @@ def risk(item):
     return "", ""
 
 
-_SENT = re.compile(r"(?<=[.!?])\s+")
+_SPLIT = re.compile(r"(?<=[.!?])\s+")
+# 마침표가 문장 끝이 아닌 약어 (회사명, 단위 등)
+_ABBR = re.compile(r"(?:\b(?:Inc|Co|Corp|Ltd|LLC|Mfg|Mfr|No|approx|Approx|in|ft|lb|lbs|mph|vs|etc|e\.g|i\.e|St|Jr|Sr)|\b[A-Z]\.[A-Z](?:\.[A-Z])*)\.$")
+
+
+def _sentences(text):
+    """약어 뒤에서는 자르지 않고 문장으로 나눈다."""
+    parts, buf = [], ""
+    for chunk in _SPLIT.split(" ".join(str(text or "").split())):
+        buf = f"{buf} {chunk}" if buf else chunk
+        if not _ABBR.search(buf):
+            parts.append(buf)
+            buf = ""
+    if buf:
+        parts.append(buf)
+    return parts or [""]
 
 
 # 내용 없는 상투 문장 ("X is recalling certain ...", "Please refer to ...")
@@ -109,13 +127,12 @@ def _clip(s, limit):
 
 
 def first_sentence(text, limit=200):
-    s = _SENT.split(" ".join(str(text or "").split()), 1)[0]
-    return _clip(s, limit)
+    return _clip(_sentences(text)[0], limit)
 
 
 def key_sentence(text, limit=200):
     """상투 문장을 건너뛴 첫 문장. 그런 문장밖에 없으면 첫 문장."""
-    sents = _SENT.split(" ".join(str(text or "").split()))
+    sents = _sentences(text)
     for s in sents:
         if s and not _BOILER.search(s):
             return _clip(s, limit)

@@ -32,7 +32,8 @@ class NameTest(unittest.TestCase):
 
     def test_model_name(self):
         for raw, want in [("ACCORD HYBRID", "Accord Hybrid"), ("CX-5", "CX-5"), ("F-150", "F-150"),
-                          ("MODEL 3", "Model 3"), ("RX350", "RX350"), ("GT", "GT")]:
+                          ("MODEL 3", "Model 3"), ("RX350", "RX350"), ("GT", "GT"),
+                          ("CT6 PLUG-IN HYBRID", "CT6 Plug-In Hybrid")]:
             self.assertEqual(T.model_name(raw), want)
 
 
@@ -69,6 +70,13 @@ class SummaryTest(unittest.TestCase):
         for it in (item(), item(do_not_drive=True), item(park_outside=True)):
             self.assertIn("Check your VIN", T.summary(it)["todo"])
         self.assertEqual(T.summary(item())["wrong"], "Part may fail.")
+
+    def test_abbreviations_do_not_split(self):
+        d = ("Volkswagen Group of America, Inc. (Volkswagen) is recalling certain 2024 Atlas vehicles. "
+             "The engine wiring harness may chafe, approx. 2 in. from the U.S. connector.")
+        self.assertEqual(T.summary(item(defect=d))["wrong"],
+                         "The engine wiring harness may chafe, approx. 2 in. from the U.S. connector.")
+        self.assertEqual(T.first_sentence("Ford Motor Co. is recalling X. Y."), "Ford Motor Co. is recalling X.")
 
     def test_wrong_skips_boilerplate(self):
         d = ("Ford Motor Company (Ford) is recalling certain 2023 Bronco and Ranger vehicles. "
