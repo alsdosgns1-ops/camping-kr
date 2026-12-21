@@ -66488,7 +66488,7 @@
  },
  {
   "id": "21V140000",
-  "name": "Ford Mustang Mach E suspension recall",
+  "name": "Ford Mustang Mach-E suspension recall",
   "mfr": "Ford Motor Company",
   "component": "SUSPENSION:SUBFRAME/MOUNTING BRACKET",
   "vehicles": [
@@ -75808,7 +75808,7 @@
  },
  {
   "id": "21V711000",
-  "name": "Ford Mustang Mach E visibility (wipers, mirrors, glass) recall",
+  "name": "Ford Mustang Mach-E visibility (wipers, mirrors, glass) recall",
   "mfr": "Ford Motor Company",
   "component": "VISIBILITY:WINDSHIELD:CRITICAL FASTENERS",
   "vehicles": [
@@ -75831,7 +75831,7 @@
  },
  {
   "id": "21V712000",
-  "name": "Ford Mustang Mach E visibility (wipers, mirrors, glass) recall",
+  "name": "Ford Mustang Mach-E visibility (wipers, mirrors, glass) recall",
   "mfr": "Ford Motor Company",
   "component": "VISIBILITY:FIXED PANARAMIC ROOF/SKY LIGHT ASSEMBLY",
   "vehicles": [
@@ -83310,7 +83310,7 @@
  },
  {
   "id": "22V187000",
-  "name": "Lincoln Aviator Phev hybrid/ev system recall",
+  "name": "Lincoln Aviator PHEV hybrid/ev system recall",
   "mfr": "Ford Motor Company",
   "component": "HYBRID PROPULSION SYSTEM",
   "vehicles": [
@@ -86020,7 +86020,7 @@
  },
  {
   "id": "22V333000",
-  "name": "Ford Mustang Mach E transmission/drivetrain recall",
+  "name": "Ford Mustang Mach-E transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
   "component": "POWER TRAIN:AUTOMATIC TRANSMISSION:CONTROL MODULE:SOFTWARE",
   "vehicles": [
@@ -87456,7 +87456,7 @@
  },
  {
   "id": "22V412000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:MANAGEMENT SYSTEM/ENERGY CONTROL MODULE (BMS/BECM):SOFTWARE",
   "vehicles": [
@@ -90433,7 +90433,7 @@
  },
  {
   "id": "22V646000",
-  "name": "Ford Mustang Mach E transmission/drivetrain recall",
+  "name": "Ford Mustang Mach-E transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
   "component": "POWER TRAIN:AXLE ASSEMBLY:AXLE SHAFT",
   "vehicles": [
@@ -96498,7 +96498,7 @@
  },
  {
   "id": "23V027000",
-  "name": "Kia Sorento Phev fuel system recall",
+  "name": "Kia Sorento PHEV fuel system recall",
   "mfr": "Kia America, Inc.",
   "component": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY",
   "vehicles": [
@@ -96572,7 +96572,7 @@
  },
  {
   "id": "23V031000",
-  "name": "Land Rover Range Rover Phev rearview camera recall",
+  "name": "Land Rover Range Rover PHEV rearview camera recall",
   "mfr": "Jaguar Land Rover North America, LLC",
   "component": "BACK OVER PREVENTION:WARNINGS:EXTERNAL/PEDESTRIAN ALERT",
   "vehicles": [
@@ -100437,7 +100437,7 @@
  },
  {
   "id": "23V221000",
-  "name": "Land Rover Range Rover Phev engine recall",
+  "name": "Land Rover Range Rover PHEV engine recall",
   "mfr": "Jaguar Land Rover North America, LLC",
   "component": "ENGINE AND ENGINE COOLING:COOLING SYSTEM",
   "vehicles": [
@@ -105768,7 +105768,7 @@
  },
  {
   "id": "23V568000",
-  "name": "Land Rover Range Rover Phev electrical recall",
+  "name": "Land Rover Range Rover PHEV electrical recall",
   "mfr": "Jaguar Land Rover North America, LLC",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
   "vehicles": [
@@ -108141,7 +108141,7 @@
  },
  {
   "id": "23V687000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:MANAGEMENT SYSTEM/ENERGY CONTROL MODULE (BMS/BECM)",
   "vehicles": [
@@ -117775,7 +117775,7 @@
  },
  {
   "id": "24V209000",
-  "name": "Alfa Romeo Tonale Phev equipment & accessories recall",
+  "name": "Alfa Romeo Tonale PHEV equipment & accessories recall",
   "mfr": "Chrysler (FCA US, LLC) (Stellantis)",
   "component": "EQUIPMENT:OTHER:LABELS",
   "vehicles": [
@@ -127755,7 +127755,7 @@
  },
  {
   "id": "24V777000",
-  "name": "Ford Mustang Mach E brakes recall",
+  "name": "Ford Mustang Mach-E brakes recall",
   "mfr": "Ford Motor Company",
   "component": "SERVICE BRAKES, HYDRAULIC:ANTILOCK/TRACTION CONTROL/ELECTRONIC LIMITED SLIP:CONTROL UNIT/MODULE",
   "vehicles": [
@@ -130425,7 +130425,7 @@
  },
  {
   "id": "24V920000",
-  "name": "Kia Sorento Phev fuel system recall",
+  "name": "Kia Sorento PHEV fuel system recall",
   "mfr": "Kia America, Inc.",
   "component": "FUEL SYSTEM, GASOLINE:DELIVERY:HOSES, LINES/PIPING, AND FITTINGS",
   "vehicles": [
@@ -134015,7 +134015,7 @@
  },
  {
   "id": "25V130000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:MANAGEMENT SYSTEM/ENERGY CONTROL MODULE (BMS/BECM):SOFTWARE",
   "vehicles": [
@@ -139741,7 +139741,7 @@
  },
  {
   "id": "25V394000",
-  "name": "Ford Mustang Mach E transmission/drivetrain recall",
+  "name": "Ford Mustang Mach-E transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
   "component": "POWER TRAIN:AUTOMATIC TRANSMISSION:INTERNAL:PARK PAWL",
   "vehicles": [
@@ -139990,7 +139990,7 @@
  },
  {
   "id": "25V404000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:BODY CONTROL MODULE:SOFTWARE",
   "vehicles": [
@@ -140632,7 +140632,7 @@
  },
  {
   "id": "25V441000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:MANAGEMENT SYSTEM/ENERGY CONTROL MODULE (BMS/BECM)",
   "vehicles": [
@@ -142150,7 +142150,7 @@
  },
  {
   "id": "25V513000",
-  "name": "Ford Mustang Mach E brakes recall",
+  "name": "Ford Mustang Mach-E brakes recall",
   "mfr": "Ford Motor Company",
   "component": "SERVICE BRAKES, HYDRAULIC:ANTILOCK/TRACTION CONTROL/ELECTRONIC LIMITED SLIP:CONTROL UNIT/MODULE",
   "vehicles": [
@@ -148126,7 +148126,7 @@
  },
  {
   "id": "25V789000",
-  "name": "Ford Escape Phev electrical recall",
+  "name": "Ford Escape PHEV electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
   "vehicles": [
@@ -149077,7 +149077,7 @@
  },
  {
   "id": "25V846000",
-  "name": "Alfa Romeo Tonale Phev brakes recall",
+  "name": "Alfa Romeo Tonale PHEV brakes recall",
   "mfr": "Chrysler (FCA US, LLC)",
   "component": "SERVICE BRAKES, HYDRAULIC:PEDALS AND LINKAGES",
   "vehicles": [
@@ -150091,7 +150091,7 @@
  },
  {
   "id": "25V885000",
-  "name": "Ford Mustang Mach E lights recall",
+  "name": "Ford Mustang Mach-E lights recall",
   "mfr": "Ford Motor Company",
   "component": "EXTERIOR LIGHTING:LIGHTING CONTROL MODULE",
   "vehicles": [
@@ -153308,7 +153308,7 @@
  },
  {
   "id": "26V091000",
-  "name": "Ford Escape Phev electrical recall",
+  "name": "Ford Escape PHEV electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
   "vehicles": [
@@ -161998,7 +161998,7 @@
  },
  {
   "id": "26V417000",
-  "name": "Ford Mustang Mach E transmission/drivetrain recall",
+  "name": "Ford Mustang Mach-E transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
   "component": "POWER TRAIN:DRIVELINE:DIFFERENTIAL UNIT",
   "vehicles": [
@@ -163907,7 +163907,7 @@
  },
  {
   "id": "26V487000",
-  "name": "Ford Mustang Mach E body structure recall",
+  "name": "Ford Mustang Mach-E body structure recall",
   "mfr": "Ford Motor Company",
   "component": "STRUCTURE:EXTERIOR TRIM",
   "vehicles": [
@@ -165698,7 +165698,7 @@
  },
  {
   "id": "26V582000",
-  "name": "Ford Mustang Mach E electrical recall",
+  "name": "Ford Mustang Mach-E electrical recall",
   "mfr": "Ford Motor Company",
   "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:MANAGEMENT SYSTEM/ENERGY CONTROL MODULE (BMS/BECM):SOFTWARE",
   "vehicles": [
