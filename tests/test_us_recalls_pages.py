@@ -68,6 +68,26 @@ class PagesTest(unittest.TestCase):
         for p in self.out.rglob("index.html"):
             self.assertNotRegex(p.read_text("utf-8"), r"[a-z]\.\. ", p)
 
+    def test_privacy_page(self):
+        self.assertIn("privacy/", self.rels)
+        html = self.read("privacy/index.html")
+        self.assertIn("<h1>Privacy policy</h1>", html)
+        for must in ("cookies", "vpic.nhtsa.dot.gov", "Cloudflare", "contact@carrecalllookup.com", "Effective"):
+            self.assertIn(must, html)
+
+    def test_contact_page(self):
+        self.assertIn("contact/", self.rels)
+        html = self.read("contact/index.html")
+        self.assertIn('href="mailto:contact@carrecalllookup.com"', html)
+        self.assertIn("1-888-327-4236", html)   # 내 차 문제는 NHTSA·대리점으로 안내
+        self.assertNotIn("gmail", html.lower())   # 개인 메일 주소는 어디에도 없다
+
+    def test_footer_links_privacy_contact(self):
+        for rel in ("index.html", "honda/accord/2016/index.html", "recall/23v283000/index.html", "404.html"):
+            html = self.read(rel)
+            self.assertIn('href="/privacy/"', html, rel)
+            self.assertIn('href="/contact/"', html, rel)
+
     def test_year_chips(self):
         html = self.read("honda/accord/2016/index.html")
         self.assertIn('<a href="/honda/accord/2016/" aria-current="page"', html)

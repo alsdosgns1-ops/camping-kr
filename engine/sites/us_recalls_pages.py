@@ -21,6 +21,8 @@ ASSETS = pathlib.Path(__file__).parent / "us_recalls_assets"
 SITE_NAME = "Car Recall Lookup"
 NHTSA_URL = "https://www.nhtsa.gov/recalls"
 HOTLINE = "1-888-327-4236"
+CONTACT_EMAIL = "contact@carrecalllookup.com"   # Cloudflare Email Routing으로 운영자 메일로 전달
+PRIVACY_EFFECTIVE = "December 21, 2026"         # 내용을 바꿀 때만 고친다
 LATEST_DAYS = 90
 def _asset_version():
     """자산 내용의 짧은 해시. 바뀔 때만 주소가 바뀌어 캐시가 안전하다."""
@@ -273,7 +275,8 @@ FOOTER = (
     "Recall details come from NHTSA’s public recall database and are checked for updates every day. "
     f'Always confirm with your VIN at <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a>.</p>'
     f'<p>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)} · <a href="/latest/">Latest recalls</a> · '
-    '<a href="/do-not-drive/">Do not drive list</a> · <a href="/about/">About this site</a></p>'
+    '<a href="/do-not-drive/">Do not drive list</a> · <a href="/about/">About this site</a> · '
+    '<a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>'
     "<!--UPDATED--></div></footer>"
 )
 
@@ -669,9 +672,75 @@ def _about(L):
             "<h2>What we can’t tell you</h2>"
             "<p>Our pages list recalls for a model and model year. They can’t tell whether one specific car is "
             f'included or already repaired. For that, enter your VIN at <a href="{NHTSA_URL}" rel="nofollow">'
-            "nhtsa.gov/recalls</a> or call a dealer.</p>")
+            "nhtsa.gov/recalls</a> or call a dealer.</p>"
+            f'<h2>Contact</h2><p>Found a mistake? Email {_mailto()}. More on our <a href="/contact/">contact '
+            'page</a> and <a href="/privacy/">privacy policy</a>.</p>')
     return rel, L.page(rel, f"About | {SITE_NAME}", "About Car Recall Lookup: where the data comes from, "
                        "how summaries are written, and what the site can’t tell you.", body, [("About", rel)])
+
+
+def _mailto():
+    return f'<a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a>'
+
+
+def _privacy(L):
+    rel = "privacy/"
+    sec = [
+        ("The short version",
+         "<p>You can use this site without an account, and we don’t ask for your name or email. We don’t set "
+         "cookies or use advertising trackers. We don’t sell or share personal information.</p>"),
+        ("VIN checks",
+         "<p>When you type a VIN and press Check, your browser sends the VIN straight to NHTSA’s vehicle "
+         "decoding service (vpic.nhtsa.dot.gov) to find the make, model and year. The VIN doesn’t pass through "
+         "our servers and we don’t store it. Links to nhtsa.gov take you to NHTSA’s own site, where NHTSA’s "
+         "privacy policy applies.</p>"),
+        ("Search",
+         "<p>The search box works inside your browser. What you type isn’t sent to us.</p>"),
+        ("Hosting",
+         "<p>The site is hosted by Cloudflare. Like any web host, Cloudflare processes technical details of each "
+         "visit, such as your IP address, browser type and the page you asked for, to deliver the site and "
+         'protect it from attacks. See <a href="https://www.cloudflare.com/privacypolicy/" rel="nofollow">'
+         "Cloudflare’s privacy policy</a>.</p>"),
+        ("Email",
+         f"<p>If you email us at {_mailto()}, we use your message and address only to reply. We don’t add you "
+         "to a mailing list or share your address. Ask us any time to delete your messages.</p>"),
+        ("Advertising and analytics",
+         "<p>We don’t run ads or analytics today. If we add them, we’ll update this page first to say which "
+         "companies are involved, what cookies they use and how to opt out.</p>"),
+        ("Children",
+         "<p>This site is meant for vehicle owners and isn’t directed at children under 13. We don’t knowingly "
+         "collect information from children.</p>"),
+        ("Changes and questions",
+         f"<p>If this policy changes, we’ll post the new version here with a new date. Questions? Email "
+         f"{_mailto()}.</p>"),
+    ]
+    body = (f"<h1>Privacy policy</h1><p class=\"sub\">Effective {PRIVACY_EFFECTIVE}</p>"
+            + "".join(f"<h2>{h}</h2>{t}" for h, t in sec))
+    return rel, L.page(rel, f"Privacy policy | {SITE_NAME}",
+                       "How Car Recall Lookup handles your information: no accounts, no cookies, VIN checks go "
+                       "straight to NHTSA.", body, [("Privacy", rel)])
+
+
+def _contact(L):
+    rel = "contact/"
+    body = ("<h1>Contact us</h1>"
+            f'<section class="answer" aria-label="Email"><p class="big">Email {_mailto()}</p>'
+            "<p>We read every message and usually reply within a few business days.</p></section>"
+            "<h2>Good reasons to write</h2><ul>"
+            "<li>A summary on our site doesn’t match the official notice, or a recall is listed under the wrong "
+            "model. Please include the page address.</li>"
+            "<li>A search or VIN check didn’t work. Tell us what you typed and which phone or browser you used.</li>"
+            "<li>Ideas that would make the site easier to use.</li></ul>"
+            "<h2>Questions about your own car</h2>"
+            "<p>We’re an independent site and can’t see whether your car was repaired, schedule a repair or "
+            "handle a complaint. These people can:</p><ul>"
+            f'<li>Check your VIN at <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a>.</li>'
+            "<li>Call any dealer for your brand. They can look up your car by VIN and book the free repair.</li>"
+            f"<li>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)}. It’s also where to report a safety problem.</li>"
+            "</ul>")
+    return rel, L.page(rel, f"Contact | {SITE_NAME}",
+                       "Contact Car Recall Lookup to report a mistake or a problem with the site. For your own "
+                       "car, check your VIN with NHTSA or call a dealer.", body, [("Contact", rel)])
 
 
 def _not_found(L):
@@ -731,6 +800,8 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
                             _newest(it for it in items if it["report_date"] >= latest_from),
                             "The newest US car, SUV, truck and motorcycle recalls, updated daily."))
     pages.append(_about(L))
+    pages.append(_privacy(L))
+    pages.append(_contact(L))
     rel, html = _home(L, tr, items)
     pages.append((rel, html.replace('<ul class="trust">', f'{home_extra}<ul class="trust">', 1)))
 
