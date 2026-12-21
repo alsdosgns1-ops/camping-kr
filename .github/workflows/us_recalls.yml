@@ -48,8 +48,8 @@ jobs:
         if: steps.gate.outputs.skip != '1'
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          apiToken: ${{ secrets.RECALLS_CF_API_TOKEN }}  # carrecalllookup.com 계정 전용 토큰
+          accountId: c42d9363ba58e8ce49c95ec8492a9786  # carrecalllookup.com 계정 (캠핑과 다른 계정)
           command: pages deploy dist/us_recalls --project-name=${{ vars.RECALLS_CF_PROJECT }} --branch=main
 
       # 매일 데이터 스냅샷을 커밋 → 저장소 활동이 생겨 60일 비활성 규칙으로 cron이 꺼지지 않는다
