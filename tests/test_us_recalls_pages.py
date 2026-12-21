@@ -95,10 +95,28 @@ class PagesTest(unittest.TestCase):
         for p in self.year_pages():
             self.assertIn("nhtsa.gov/recalls", p.read_text("utf-8"), p)
 
-    def test_header_search_everywhere_but_home(self):
-        self.assertEqual(self.read("index.html").count('role="combobox"'), 1)
-        self.assertEqual(self.read("honda/accord/2016/index.html").count('role="combobox"'), 1)
+    def test_header_search_on_every_page(self):
+        for rel in ("index.html", "honda/accord/2016/index.html", "recall/23v283000/index.html"):
+            self.assertEqual(self.read(rel).count('role="combobox"'), 1, rel)
         self.assertIn('href="#main"', self.read("honda/accord/2016/index.html"))  # 건너뛰기 링크
+
+    def test_home_guided_picker(self):
+        html = self.read("index.html")
+        for t in ('id="mk"', 'id="md"', 'id="yr"', "data-picker", "<details", 'class="brand-tiles"'):
+            self.assertIn(t, html)
+
+    def test_two_column_pages(self):
+        for rel in ("honda/accord/2016/index.html", "recall/23v283000/index.html"):
+            html = self.read(rel)
+            self.assertIn('class="layout"', html, rel)
+            self.assertIn("<aside", html, rel)
+
+    def test_row_structure(self):
+        html = self.read("honda/accord/2016/index.html")
+        self.assertIn('class="kicker"', html)
+        self.assertIn('<dl class="rf">', html)
+        # VIN 확인은 접힌 상태로 (휴대폰 첫 화면에 리콜이 보이도록)
+        self.assertIn('<details class="vin-box"', html)
 
     def test_free_wording(self):
         self.assertIn("Repairs are free", self.read("honda/accord/2016/index.html"))

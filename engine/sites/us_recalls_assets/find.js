@@ -46,7 +46,7 @@
     var year = null, rest = [];
     words(q).map(function (w) { return ALIAS[w] || w; }).forEach(function (w) {
       var n = parseInt(w, 10);
-      if (/^\d{4}$/.test(w) && n >= 2015 && n <= 2030 && year === null) year = n;
+      if (/^\d{4}$/.test(w) && n >= 1980 && n <= 2035 && year === null) year = n;
       else rest.push(w);
     });
     return { year: year, tokens: rest, joined: rest.join("") };
@@ -254,7 +254,49 @@
     });
   }
 
+  // ── guided picker: make → model → year ───────────────────
+  function initPicker(form) {
+    var mk = form.querySelector("#mk"), md = form.querySelector("#md"), yr = form.querySelector("#yr");
+    if (!mk || !md || !yr) return;
+    function fill(sel, first, opts) {
+      sel.innerHTML = "";
+      sel.appendChild(new Option(first, ""));
+      opts.forEach(function (o) { sel.appendChild(new Option(o[1], o[0])); });
+    }
+    function makeOf() { return data.makes.filter(function (m) { return m.slug === mk.value; })[0]; }
+    function modelOf() { var m = makeOf(); return m && m.models.filter(function (x) { return x.slug === md.value; })[0]; }
+    load().then(function (d) {
+      fill(mk, "Choose make", d.makes.map(function (m) { return [m.slug, m.name]; }));
+      mk.disabled = false;
+    }, function () {
+      fill(mk, "Couldn’t load. Use the brand list below.", []);
+    });
+    mk.addEventListener("change", function () {
+      var m = makeOf();
+      fill(md, m ? "Choose model" : "Choose a make first",
+           m ? m.models.map(function (x) { return [x.slug, x.name]; }) : []);
+      md.disabled = !m;
+      fill(yr, "Any year", []); yr.disabled = true;
+      if (m) md.focus();
+    });
+    md.addEventListener("change", function () {
+      var x = modelOf();
+      fill(yr, "Any year", x ? x.years.slice().reverse().map(function (y) { return [String(y), String(y)]; }) : []);
+      yr.disabled = !x;
+      if (x) yr.focus();
+    });
+    form.addEventListener("submit", function (ev) {
+      ev.preventDefault();
+      if (!mk.value) { mk.focus(); return; }
+      var url = "/" + mk.value + "/";
+      if (md.value) url += md.value + "/" + (yr.value ? yr.value + "/" : "");
+      window.location.href = url;
+    });
+  }
+
   function start() {
+    var pk = document.querySelectorAll("form[data-picker]");
+    for (var k = 0; k < pk.length; k++) initPicker(pk[k]);
     var s = document.querySelectorAll("form[data-search]");
     for (var i = 0; i < s.length; i++) initSearch(s[i]);
     var v = document.querySelectorAll("form[data-vin]");
