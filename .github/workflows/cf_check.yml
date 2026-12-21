@@ -1,10 +1,10 @@
 name: cf_check (temporary)
 on: workflow_dispatch
 jobs:
-  list:
+  create:
     runs-on: ubuntu-latest
     steps:
-      - name: Inspect what RECALLS_CF_API_TOKEN can see
+      - name: Create Pages project us-recalls
         env:
           TOK: ${{ secrets.RECALLS_CF_API_TOKEN }}
           ACC: ${{ secrets.RECALLS_CF_ACCOUNT_ID }}
@@ -12,15 +12,11 @@ jobs:
           python3 - <<'PY'
           import json, os, urllib.request
           tok, acc = os.environ["TOK"].strip(), os.environ["ACC"].strip()
-          print("TOKLEN", len(os.environ["TOK"]), "ACCLEN", len(os.environ["ACC"]), "ACC_MATCH", acc == "c42d9363ba58e8ce49c95ec8492a9786")
-          def get(p):
-              r = urllib.request.Request("https://api.cloudflare.com/client/v4" + p, headers={"Authorization": "Bearer " + tok})
-              try: return json.load(urllib.request.urlopen(r))
-              except urllib.error.HTTPError as e: return json.load(e)
-          v = get("/user/tokens/verify"); print("VERIFY", v.get("success"), v.get("result", {}).get("status") if v.get("result") else v.get("errors"))
-          a = get("/accounts"); print("ACCOUNTS", a.get("success"), [(x["id"][:6], x["name"]) for x in a.get("result") or []], a.get("errors"))
-          ids = {x["id"] for x in a.get("result") or []} | {acc}
-          for i in ids:
-              p = get(f"/accounts/{i}/pages/projects")
-              print("PROJECTS", i[:6], p.get("success"), [x["name"] for x in p.get("result") or []], p.get("errors"))
+          body = json.dumps({"name": "us-recalls", "production_branch": "main"}).encode()
+          r = urllib.request.Request(f"https://api.cloudflare.com/client/v4/accounts/{acc}/pages/projects", data=body, method="POST",
+              headers={"Authorization": "Bearer " + tok, "Content-Type": "application/json"})
+          try: d = json.load(urllib.request.urlopen(r))
+          except urllib.error.HTTPError as e: d = json.load(e)
+          res = d.get("result") or {}
+          print("CREATE", d.get("success"), res.get("name"), res.get("subdomain"), d.get("errors"))
           PY
