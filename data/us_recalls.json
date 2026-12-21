@@ -851,29 +851,6 @@
   "initiator": "ODI"
  },
  {
-  "id": "14V557000",
-  "name": "Volvo VNX electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNX",
-    2015
-   ]
-  ],
-  "units": 46,
-  "report_date": "2014-09-11",
-  "owner_date": "2014-10-27",
-  "defect": "Volvo Trucks North America (Volvo) is recalling certain model year 2015 VNL and VNX trucks manufactured January 7, 2014, to June 5, 2014, and equipped with a D16 engine.  Due to the engine control unit having an incorrect parameter setting in the software, the engine may stall.",
-  "consequence": "An engine stall while driving increases the risk of a crash.",
-  "remedy": "Volvo will notify owners, and dealers will update the engine control unit software, free of charge.  The recall began in October 2014.  Owners may contact Volvo customer service at 1-800-528-6586.  Volvo's number for this recall is RVXX1404.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "14V563000",
   "name": "Honda Fit airbags recall",
   "mfr": "Honda (American Honda Motor Co.)",
@@ -2410,34 +2387,6 @@
   "defect": "Toyota Motor Engineering & Manufacturing (Toyota) is recalling certain model year 2014-2015 Toyota Prius V vehicles manufactured November 7, 2013, to January 7, 2015.  The occupant classification system (OCS) that activates or deactivates the passenger seat air bag system may be improperly calibrated.  As a result, the passenger air bag may not deploy in a vehicle crash.  As such, these vehicles fail to comply with Federal Motor Vehicle Safety Standard (FMVSS) No. 208, \"Occupant Crash Protection.\"",
   "consequence": "If the air bag does not deploy as intended, there is an increased risk of injury in the event of a crash.",
   "remedy": "Toyota will notify owners, and dealers will re-calibrate of the OCS system, free of charge.  The recall began February 12, 2015.  Owners may contact Toyota customer service at 1-800-331-4331.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "15V026000",
-  "name": "Volvo VNX parking brake recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "PARKING BRAKE:DRIVELINE:HYDRAULIC:ACTUATOR",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNX",
-    2015
-   ],
-   [
-    "VOLVO",
-    "VNX",
-    2016
-   ]
-  ],
-  "units": 170,
-  "report_date": "2015-01-22",
-  "owner_date": "2015-03-20",
-  "defect": "Volvo Trucks North America (Volvo) is recalling certain model year 2015 and 2016 VNX and VNL trucks manufactured from May 20, 2014, through March 6, 2015, equipped with certain Haldex Life Seal Type 30/30 Long Stroke Air Brake Actuators manufactured January 9, 2014, to October 28, 2014.  The affected actuators may have an incomplete attachment of the internal rubber diaphragm to the actuation mechanism of the parking brake section of the Life Seal actuator.",
-  "consequence": "If the diaphragm is not completely attached, there may be internal leakage from the service section past the diaphragm, potentially trapping air pressure in the parking brake section. This air pressure in turn, if not vented, may prevent full release of the actuator unit, and may induce brake drag and may result in overheated wheelend service brakes, increasing the risk of a fire.",
-  "remedy": "Volvo will notify owners, and dealers will inspect the brake actuator and replace, as necessary, free of charge. The recall began March 20, 2015. Owners may contact Volvo customer service at 1-800-528-6586. Volvo's number for this recall is RVXX1501.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -8532,34 +8481,6 @@
   "remedy": "DVUSA will notify owners, and Mercedes-Benz and Freightliner dealers will replace the incorrect tire pressure label, free of charge.  The recall began March 2016.  Owners may contact DVUSA customer service at 1-877-762-8267.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "16V097000",
-  "name": "Volvo VNX steering recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "STEERING",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNX",
-    2016
-   ],
-   [
-    "VOLVO",
-    "VNX",
-    2017
-   ]
-  ],
-  "units": 18116,
-  "report_date": "2016-02-17",
-  "owner_date": "2016-05-13",
-  "defect": "Volvo Trucks North America (Volvo) is recalling certain model year 2016-2017 VNL, VNX, and VNM trucks manufactured from May 11, 2015, through April 18, 2016.  The trucks may have been manufactured without a roll pin on the steering shafts.  If the roll pin is missing, the lower steering shaft may disconnect from the junction block.  Also, the bolt connecting the upper steering shaft to the lower steering shaft may not have been properly tightened.  Either condition can lead to separation of the steering shaft.",
-  "consequence": "Separation of the steering shaft will result in complete loss of steering which may lead to a vehicle crash.",
-  "remedy": "Volvo is strongly recommending that the affected vehicles not be driven until the interim remedy is applied.  An interim notice was sent to Volvo owners on March 16, 2016, and an interim repair is available now.  A second notice was mailed on May 13, 2016.  The final remedy is now available.  Both remedies are free of charge.  Owners may contact Volvo customer service at 1-877-800-4945 opt #1.  Volvo's recall numbers for this campaign are RVXX1602 and RVXX1603.  This recall supersedes safety recall 15V-786.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": true,
   "park_outside": false,
   "initiator": "MFR"
  },
@@ -15819,29 +15740,6 @@
   "defect": "Ford Motor Company (Ford) is recalling certain model year 2016 Ford Taurus, 2016-2017 Ford Flex, Lincoln MKT, 2017 Ford Explorer and Ford Explorer Police Interceptor Utility vehicles equipped with 3.5L GTDI engines.  Improperly brazed turbocharger oil supply tubes may leak oil on engine components.",
   "consequence": "An oil leak, in the presence of an ignition source, increases the risk of a fire.",
   "remedy": "Ford will notify owners, and dealers will inspect, and if necessary, replace the turbocharger oil supply tubes, free of charge.  The recall began on January 31, 2017.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 16S46.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "16V928000",
-  "name": "Volvo VNX brakes recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "SERVICE BRAKES, AIR",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNX",
-    2017
-   ]
-  ],
-  "units": 5547,
-  "report_date": "2016-12-22",
-  "owner_date": "2017-02-16",
-  "defect": "Volvo Trucks North America (Volvo) is recalling certain model year 2013-2017 VNL and VNM trucks and certain model year 2017 VNX trucks.  In the affected vehicles, incorrect software for controlling the electronic air dryer may result in oil and water contaminating the brake system.",
-  "consequence": "If the brake system becomes contaminated, braking performance could be affected, increasing the risk of a crash.",
-  "remedy": "Volvo will notify owners, and dealers will reprogram the vehicle control module and replace the air dryer filter, free of charge.  The recall began on February 16, 2017.  Owners may contact Volvo customer service at 1-800-528-6586.  Volvo's number for this recall is RVXX1608.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -38693,39 +38591,6 @@
   "defect": "Kia Motors America (Kia) is recalling certain 2019 Sedona vehicles equipped with an 8-passenger seat arrangement.  The seat belt  buckle for the second-row middle seat may have been improperly installed on the wrong side of the seat, preventing the proper use of the 3-point seat belt.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 208, \"Occupant Crash Protection.\"",
   "consequence": "A seat belt that cannot be properly used increases the risk of injury in the event of a crash.",
   "remedy": "Kia has notified owners, and dealers will inspect the seat belt installation, and reinstall the seat belt buckle to the correct side if necessary, free of charge.  The recall began April 8, 2019.  Owners may contact Kia customer service at 1-800-333-4542.  Kia 's number for this recall is SC177.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V208000",
-  "name": "Volvo VNX body structure recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "STRUCTURE:BODY",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNX",
-    2018
-   ],
-   [
-    "VOLVO",
-    "VNX",
-    2019
-   ],
-   [
-    "VOLVO",
-    "VNX",
-    2020
-   ]
-  ],
-  "units": 11089,
-  "report_date": "2019-03-18",
-  "owner_date": "2019-08-21",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2018-2020 VNL and VNX vehicles configured as 740 and 760 sleeper models.  The sleeper bunk window may detach and fall from the vehicle.",
-  "consequence": "If a window detaches from the vehicle, it may strike another vehicle or pedestrian, increasing the risk of a crash or injury.",
-  "remedy": "Volvo Trucks has notified owners, and dealers will replace the window hinge, free of charge.  Owners were notified of the recall on April 8, 2019 and will be sent a second notice when the remedy parts are available. The recall began August 21, 2019. Owners may contact Volvo Trucks customer service at 1-800-528-6586.  Volvo Trucks' number for this recall is RVXX1902.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -90338,34 +90203,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "22V705000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY:THERMAL MANAGEMENT:FLUID/COOLANT",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2022
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ]
-  ],
-  "units": 9,
-  "report_date": "2022-09-21",
-  "owner_date": "2022-09-30",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2022-2023 VNRE vehicles.  The coolant line in the high voltage battery pack may not be fully seated and locked, which can result in the loss of coolant and an electrical short circuit.",
-  "consequence": "A battery short circuit increases the risk of a fire.",
-  "remedy": "Volvo will inspect the battery packs, and replace them as necessary, free of charge.  The affected vehicles are within the manufacturer's control and therefore no owner letters will be mailed.  Owners may contact Volvo Trucks' customer service at 1-800-528-6586.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "22V707000",
   "name": "Volkswagen Golf R engine recall",
   "mfr": "Volkswagen Group of America, Inc.",
@@ -95100,49 +94937,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "OVSC"
- },
- {
-  "id": "23V025000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:WIRING:SWITCHES/KNOBS/BUTTONS",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2019
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2020
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2021
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2022
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ]
-  ],
-  "units": 135,
-  "report_date": "2023-01-23",
-  "owner_date": "2023-03-16",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2019-2023 VNRE battery electric trucks. The cabin heater relay may fail, causing the coolant heater to overheat.",
-  "consequence": "A coolant heater that overheats can increase the risk of fire.",
-  "remedy": "Dealers will update the software for the Hybrid Powertrain Control Unit and Instrument Cluster, and install replacement relays, free of charge.  Owner notification letters were mailed March 16, 2023.  Owners may contact Volvo Trucks customer service at 1-800-528-6586.  Volvo Trucks number for this recall is RVXX2301.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
  },
  {
   "id": "23V026000",
@@ -101350,49 +101144,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "23V401000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:WIRING:RELAYS/SOLENOIDS",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2019
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2020
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2021
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2022
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ]
-  ],
-  "units": 243,
-  "report_date": "2023-06-04",
-  "owner_date": "2023-06-23",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2019-2023 VNR Electric vehicles.  The power cables that connect to the windscreen heater relay may have a loose connection and cause the relay to fail.",
-  "consequence": "A relay that fails in the closed position will continue to power the cabin heater, overheating the relay and increasing the risk of a fire.",
-  "remedy": "Dealers will tighten the power cable to relay connections, free of charge.  Owner notification letters are expected to be mailed August 4, 2023.  Owners may contact Volvo Trucks' customer service at 1-800-528-6586.  Volvo Trucks' number for this recall is RVXX2306.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "23V405000",
   "name": "Mercedes-Benz AMG EQE electrical recall",
   "mfr": "Mercedes-Benz USA, LLC",
@@ -103699,49 +103450,6 @@
   "defect": "Ford Motor Company (Ford) is recalling certain 2021-2023 F-150 vehicles equipped with a single exhaust system.  Contact with the rear axle housing may damage the wiring harness, causing the electric parking brake to activate unexpectedly.",
   "consequence": "Unexpected activation of the electric parking brake while driving increases the risk of a crash.",
   "remedy": "Dealers will install a protective tie strap, tape wrap, and replace the harness as necessary, free of charge. Owner notification letters were mailed February 12, 2024.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 23S35.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "23V512000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2020
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2021
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2022
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2024
-   ]
-  ],
-  "units": 172,
-  "report_date": "2023-07-24",
-  "owner_date": "2023-11-01",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2020-2024 VNR Electric vehicles.  The rivnut threaded inserts inside the high-voltage battery may be over-tightened and break, which could result in a short circuit.",
-  "consequence": "An electrical short circuit increases the risk of a fire.",
-  "remedy": "Dealers will replace the batteries, free of charge.  Interim owner notification letters informing owners of the safety risk were mailed September 15, 2023.  Owners will receive a second notice once remedy becomes available.  Owners may contact Volvo Trucks' customer service at 1-800-528-6586.  Volvo Trucks' number for this recall is RVXX2308.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -119221,29 +118929,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "24V396000",
-  "name": "Volvo Vnre (electric) steering recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "STEERING:LINKAGES:DRAG:LINK:CONNECTION",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2025
-   ]
-  ],
-  "units": 3502,
-  "report_date": "2024-06-04",
-  "owner_date": "2024-06-20",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2025 VN, VNRe, and VHD trucks.  The drag link may contain an improperly heat-treated ball stud that can fail, resulting in a sudden loss of steering control.",
-  "consequence": "A sudden loss of steering control increases the risk of a crash.",
-  "remedy": "Owners are advised not to drive their vehicle until the repair has been performed.  Dealers will inspect and replace the drag links, as necessary, free of charge.  Owner notification letters were mailed June 20, 2024.  Owners may contact Volvo Trucks customer service at 1-800-528-6586.  Volvo Truck's number for this recall is RVXX2402.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": true,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "24V400000",
   "name": "Kia EV9 body structure recall",
   "mfr": "Kia America, Inc.",
@@ -126282,54 +125967,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "24V790000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2020
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2021
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2022
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2024
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2025
-   ]
-  ],
-  "units": 124949,
-  "report_date": "2024-10-23",
-  "owner_date": "2024-12-09",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2020-2025 VN, VAH, VHD and VNRE trucks, equipped with Bendix EC80 Advanced Electronic Control Units (ECU).  Electrical noise and low signal to the power line carrier may cause the ECU to incorrectly process commands or stop working.",
-  "consequence": "Safety systems that depend on the ECU (Automatic Traction Control, ABS, Electronic Stability Control, Active Cruise Control, and Collison Mitigation System) may have diminished or lost functionality, increasing the risk of a crash.",
-  "remedy": "Dealers will reprogram the ECU software, free of charge.  Owner notification letters were mailed December 9, 2024.  Owners may contact Volvo Trucks customer service at 1-800-528-6586.  Volvo Truck's number for this recall is RVXX2409.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153) or go to nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "24V793000",
   "name": "Chrysler Pacifica airbags recall",
   "mfr": "Chrysler (FCA US, LLC)",
@@ -130830,39 +130467,6 @@
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153) or go to nhtsa.gov.",
   "do_not_drive": false,
   "park_outside": true,
-  "initiator": "MFR"
- },
- {
-  "id": "25V055000",
-  "name": "Volvo Vnre (electric) electrical recall",
-  "mfr": "Volvo Trucks North America",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
-  "vehicles": [
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2023
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2024
-   ],
-   [
-    "VOLVO",
-    "VNRE (ELECTRIC)",
-    2025
-   ]
-  ],
-  "units": 174,
-  "report_date": "2025-03-25",
-  "owner_date": "2025-04-24",
-  "defect": "Volvo Trucks North America (Volvo Trucks) is recalling certain 2023-2025 VNR Electric trucks.  The high voltage battery may contain loose hardware, which can create a short circuit inside the battery cells.",
-  "consequence": "A high voltage battery that short circuits increases the risk of a fire.",
-  "remedy": "Dealers will replace the batteries, free of charge. Owner letters were mailed April 24, 2025. Owner letters will be mailed on or before August 25, 2025, for the additional vehicles added on July 22, 2025. Owners may contact Volvo Trucks' customer service at 1-800-528-6586.  Volvo Trucks' number for this recall is RVXX2501.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153) or go to nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
   "initiator": "MFR"
  },
  {
