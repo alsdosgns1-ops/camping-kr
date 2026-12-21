@@ -184,6 +184,12 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(sib("GT"), [])
         self.assertEqual(sib("F-550 SD"), [])
 
+    def test_assets_versioned(self):
+        # 자산이 바뀌면 주소도 바뀌어야 방문자 브라우저 캐시에 옛 파일이 남지 않는다
+        html = self.read("index.html")
+        self.assertRegex(html, r'/assets/style\.css\?v=[0-9a-f]{8}"')
+        self.assertRegex(html, r'/assets/find\.js\?v=[0-9a-f]{8}"')
+
     def test_find_js_copied(self):
         self.assertIn("vpic.nhtsa.dot.gov", self.read("assets/find.js"))
 

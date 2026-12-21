@@ -81,7 +81,10 @@
     if (!data) return [];
     var p = parse(q);
     var hits = entries.filter(function (e) { return matches(e, p); });
-    hits.sort(function (a, b) { return score(a, p) - score(b, p) || b.n - a.n || a.words.length - b.words.length; });
+    function hasYear(e) { return p.year && e.model && e.model.years.indexOf(p.year) >= 0 ? 0 : 1; }
+    hits.sort(function (a, b) {
+      return hasYear(a) - hasYear(b) || score(a, p) - score(b, p) || b.n - a.n || a.words.length - b.words.length;
+    });
     return hits.slice(0, 8).map(function (e) {
       var ms = e.make.slug;
       if (!e.model) return { label: e.make.name, meta: "All models", url: "/" + ms + "/" };

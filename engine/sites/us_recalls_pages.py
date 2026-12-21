@@ -6,6 +6,7 @@
 - '할 일'과 VIN 안내는 페이지마다 한 번만.
 URL·페이지 구성은 바꾸지 않는다.
 """
+import hashlib
 import json
 import pathlib
 import re
@@ -21,6 +22,14 @@ SITE_NAME = "Car Recall Lookup"
 NHTSA_URL = "https://www.nhtsa.gov/recalls"
 HOTLINE = "1-888-327-4236"
 LATEST_DAYS = 90
+def _asset_version():
+    """자산 내용의 짧은 해시. 바뀔 때만 주소가 바뀌어 캐시가 안전하다."""
+    h = hashlib.sha256()
+    for f in sorted(ASSETS.iterdir()):
+        h.update(f.name.encode() + f.read_bytes())
+    return h.hexdigest()[:8]
+
+
 POPULAR = ["ford", "chevrolet", "toyota", "honda", "nissan", "jeep", "hyundai", "kia", "subaru", "ram", "gmc", "tesla"]
 
 
@@ -274,6 +283,7 @@ class Layout:
         self.base = base_url.rstrip("/")
         self.sample = sample
         self.updated = updated
+        self.ver = _asset_version()
 
     def page(self, rel, title, desc, body, crumbs=(), header_search=True, aside="", top=""):
         """crumbs: [(이름, rel)] — 홈 다음부터."""
@@ -297,9 +307,9 @@ class Layout:
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{esc(title)}</title><meta name=\"description\" content=\"{esc(desc)}\">"
             f'<link rel="canonical" href="{esc(canon)}">{robots}'
-            '<link rel="stylesheet" href="/assets/style.css">'
+            f'<link rel="stylesheet" href="/assets/style.css?v={self.ver}">'
             f'<script type="application/ld+json">{ld}</script>'
-            '<script src="/assets/find.js" defer></script></head><body>'
+            f'<script src="/assets/find.js?v={self.ver}" defer></script></head><body>'
             f'<a class="skip" href="#main">Skip to content</a>{banner}'
             f'<header class="site"><div class="wrap"><a class="logo" href="/">{SITE_NAME}</a>{search}'
             '<a class="about" href="/about/">About</a></div></header>'
