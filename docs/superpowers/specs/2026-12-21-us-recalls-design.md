@@ -62,6 +62,13 @@
 - **상용 트럭·섀시 제외 (Claude 결정):** 브랜드 안에도 중대형 트럭과 RV용 섀시가 섞여 있다. 모델 이름에 아래 정규식이 맞으면 뺀다.
   `CHASSIS|CUTAWAY|STRIPPED|\bF-?53\b|\bF-?59\b|\bF-?[678]50\b|\bLCF\b|[456]500\s*HD|\b[456]500\b|^V[NHA][LMRH]?\b|^VHD|^VAH|\bLOW CAB\b|\bMEDIUM DUTY\b`
   2026-12-21 실측에서 34개 모델이 빠졌다: Volvo VN/VNL/VNM/VNR/VAH/VHD, Ford F-53/F-59/F-650/F-750/E-Transit Chassis, Chevrolet 4500HD~6500HD/Silverado 4500~6500/Express Cutaway, GMC Savana Cutaway, Ram 3500 Cab Chassis/4500/5500, Sprinter 4500. F-250~F-450 같은 일반 픽업은 남긴다.
+- **상용 차종 추가 제외 (2026-12-21 2차, 사용자 요청):** 이름이 같은 다른 브랜드 승용차(Mercedes E 350, Honda Odyssey)와 섞이지 않도록 브랜드별 규칙(`COMMERCIAL_BY_MAKE`)을 둔다.
+  - Ford: 2015년 이후 섀시로만 팔리는 E-150~E-450, Econoline, F-550, F-600, 그리고 Turtle Top 버스 "Odyssey".
+  - Chevrolet/GMC: 4500XD/5500XD, C3500, G3500/G4500.
+  - Mercedes-Benz: Tourrider 버스.
+  - 자동차 회사가 아닌 차체 제작사가 낸 리콜 중 결함 설명에 ambulance, fire truck, emergency vehicle, bus, coach, shuttle이 나오는 것도 뺀다.
+  - 휠체어 개조 미니밴(Braun, VMI)은 개인이 사므로 남긴다. F-250~F-450 SD 픽업과 Transit, Sprinter, ProMaster 밴도 남긴다.
+  - 실측 결과 4,188건 중 44건이 빠졌다.
 - **오토바이 (사용자가 고른 방식 A에 포함):** Harley-Davidson과, Honda·BMW 안의 오토바이 모델은 그대로 둔다. 따로 가려내지 않는다. 다른 오토바이 전용 브랜드(Kawasaki, Yamaha, Indian 등)는 이번 범위가 아니다.
 
 2026-12-21 실측 (위 필터와 제외 규칙 적용): 리콜 4,188건, 브랜드 48, 모델 1,451, 모델·연식 5,754. `MIN_COUNT = 3000`은 이 값의 약 72%다.

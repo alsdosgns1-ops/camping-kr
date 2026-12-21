@@ -17,9 +17,10 @@ def by_id(its, cid):
     return next(i for i in its if i["id"] == cid)
 
 
-def row(make="HONDA", model="CIVIC", year="2020", kind="V"):
+def row(make="HONDA", model="CIVIC", year="2020", kind="V", mfr="", defect=""):
     r = [""] * 29
     r[1], r[2], r[3], r[4], r[10] = "99V999000", make, model, year, kind
+    r[7], r[19] = mfr, defect
     r[27] = r[28] = "No"
     return r
 
@@ -114,6 +115,39 @@ class DataTest(unittest.TestCase):
         self.assertFalse(site.in_scope(row(make="VOLVO", model="VNL"), 2027))
         self.assertFalse(site.in_scope(row(make="FORD", model="F-650 SD"), 2027))
         self.assertTrue(site.in_scope(row(make="FORD", model="F-150"), 2027))
+
+    def test_commercial_models_out(self):
+        # 2015년 이후 섀시·버스로만 팔리는 차종 (구급차·셔틀버스·특장차 바탕)
+        for make, model in [("FORD", "E-350"), ("FORD", "E-450"), ("FORD", "E-150"), ("FORD", "ECONOLINE"),
+                            ("FORD", "E-450 ROUSH PROPANE"), ("FORD", "F-550"), ("FORD", "F-550 SD"),
+                            ("FORD", "F-600 SD"), ("FORD", "ODYSSEY"), ("CHEVROLET", "4500XD"),
+                            ("CHEVROLET", "5500XD"), ("CHEVROLET", "C3500"), ("CHEVROLET", "G4500"),
+                            ("GMC", "G3500"), ("MERCEDES-BENZ", "TOURRIDER BUSINESS")]:
+            self.assertFalse(site.in_scope(row(make=make, model=model), 2027), (make, model))
+
+    def test_consumer_models_stay(self):
+        # 같은 이름이라도 다른 브랜드의 승용차, 개인이 사는 대형 픽업·밴은 남긴다
+        for make, model in [("MERCEDES-BENZ", "E 350"), ("MERCEDES-BENZ", "E350"), ("MERCEDES-BENZ", "E 450"),
+                            ("HONDA", "ODYSSEY"), ("FORD", "F-250 SD"), ("FORD", "F-450 SD"), ("FORD", "TRANSIT"),
+                            ("CHEVROLET", "SILVERADO 3500"), ("CHEVROLET", "EXPRESS"), ("GMC", "SIERRA 3500"),
+                            ("RAM", "3500"), ("RAM", "PROMASTER"), ("MERCEDES-BENZ", "SPRINTER 3500"),
+                            ("CHEVROLET", "C/K"), ("FORD", "E-TRANSIT")]:
+            self.assertTrue(site.in_scope(row(make=make, model=model), 2027), (make, model))
+
+    def test_emergency_body_builder_recalls_out(self):
+        # 구급차·소방차·버스 제작사가 낸 리콜은 빼고, 휠체어 개조 미니밴(개인 구매)은 남긴다
+        amb = row(make="FORD", model="F-450", mfr="Life Line Emergency Vehicles",
+                  defect="Life Line is recalling certain 2019 ambulances built on a Ford F-450 chassis.")
+        self.assertFalse(site.in_scope(amb, 2027))
+        bus = row(make="FORD", model="TRANSIT", mfr="Turtle Top",
+                  defect="Turtle Top is recalling certain buses built on Ford Transit chassis.")
+        self.assertFalse(site.in_scope(bus, 2027))
+        wheel = row(make="CHRYSLER", model="PACIFICA", mfr="Braun Corporation",
+                    defect="Braun is recalling certain wheelchair accessible minivans.")
+        self.assertTrue(site.in_scope(wheel, 2027))
+        own = row(make="FORD", model="F-450", mfr="Ford Motor Company",
+                  defect="Ford is recalling certain F-450 vehicles with an ambulance prep package.")
+        self.assertTrue(site.in_scope(own, 2027))
 
     def test_campaign_without_scope_dropped(self):
         camps = site.group_rows(["\t".join(row(make="VOLVO", model="VNL")) + "\r\n"], 2027)

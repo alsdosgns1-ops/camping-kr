@@ -38,6 +38,29 @@ EXCLUDE_RE = re.compile(
 )
 
 
+# 브랜드별 상용 차종: 2015년 이후 섀시·버스로만 팔리는 모델 (같은 이름의 다른 브랜드 승용차와 섞이지 않게 브랜드별로)
+_GM_COMMERCIAL = r"^[CG][345]500\b|[3456]500\s*[HX]D"
+COMMERCIAL_BY_MAKE = {
+    "FORD": re.compile(r"^E-?[1-4]50\b|^ECONOLINE|^F-?(?:550|600)\b|^ODYSSEY\b"),
+    "CHEVROLET": re.compile(_GM_COMMERCIAL),
+    "GMC": re.compile(_GM_COMMERCIAL),
+    "MERCEDES-BENZ": re.compile(r"^TOURRIDER"),
+}
+
+# 구급차·소방차·버스 제작사(차체 제작사)가 낸 리콜: 자동차 회사가 아닌 곳 + 이런 차를 말하는 결함 설명
+_SPECIAL_BODY = re.compile(
+    r"ambulance|fire (?:truck|apparatus|engine)|emergency vehicle|rescue vehicle|\bbus(?:es)?\b"
+    r"|\bcoach(?:es)?\b|shuttle", re.I)
+_AUTOMAKER_WORDS = tuple(sorted({b.lower() for b in BRANDS} | {
+    "general motors", "chrysler", "fca", "stellantis", "daimler", "mercedes", "american honda",
+    "jaguar land rover", "harley"}))
+
+
+def _is_special_body(row):
+    mfr = row[MFGNAME].lower()
+    return not any(w in mfr for w in _AUTOMAKER_WORDS) and bool(_SPECIAL_BODY.search(row[DEFECT]))
+
+
 _ID_RE = re.compile(r"^\d{2}[VEC][0-9A-Z]{6}$")  # 예: 23V283000, 21V00J000 (URL·파일 경로에 그대로 쓰므로 엄격히)
 _REDUNDANT = re.compile(r"^REDUNDANT\s+", re.I)  # NHTSA가 중복 표시로 붙인 모델명 접두어
 
@@ -50,7 +73,13 @@ def in_scope(row, max_year):
     y = row[YEAR]
     if not y.isdigit() or not MIN_YEAR <= int(y) <= max_year:
         return False
-    return not EXCLUDE_RE.search(row[MODEL].strip())
+    model = row[MODEL].strip()
+    if EXCLUDE_RE.search(model):
+        return False
+    rule = COMMERCIAL_BY_MAKE.get(row[MAKE])
+    if rule and rule.search(model):
+        return False
+    return not _is_special_body(row)
 
 
 def group_rows(lines, max_year):
