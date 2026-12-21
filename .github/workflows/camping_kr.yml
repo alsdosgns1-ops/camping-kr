@@ -24,7 +24,7 @@ jobs:
       - name: Skip retry if already updated today
         id: gate
         run: |
-          if [ "${{ github.event.schedule }}" = "0 21 * * *" ] && [ "$(cat data/last_run.txt 2>/dev/null)" = "$(date -u +%F)" ]; then
+          if [ "${{ github.event.schedule }}" = "0 21 * * *" ] && [ "$(cat data/last_run_$SITE.txt 2>/dev/null)" = "$(date -u +%F)" ]; then
             echo "skip=1" >> "$GITHUB_OUTPUT"; echo "오늘 이미 갱신됨 → 건너뜀"
           fi
 
