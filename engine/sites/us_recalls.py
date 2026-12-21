@@ -38,7 +38,7 @@ EXCLUDE_RE = re.compile(
 )
 
 
-_ID_RE = re.compile(r"^\d{2}[VEC]\d{6}$")  # 예: 23V283000 (URL·파일 경로에 그대로 쓰므로 엄격히)
+_ID_RE = re.compile(r"^\d{2}[VEC][0-9A-Z]{6}$")  # 예: 23V283000, 21V00J000 (URL·파일 경로에 그대로 쓰므로 엄격히)
 _REDUNDANT = re.compile(r"^REDUNDANT\s+", re.I)  # NHTSA가 중복 표시로 붙인 모델명 접두어
 
 

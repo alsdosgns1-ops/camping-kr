@@ -61,6 +61,11 @@ class DataTest(unittest.TestCase):
         rows.append(bad)
         self.assertEqual(site.group_rows([tsv_line(r) for r in rows], 2027), [])
 
+    def test_alnum_ids_kept(self):  # 실제 NHTSA 번호에 영문이 섞인 경우 (예: 21V00J000)
+        r = row()
+        r[1] = "21V00J000"
+        self.assertEqual(len(site.group_rows([tsv_line(r)], 2027)), 1)
+
     def test_scope_ids(self):
         self.assertEqual({i["id"] for i in items()},
                          {"23V283000", "22V346000", "19V060000", "22V013000", "22V781000"})
