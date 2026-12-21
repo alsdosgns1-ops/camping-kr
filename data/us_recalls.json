@@ -136,11 +136,6 @@
     "FORD",
     "F-450 SD",
     2015
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2015
    ]
   ],
   "units": 3973,
@@ -2421,34 +2416,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "15V024000",
-  "name": "Ford F-450 SD suspension recall",
-  "mfr": "Life Line Emergency Vehicles",
-  "component": "SUSPENSION",
-  "vehicles": [
-   [
-    "FORD",
-    "F-450 SD",
-    2015
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2015
-   ]
-  ],
-  "units": 4,
-  "report_date": "2015-01-22",
-  "owner_date": "2015-02-02",
-  "defect": "Life Line Emergency Vehicles (Life Line) is recalling certain model year 2014-2015 Life Line-modified Ford F-Series emergency vehicles that are equipped with Liquid Spring-brand aftermarket suspension kits. The mounting bracket that attaches the suspension fluid tank to the frame may fail allowing the fluid tank to separate from the vehicle.",
-  "consequence": "If the suspension fluid tank mount fractures and the tank separates from the chassis, the tank may become a road hazard, increasing the risk of a crash.",
-  "remedy": "The remedy for this recall is still under development. The recall began on February 2, 2015. Owners may contact Life Line customer service at 1-563-578-3317.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "ODI"
- },
- {
   "id": "15V026000",
   "name": "Volvo VNX parking brake recall",
   "mfr": "Volvo Trucks North America",
@@ -3436,11 +3403,6 @@
     "FORD",
     "F-450 SD",
     2015
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2015
    ]
   ],
   "units": 6322,
@@ -4422,29 +4384,6 @@
   "defect": "Nissan North America, Inc. (Nissan) is recalling certain model year 2015 Rogue Select vehicles manufactured November 17, 2014, to December 12, 2014 and equipped with seventeen-inch wheels.  The affected vehicles have incorrect tire size information on the tire labels.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) No. 110, \"Tire Selection and Rims and Motor Home/Recreation Vehicle Trailer Load Carrying Capacity Information for Motor Vehicles with a GVWR of 4,536 kilograms (10,000 pounds) or less.\"",
   "consequence": "The labels list the incorrect tire size.  Installing tires of the incorrect size may increase the risk of a crash.",
   "remedy": "Nissan will notify owners, and will send them new labels with the corrected information, free of charge.  The recall began on June 22, 2015.  Owners may contact Nissan customer service at 1-800-647-7261.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "15V371000",
-  "name": "Ford F-550 engine recall",
-  "mfr": "HME, Inc.",
-  "component": "ENGINE AND ENGINE COOLING:EXHAUST SYSTEM",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2015
-   ]
-  ],
-  "units": 8,
-  "report_date": "2015-06-15",
-  "owner_date": "2015-07-07",
-  "defect": "HME, Inc. is recalling certain emergency vehicles manufactured January 1, 2014, to March 31, 2015 and built on a model year 2014-2015 Ford F-550 chassis.  The affected vehicles may detect an incorrect Exhaust Gas Temperature Sensor (EGT) fault indicating that the vehicle is too hot, causing the engine management system to shut down the engine and prevent its immediate restart.",
-  "consequence": "Engine shut down and a subsequent cool down period may delay medical treatment or assistance to those needing it, increasing their risk of injury.",
-  "remedy": "HME will notify owners, and dealers will update the Powertrain Control Module (PCM) software, free of charge.  The recall began on July 7, 2015.  Owners may contact HME customer service at 1-616-261-2636.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -7053,34 +6992,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "15V710000",
-  "name": "Ford E-350 electrical recall",
-  "mfr": "Ford Motor Company",
-  "component": "ELECTRICAL SYSTEM: INTEGRATED TRAILER BRAKE CONTROL",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2016
-   ],
-   [
-    "FORD",
-    "E-450",
-    2016
-   ]
-  ],
-  "units": 65,
-  "report_date": "2015-10-27",
-  "owner_date": "2015-11-10",
-  "defect": "Ford Motor Company (Ford) is recalling certain model year 2016 E-350 and E-450 vehicles manufactured November 3, 2014, to September 1, 2015, and equipped with a 6.8L engine and an optional trailer brake controller.  In the affected vehicles, the trailer brake controller may not actuate the trailer brakes.",
-  "consequence": "If the trailer brakes are not activated when the towing vehicle is slowing down, the distance needed to stop the vehicle may be lengthened, increasing the risk of a crash.",
-  "remedy": "Ford will notify owners, and dealers will reprogram the powertrain control module, free of charge.  The recall began on November 10, 2015.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 15S32.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "15V714000",
   "name": "Honda CR-V airbags recall",
   "mfr": "Honda (American Honda Motor Co.)",
@@ -8213,34 +8124,6 @@
   "defect": "Volkswagen Group of America, Inc. (Volkswagen) is recalling certain model year 2015 Volkswagen Tiguan vehicles manufactured January 15, 2015, to January 21, 2015, and 2015 Audi Q5 vehicles manufactured January 13, 2015, to February 3, 2015.  The affected vehicles are equipped with driver and front seat passenger seat-mounted air bag inflators that may rupture in the event of a crash.",
   "consequence": "In the event of a crash necessitating deployment of a seat-mounted air bag, the inflator could rupture with metal fragments striking the driver or other occupants resulting in serious injury or death.",
   "remedy": "Volkswagen will notify owners, and dealers will replace the side air bag modules, free of charge.  The recall began July 7, 2016.  Owners may contact Audi customer service at 1-800-822-2834 or Volkswagen customer service at 1-800-893-5298.  Volkswagen's number for this recall is 69M1 (for Audi) and 69L9 (for VW).",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "16V046000",
-  "name": "Ford E-350 electrical recall",
-  "mfr": "Ford Motor Company",
-  "component": "ELECTRICAL SYSTEM: INTEGRATED TRAILER BRAKE CONTROL",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2016
-   ],
-   [
-    "FORD",
-    "E-450",
-    2016
-   ]
-  ],
-  "units": 75,
-  "report_date": "2016-01-28",
-  "owner_date": "2016-02-19",
-  "defect": "Ford Motor Company (Ford) is recalling certain model year 2016 E-350 and E-450 vehicles manufactured November 3, 2014, to December 10, 2015 and equipped with a 6.8L engine and an optional trailer brake controller.  The trailer braking system may fail, increasing the distance needed to stop the vehicle.",
-  "consequence": "If the vehicle unexpectedly needs an extended braking distance, there would be an increased risk of a crash.",
-  "remedy": "Ford will notify owners, and dealers will reprogram the powertrain control module, free of charge.  The recall began on February 19, 2016.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 16S01.  Note: This recall supersedes 15V-710.  Any vehicle previously repaired under 15V-710 will need to be repaired again.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -10162,11 +10045,6 @@
    [
     "FORD",
     "F-450 SD",
-    2016
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2016
    ]
   ],
@@ -14459,11 +14337,6 @@
     "FORD",
     "F-450 SD",
     2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2017
    ]
   ],
   "units": 170,
@@ -18154,39 +18027,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "17V170000",
-  "name": "Ford E-450 Roush Propane fuel system recall",
-  "mfr": "Roush CleanTech, LLC",
-  "component": "FUEL SYSTEM, OTHER",
-  "vehicles": [
-   [
-    "FORD",
-    "E-450 ROUSH PROPANE",
-    2015
-   ],
-   [
-    "FORD",
-    "E-450 ROUSH PROPANE",
-    2016
-   ],
-   [
-    "FORD",
-    "E-450 ROUSH PROPANE",
-    2017
-   ]
-  ],
-  "units": 434,
-  "report_date": "2017-03-13",
-  "owner_date": "2017-03-22",
-  "defect": "Roush CleanTech, LLC (Roush) is recalling certain 2015-2017 Roush-modified Ford E-450, F59, F-650 and F-750 vehicles equipped with certain Generation 4 Propane Conversion Kits.  The fuel control valve solenoid may short circuit, shutting off the flow of propane to the engine, causing the engine to shut off.",
-  "consequence": "An engine stall while driving increases the risk of a crash.",
-  "remedy": "Roush has notified owners, and dealers will replace the fuel control valve solenoid, free of charge.  The recall began on March 22, 2017.  Owners may contact Roush customer service at 1-800-597-6874.  Roush's number for this recall is VR.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "17V176000",
   "name": "Mercedes-Benz E300 airbags recall",
   "mfr": "Mercedes-Benz USA, LLC.",
@@ -18500,11 +18340,6 @@
    [
     "FORD",
     "F-450 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2017
    ]
   ],
@@ -19213,29 +19048,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "OVSC"
- },
- {
-  "id": "17V269000",
-  "name": "Ford E-450 fuel system recall",
-  "mfr": "National Fleet Services of Ohio",
-  "component": "FUEL SYSTEM, OTHER",
-  "vehicles": [
-   [
-    "FORD",
-    "E-450",
-    2016
-   ]
-  ],
-  "units": 8,
-  "report_date": "2017-04-21",
-  "owner_date": "2017-04-21",
-  "defect": "National Fleet Services of Ohio (National Fleet) is recalling certain 2016 Ford E-450 vehicles equipped with Roush, Generation 4, Propane Conversion Kits.  The fuel control valve solenoid may short circuit, shutting off the flow of propane to the engine, causing the engine to shut off.",
-  "consequence": "An engine stall while driving increases the risk of a crash.",
-  "remedy": "National Fleet will notify owners, and Roush dealers will replace the defective fuel control valve solenoid, free of charge.  The recall began on April 21, 2017.  Owners may contact National Fleet customer service at 1-440-903-5177, or Roush customer service at 1-800-597-6874.  National Fleet's number for this recall is VR.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
  },
  {
   "id": "17V272000",
@@ -19977,11 +19789,6 @@
     "FORD",
     "F-450",
     2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2017
    ]
   ],
   "units": 14410,
@@ -20024,11 +19831,6 @@
    [
     "FORD",
     "F-450 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2017
    ]
   ],
@@ -22773,11 +22575,6 @@
     "FORD",
     "F-450 SD",
     2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2017
    ]
   ],
   "units": 504,
@@ -23516,11 +23313,6 @@
    [
     "FORD",
     "F-450 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2017
    ]
   ],
@@ -29195,29 +28987,6 @@
   "defect": "General Motors LLC (GM) is recalling certain 2019 Chevrolet Corvette ZR1 vehicles.  Hard braking or acceleration may cause the sensing diagnostic module (SDM) to enter a fault state. As a result, the SDM will not provide crash sensing or deploy the necessary air bags in the event of a crash.",
   "consequence": "In the event of a crash, if the air bags do not deploy as designed, the occupants have an increased risk of injury.",
   "remedy": "GM will notify owners, and dealers will reprogram the SDM with updated software, free of charge.  The recall began on June 29, 2018.  Owners may contact Chevrolet customer service at 1-800-222-1020.  GM's number for this recall is 18195.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "18V367000",
-  "name": "Ford E-450 suspension recall",
-  "mfr": "MORryde International, Inc.",
-  "component": "SUSPENSION:FRONT:SPRINGS:LEAF SPRING ASSEMBLY:U-BOLT, LEAF SPRING TO AXLE",
-  "vehicles": [
-   [
-    "FORD",
-    "E-450",
-    2018
-   ]
-  ],
-  "units": 904,
-  "report_date": "2018-06-01",
-  "owner_date": "2018-06-28",
-  "defect": "MORryde International, Inc. (MORryde) is recalling certain 2018 Ford E-450 chassis modified for transit bus use.  The U-bolts on the rear axle that hold the leaf spring and rear axle together may have been insufficiently tightened.",
-  "consequence": "The loose U-bolts may further loosen or break allowing the axle to separate and cause a loss of control, increasing the risk of a crash.",
-  "remedy": "MORryde will notify the chassis purchasers, and dealers for those companies will inspect the tightness of the U-bolts, replacing or tightening the U-bolts as necessary, free of charge.  The recall began on June 28, 2018. Owners may contact MORryde customer service at 1-574-293-1581.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -35310,21 +35079,6 @@
     "FORD",
     "F-450",
     2019
-   ],
-   [
-    "FORD",
-    "F-550",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550",
-    2019
    ]
   ],
   "units": 410289,
@@ -38885,30 +38639,10 @@
  },
  {
   "id": "19V205000",
-  "name": "Ford E-350 seats recall",
+  "name": "Ford Transit seats recall",
   "mfr": "Quality Van Sales, Inc.",
   "component": "SEATS",
   "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2015
-   ],
-   [
-    "FORD",
-    "E-350",
-    2016
-   ],
-   [
-    "FORD",
-    "E-350",
-    2017
-   ],
-   [
-    "FORD",
-    "E-350",
-    2018
-   ],
    [
     "FORD",
     "TRANSIT",
@@ -39163,29 +38897,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V226000",
-  "name": "Ford F-550 lights recall",
-  "mfr": "Watts Manufacturing, LLC",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2019
-   ]
-  ],
-  "units": 8,
-  "report_date": "2019-03-22",
-  "owner_date": "2019-03-19",
-  "defect": "Watts Manufacturing, LLC (Watts Manufacturing) is recalling certain 2019 First responder vehicles built on Ford F-550 chassis and equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 108, \"Lamps, Reflective Devices, and Associated Equipment.\"",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Watts Manufacturing will notify owners and Whelen dealers will replace the brake lights, free of charge.  The recall began March 19, 2019. Owners may contact Watts Manufacturing customer service at 1-785-404-6003.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V229000",
   "name": "Ford Transit seats recall",
   "mfr": "TransitWorks",
@@ -39256,97 +38967,6 @@
   "defect": "Nissan North America, Inc. (Nissan) is recalling certain 2019 Nissan Altima vehicles.  The brake switch bracket may be in the incorrect location, which may cause the brake switch to remain on.",
   "consequence": "If the brake switch remains in the ON position, the brake lights will remain illuminated when the brakes are not being pressed, which may confuse other drivers.  Additionally, the transmission shift lever may be moved out of the Park position without the brake pedal being pressed, allowing the vehicle to roll unexpectedly.  Either condition increases the risk of a crash.",
   "remedy": "Nissan will notify owners, and dealers will inspect and install a new brake pedal as needed, free of charge.  The recall began May 15, 2019.  Owners may contact Nissan customer service at 1-800-867-7669.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V236000",
-  "name": "Chevrolet C3500 lights recall",
-  "mfr": "Excellance, Inc",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "C3500",
-    2018
-   ],
-   [
-    "CHEVROLET",
-    "G4500",
-    2018
-   ],
-   [
-    "FORD",
-    "E-350",
-    2018
-   ],
-   [
-    "FORD",
-    "E-450",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 36,
-  "report_date": "2019-03-26",
-  "owner_date": "2019-03-21",
-  "defect": "Excellance, Inc. (Excellance) is recalling certain 2018 Ambulances and Emergency Vehicles built on Ford E-350, E-450, F-650, F-550 4x4, Chevrolet G4500, G4500 Diesel, C3500, G3500, Freightliner M2, International 4300, and Dodge 4500 chassis and equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 108, \"Lamps, Reflective Devices, and Associated Equipment.\"",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Excellance has notified owners, instructing them to contact Whelen to have the brake lights replaced, free of charge.  The recall began on March 21, 2019.  Owners may contact Whelen customer service at 1-860-718-2331 or Execellance at 1-256-772-9321.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V238000",
-  "name": "Ford Transit seats recall",
-  "mfr": "Vantage Mobility International, LLC",
-  "component": "SEATS",
-  "vehicles": [
-   [
-    "FORD",
-    "TRANSIT",
-    2015
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2016
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2017
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2018
-   ],
-   [
-    "MERCEDES-BENZ",
-    "SPRINTER 2500",
-    2015
-   ],
-   [
-    "MERCEDES-BENZ",
-    "SPRINTER 3500",
-    2015
-   ]
-  ],
-  "units": 12,
-  "report_date": "2019-03-26",
-  "owner_date": "2019-03-25",
-  "defect": "Vantage Mobility International, LLC (Vantage) is recalling certain 2015-2018 Ford Transit Van, Mercedes-Benz Sprinter, and 2007 Ford F-250-based shuttle vehicles equipped with Freedman GO-3S foldaway seats.  When the back seat cushion is rotated from the stowed position to the upright position, the seat cushion may not remain locked into place when under load, such as in a crash or a sudden stop.",
-  "consequence": "In the event of a crash, if the seat back moves, the seat occupant has an increased risk of injury.",
-  "remedy": "Vantage has notified owners, instructing them to contact Freedman for a repair kit, free of charge.  The recall began March 25, 2019.  Owners may contact Freedman customer service at 1-800-443-4540.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -39502,44 +39122,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V247000",
-  "name": "Ford Transit seats recall",
-  "mfr": "Cabot Coach Builders inc DBA Royale",
-  "component": "SEATS",
-  "vehicles": [
-   [
-    "FORD",
-    "TRANSIT",
-    2015
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2016
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2017
-   ],
-   [
-    "FORD",
-    "TRANSIT",
-    2018
-   ]
-  ],
-  "units": 4,
-  "report_date": "2019-03-28",
-  "owner_date": "2019-06-06",
-  "defect": "Cabot Coach Builders, Inc. DBA Royale Limousine (Royale) is recalling certain 2015-2018 Ford Transit-based mini-coaches equipped with Freedman GO-ES foldaway seats recalled under 18E-076.  When the back seat cushion is rotated from the stowed position to the upright position, the seat cushion may not remain locked into place when under load, such as in a crash or a sudden stop.",
-  "consequence": "In the event of a crash, if the seat back moves, the seat occupant has an increased risk of injury.",
-  "remedy": "Royale will notify owners and dealers will inspect and repair the seat.  The recall began June 6, 2019.  Owners may contact Royale customer service at 1-800-544-5587.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V248000",
   "name": "Jeep Cherokee seats recall",
   "mfr": "Chrysler (FCA US LLC)",
@@ -39557,75 +39139,6 @@
   "defect": "Chrysler (FCA US LLC) is recalling certain 2019 Jeep Cherokee vehicles.  The front passenger seat mounting bolts may be loose.",
   "consequence": "In the event of a crash, the seat may move, increasing the risk of injury.",
   "remedy": "Chrysler has notified owners, and dealers will tighten the mounting bolts, free of charge.  The recall began April 11, 2019.  Owners may contact FCA US customer service at 1-800-853-1403.  Chrysler's number for this recall is V31.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V251000",
-  "name": "Ford F-550 lights recall",
-  "mfr": "Fire Equipment Sales & Service",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 2,
-  "report_date": "2019-03-28",
-  "owner_date": "2019-03-28",
-  "defect": "Fire Equipment Sales & Service (FES) is recalling one Super C Brush emergency vehicle and one Tanker emergency vehicle equipped with Whelen brake lights recalled under 18E-063.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "FES has already notified owners, and replaced the brake lights, free of charge.  Owners may contact FES customer service at 1-803-494-6000 or Whelen customer service at 1-860-718-2331.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V252000",
-  "name": "Ford Transit seats recall",
-  "mfr": "Waldoch Crafts, Inc",
-  "component": "SEATS",
-  "vehicles": [
-   [
-    "FORD",
-    "TRANSIT",
-    2018
-   ]
-  ],
-  "units": 15,
-  "report_date": "2019-03-28",
-  "owner_date": "2020-09-25",
-  "defect": "Waldoch Crafts, Inc. (Waldoch) is recalling certain 2018 Ford Transit shuttle vans modified to be equipped with Freedman GO-ES Foldaway Seats, part number 43705.  When the back seat cushion is rotated from the stowed position to the upright position, the seat cushion may not remain locked into place when under load, such as in a crash or a sudden stop.",
-  "consequence": "In the event of a crash, if the seat back moves, the seat occupant has an increased risk of injury.",
-  "remedy": "Waldoch will notify owners and dealers will inspect and repair the foldaway seat, free of charge.  The recall began September 25, 2020.  Owners may contact Waldoch customer service at 1-651-464-3215.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V254000",
-  "name": "Ford F-550 lights recall",
-  "mfr": "Blanchat Mfg., Inc.",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 1,
-  "report_date": "2019-03-28",
-  "owner_date": "2019-03-27",
-  "defect": "Blanchat Mfg., Inc. (Blanchat) is recalling one 2018 B-27 Minuteman vehicle built on a Ford F-550 chassis and equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Blanchat has notified the owner, and will replace the brake lights, free of charge.  The recall began on March 27, 2019.  Owners may contact Blanchat customer service at 1-620-896-7145.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -39690,44 +39203,11 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V269000",
-  "name": "Ford F-550 lights recall",
-  "mfr": "Weis Fire & Safety",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 1,
-  "report_date": "2019-04-03",
-  "owner_date": "2018-10-01",
-  "defect": "Weis Fire & Safety is recalling one 2018 Emergency vehicle built on a Ford F-550 4x4 Crew Cab chassis and equipped with Whelen brake lights recalled under 18E-063.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Weis Fire & Safety has already notified the owner, and replaced the brake lights, free of charge.  The recall began October 1, 2018.  Owners may contact Weis Fire & Safety customer service at 1-785-825-9526.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V271000",
-  "name": "Ford E-150 equipment & accessories recall",
+  "name": "Ford Transit equipment & accessories recall",
   "mfr": "Mobility Specialists, Inc.",
   "component": "EQUIPMENT ADAPTIVE/MOBILITY",
   "vehicles": [
-   [
-    "FORD",
-    "E-150",
-    2015
-   ],
-   [
-    "FORD",
-    "E-150",
-    2016
-   ],
    [
     "FORD",
     "TRANSIT",
@@ -39901,21 +39381,6 @@
     "FORD",
     "F-450 SD",
     2019
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2019
    ]
   ],
   "units": 131068,
@@ -39952,29 +39417,6 @@
   "defect": "Daimler Vans USA, LLC  (DVUSA) is recalling certain 2019 Freightliner Sprinter and Mercedes-Benz Sprinter vehicles equipped with LED high performance headlights.  The sensor for the headlamp range adjustment may not have been mounted or  calibrated, possibly causing unexpected changes in the headlamp lighting angle.",
   "consequence": "Unexpected changes in the headlamp lighting angle may affect the drivers visibility, increasing the risk of crash.",
   "remedy": "DVUSA will notify owners, and dealers will inspect and retrofit the sensor and correctly calibrate the rotation angle sensor, free of charge.  The recall began June 11, 2019.  Owners may contact DVUSA customer service at 1-877-762-8267.  DVUSA's number for this recall is VS3LEDSENS.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V285000",
-  "name": "Chevrolet G4500 lights recall",
-  "mfr": "North Central Emergency Vehicles",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "G4500",
-    2018
-   ]
-  ],
-  "units": 5,
-  "report_date": "2019-04-10",
-  "owner_date": "2019-05-20",
-  "defect": "North Central Emergency Vehicles (North Central) is recalling certain 2016-2018 Ambulances remounted on Ford E-350 and  E-450 and Chevrolet G4500 chassis equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "North Central will notify owners and dealers will replace the brake lights, free of charge.  The recall began May 20, 2019.  Owners may contact North Central Emergency Vehicles customer service at 1-320-395-2529.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -40338,20 +39780,10 @@
  },
  {
   "id": "19V313000",
-  "name": "Ford E-350 seats recall",
+  "name": "Ford Transit seats recall",
   "mfr": "Mobility Transportation Services",
   "component": "SEATS",
   "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2015
-   ],
-   [
-    "FORD",
-    "E-450",
-    2015
-   ],
    [
     "FORD",
     "TRANSIT",
@@ -40985,74 +40417,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V342000",
-  "name": "Ford E-350 lights recall",
-  "mfr": "Taylor Made Ambulances",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2017
-   ],
-   [
-    "FORD",
-    "E-350",
-    2018
-   ],
-   [
-    "FORD",
-    "E-450",
-    2017
-   ],
-   [
-    "FORD",
-    "E-450",
-    2018
-   ],
-   [
-    "FORD",
-    "F-450",
-    2017
-   ],
-   [
-    "FORD",
-    "F-450",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ],
-   [
-    "GMC",
-    "G3500",
-    2017
-   ],
-   [
-    "GMC",
-    "G3500",
-    2018
-   ]
-  ],
-  "units": 17,
-  "report_date": "2019-05-03",
-  "owner_date": "2019-06-05",
-  "defect": "Taylor Made Ambulances is recalling certain 2017-2018 Ford E-350, F-450, E-450, F-550, and GMC G3500-based ambulances equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Taylor Made will notify owners and Whelen will replace the brake lights, free of charge.  The recall began June 5, 2019.  Owners may contact Taylor Made Ambulances customer service at 1-800-468-1310.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V347000",
   "name": "Ram 1500 doors, latches & locks recall",
   "mfr": "Chrysler (FCA US LLC)",
@@ -41345,34 +40709,6 @@
   "defect": "BMW of North America, LLC (BMW) is recalling certain 2019-2020 230i, 230i xDrive, M240i, M240i xDrive, M2 Competition Coupe, 430i, 430i xDrive, 440i, 440i xDrive, M4, and 2019 330i xDrive Sportswagon vehicles.  The driver and passenger knee air bag assemblies may have been improperly folded and assembled.",
   "consequence": "An improperly folded and assembled air bag may not deploy as intended, increasing risk of injury.",
   "remedy": "BMW will notify owners, and dealers will replace the knee air bag modules, free of charge.  The recall began July 8, 2019.  Owners may contact BMW customer service at 1-800-525-7417.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V358000",
-  "name": "Ford F-550 lights recall",
-  "mfr": "Unruh Fire, Inc.",
-  "component": "EXTERIOR LIGHTING:BRAKE LIGHTS",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 4,
-  "report_date": "2019-05-13",
-  "owner_date": "2019-05-20",
-  "defect": "Unruh Fire, Inc. (Unruh Fire) is recalling certain 2017-2018 Ford F-550-based fire trucks equipped with Whelen brake lights.  Depending on the specific wiring of the vehicle, these brake lights may illuminate when the brake pedal has not been pressed.",
-  "consequence": "If the brake lights incorrectly illuminate, it can confuse other drivers, possibly increasing the risk of a crash.",
-  "remedy": "Unruh Fire has notified owners and will replace the brake lights, free of charge.  The recall began in May 20, 2019.  Owners may contact Unruh Fire customer service at 1-800-856-7080.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -41751,16 +41087,6 @@
     "FORD",
     "F-450",
     2019
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550",
-    2019
    ]
   ],
   "units": 13,
@@ -41769,64 +41095,6 @@
   "defect": "LGE Coachworks, Inc. (LGE Coachworks) is recalling certain 2018-2019 Ford E-450, F-550, and Freightliner M2-based vehicles equipped with ASA Electronics Voyager back-up camera displays.  The displays may unexpectedly revert back to the factory default settings which may cause the camera image to be reversed.",
   "consequence": "The driver may inadvertently turn the wrong direction to avoid an object behind the vehicle, increasing the risk of a crash.",
   "remedy": "ASA will notify LGE Coachworks owners, and dealers will replace the displays, free of charge.  The recall began May 9, 2019.  Owners may contact ASA customer service at 1-800-384-4400 or LGE Coachworks at 1-800-209-3985.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V401000",
-  "name": "Ford E-350 equipment & accessories recall",
-  "mfr": "VCI Emergency Vehicle Specialists",
-  "component": "EQUIPMENT",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2017
-   ],
-   [
-    "FORD",
-    "E-450",
-    2016
-   ],
-   [
-    "FORD",
-    "F-250",
-    2015
-   ],
-   [
-    "FORD",
-    "F-350",
-    2018
-   ],
-   [
-    "FORD",
-    "F-450",
-    2015
-   ],
-   [
-    "FORD",
-    "F-450",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 22,
-  "report_date": "2019-05-29",
-  "owner_date": "2019-05-09",
-  "defect": "VCI Emergency Vehicle Specialists (VCI) is recalling certain 2017-2018 Ford F-550, 2014 E-350 and E-450, 2015 F-250 and F-450, 2016 E-450, 2017 E-350, F-450 and E-450, 2018 F-350, 2010 E-450, 2005-2006 E-450, 2009 E-450 and Chevrolet C4500-based Type I and Type III ambulances equipped with ASA Electronics Voyager monitors used to display the back-up camera image.  The monitors may unexpectedly revert back to the factory default settings which may cause the camera image to be reversed.",
-  "consequence": "The driver may inadvertently turn the wrong direction to avoid an object behind the vehicle, increasing the risk of a crash.",
-  "remedy": "VCI Emergency Vehicle Specialists will work with ASA to notify the owners, and remedy the displays, free of charge.  The recall began May 9, 2019.  Owners may contact ASA Electronics at 1-800-384-4400.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -42076,29 +41344,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V414000",
-  "name": "Ford F-550 equipment & accessories recall",
-  "mfr": "Farber Specialty Vehicles",
-  "component": "EQUIPMENT",
-  "vehicles": [
-   [
-    "FORD",
-    "F-550",
-    2018
-   ]
-  ],
-  "units": 4,
-  "report_date": "2019-06-05",
-  "owner_date": "2019-05-09",
-  "defect": "Farber Specialty Vehicles (Farber) is recalling certain 2018 Ford F-550 vehicles equipped with ASA Electronics Voyager monitors used to display the back-up camera image.  The affected monitors may revert back to the factory default settings which can cause the camera image to be reversed.",
-  "consequence": "The driver may inadvertently turn the wrong direction to avoid an object behind the vehicle, increasing the risk of a crash.",
-  "remedy": "Farber will notify owners, and dealers will add a harness relay capacitor module, free of charge.  The recall began May 9, 2019.  Owners may contact Farber customer service at 1-800-331-3188 or ASA customer service at 1-800-384-4400.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V415000",
   "name": "Audi A8 seats recall",
   "mfr": "Volkswagen Group of America, Inc.",
@@ -42265,16 +41510,6 @@
     2019
    ],
    [
-    "FORD",
-    "ECONOLINE",
-    2018
-   ],
-   [
-    "FORD",
-    "ECONOLINE",
-    2019
-   ],
-   [
     "GMC",
     "SAVANA",
     2017
@@ -42305,34 +41540,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "MFR"
- },
- {
-  "id": "19V432000",
-  "name": "Ford Econoline transmission/drivetrain recall",
-  "mfr": "Ford Motor Company",
-  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION",
-  "vehicles": [
-   [
-    "FORD",
-    "ECONOLINE",
-    2015
-   ],
-   [
-    "FORD",
-    "ECONOLINE",
-    2016
-   ]
-  ],
-  "units": 3868,
-  "report_date": "2019-06-10",
-  "owner_date": "2019-08-19",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2009-2016 Ford Econoline vehicles equipped with a 5R110W transmission, 5.4L engine, and a school bus or ambulance preparation package.  A weld within the coast clutch may fail, causing an unexpected loss of drive power.",
-  "consequence": "A sudden loss of drive power increases the risk of a crash.  Transferring occupants of a disabled school bus or ambulance to another vehicle increases their risk of injury.",
-  "remedy": "Ford will notify owners, and dealers will replace the single-engaging coast one-way clutch with a new dual-engaging one-way clutch, free of charge.  The recall began August 19, 2019.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 19S20.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "ODI"
  },
  {
   "id": "19V434000",
@@ -42720,44 +41927,6 @@
   "defect": "Maserati North America, Inc. (Maserati) is recalling certain 2015-2018 Granturismo and 2016-2018 Granturismo Convertible vehicles. The air bag Electronic Control Unit (ECU) may have a defective power supply capacitor that can cause a deactivation or inadvertent deployment of the air bag.",
   "consequence": "A deactivated air bag increases the risk of injury.  An inadvertent deployment of the air bag increases the risk of a crash.",
   "remedy": "Maserati will notify owners, and dealers will replace the air bag ECU, free of charge.  The recall is expected to begin July 30, 2019.  Owners may contact Maserati customer service at 1-877-696-2737.  Maserati's number for this recall is 386.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "19V466000",
-  "name": "Ford E-350 equipment & accessories recall",
-  "mfr": "SVO Group Inc",
-  "component": "EQUIPMENT",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2017
-   ],
-   [
-    "FORD",
-    "E-350",
-    2018
-   ],
-   [
-    "FORD",
-    "E-450",
-    2017
-   ],
-   [
-    "FORD",
-    "E-450",
-    2018
-   ]
-  ],
-  "units": 52,
-  "report_date": "2019-06-18",
-  "owner_date": "2019-05-09",
-  "defect": "SVO Group Inc. (SVO Group) is recalling certain 2017-2018 Ford E-350 and E-450-based shuttle buses equipped with ASA Electronics Voyager monitors used to display the back-up camera image.  The affected monitors may revert back to the factory default settings which may cause the camera image to be reversed.",
-  "consequence": "The driver may inadvertently turn the wrong direction to avoid an object behind the vehicle, increasing the risk of a crash.",
-  "remedy": "SVO Group will work with ASA to notify owners, and ASA will provide a harness relay capacitor module to eliminate the image reversal, free of charge.  The recall began May 9, 2019.  Owners may contact ASA Electronics customer service at 1-800-384-4400.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -45220,16 +44389,6 @@
    [
     "FORD",
     "F-450",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550",
-    2019
-   ],
-   [
-    "FORD",
-    "F-550",
     2020
    ],
    [
@@ -49231,39 +48390,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "19V835000",
-  "name": "Chevrolet 4500XD wheels recall",
-  "mfr": "Isuzu Technical Center of America, Inc.",
-  "component": "WHEELS:LUGS/NUTS/BOLTS/STUDS",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "4500XD",
-    2020
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2019
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2020
-   ]
-  ],
-  "units": 1926,
-  "report_date": "2019-11-20",
-  "owner_date": "2019-12-20",
-  "defect": "Isuzu Technical Center of America, Inc. (Isuzu) is recalling certain 2017-2020 NPR-HD, 2019-2020 NPR-XD, NQR, NRR, Chevrolet 4500HD, Chevrolet 5500HD and Chevrolet 5500XD, and 2020 Chevrolet 4500XD vehicles.  The lug nuts on the rear outer wheels may not have been properly tightened when installed onto the rear axles.",
-  "consequence": "If the lug nuts were not properly tightened, they can loosen, causing the to wheel separate from the vehicle, increasing the risk of a crash.",
-  "remedy": "Isuzu will notify owners, and dealers will inspect the rear outer wheel lug nuts and tightening or replacing them as necessary, free of charge.  The recall began December 20, 2019.  Owners may contact Isuzu customer service at 1-866-441-9638 or Chevrolet customer service at 1-800-222-1020.  Isuzu's number for this recall is V1906.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "19V837000",
   "name": "Cadillac Escalade fuel system recall",
   "mfr": "General Motors LLC",
@@ -50070,21 +49196,6 @@
    [
     "FORD",
     "F-450 SD",
-    2019
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2019
    ]
   ],
@@ -50972,34 +50083,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "ODI"
- },
- {
-  "id": "20V025000",
-  "name": "Chevrolet 4500XD seat belts recall",
-  "mfr": "Isuzu Technical Center of America, Inc.",
-  "component": "SEAT BELTS:FRONT:WEBBING",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "4500XD",
-    2020
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2020
-   ]
-  ],
-  "units": 1138,
-  "report_date": "2020-01-17",
-  "owner_date": "2020-02-20",
-  "defect": "Isuzu Technical Center of America, Inc. (Isuzu) is recalling certain 2020 Isuzu NPR HD, NPR XD, NQR and NRR and Chevrolet 4500HD, 4500XD, 5500HD and 5500XD and 2019 Isuzu NPR HD GAS, NPR GAS and Chevrolet 4500 and Chevrolet 3500 vehicles equipped with a dual mode belt locking mechanism seat belt assembly.  Due to a manufacturing issue, the seat belt webbing locking mechanism may not properly restrain the occupant as intended.",
-  "consequence": "In the event of a crash, if the occupant is not properly restrained, there is an increased risk of injury.",
-  "remedy": "Isuzu will notify owners, and dealers will inspect and replace the seat belt assembly, as necessary, free of charge.  The recall began February 20, 2020.  Owners may contact Isuzu customer service at 1-866-441-9638 or Chevrolet customer service at 1-800-222-1020.  Isuzu's number for this recall is V2001.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
  },
  {
   "id": "20V036000",
@@ -52181,39 +51264,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "20V099000",
-  "name": "Ford E-350 transmission/drivetrain recall",
-  "mfr": "Ford Motor Company",
-  "component": "POWER TRAIN:DRIVELINE:DIFFERENTIAL UNIT",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550",
-    2020
-   ]
-  ],
-  "units": 319,
-  "report_date": "2020-02-21",
-  "owner_date": "2020-03-19",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2020 F-550 and 2021 E-350 and E-450 vehicles.  The rear axle differential fluid may be below the minimum level, possibly resulting in a failure of the rear axle assembly and driveshaft separation.",
-  "consequence": "If the driveshaft separates, there may be a loss of drive, increasing the risk of crash.  Additionally, if the parking brake is not applied, unintended vehicle movement can occur and increase the risk of injury or crash.",
-  "remedy": "Ford will notify owners, and dealers will inspect the rear axle differential fluid level and adjust it, or replace the rear axle as necessary, free of charge.  The recall began March 19, 2020.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 20S09.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "20V107000",
   "name": "Smart Fortwo electrical recall",
   "mfr": "Mercedes-Benz USA, LLC.",
@@ -53312,34 +52362,6 @@
   "defect": "Mercedes-Benz USA, LLC. (MBUSA) is recalling certain 2018-2019 S560 and Maybach S560 vehicles equipped with 4.0L 8-cylinder gasoline-engines.  Two engine oil plugs may not withstand high engine loads while driving, possibly resulting in an engine oil leak.",
   "consequence": "An engine oil leak can spill on to the road and cause slippery road conditions.  Additionally, if the engine runs out of oil it can cause an engine stall while driving.  Either of these scenarios can increase the risk of a crash.",
   "remedy": "MBUSA will notify owners, and dealers will reinforce the engine oil plugs by adding a retaining plate, free of charge.  The recall began August 11, 2020.  Owners may contact MBUSA customer service at 1-800-367-6372.  MBUSA's number for this recall is 2020060018.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "20V175000",
-  "name": "Ford E-350 stability control recall",
-  "mfr": "Ford Motor Company",
-  "component": "ELECTRONIC STABILITY CONTROL (ESC)",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ]
-  ],
-  "units": 2871,
-  "report_date": "2020-03-23",
-  "owner_date": "2020-05-18",
-  "defect": "Ford Motor Company  (Ford) is recalling certain 2021 E-350 and E-450 vehicles.  A wire harness in the rear of the vehicle may contact the vehicle frame, resulting in damage to the circuits that support the fuel pump and the anti-lock braking system (ABS).",
-  "consequence": "Damage to the fuel pump circuit in the wiring harness could result in an unexpected engine stall.  Damage to the ABS wiring can lead to reduction of ABS functionality and a loss of roll stability control (RSC) functionality.  These scenarios increase the risk of a crash.",
-  "remedy": "Ford will notify owners, and dealers will inspect the wire harness for damage.  If no damage is found, dealers will apply anti-abrasion tape over the area and ensure clearance to surrounding components.  If damage is found, dealers will splice in new wire and apply anti-abrasion tape over the area and ensure clearance to surrounding components.  All services will be performed free of charge.  The recall began May 18, 2020.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 20S13.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -55505,11 +54527,6 @@
    [
     "FORD",
     "F-350 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2020
    ]
   ],
@@ -58345,11 +57362,6 @@
    [
     "FORD",
     "F-450 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2020
    ],
    [
@@ -62196,34 +61208,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "20V795000",
-  "name": "Ford E-350 engine recall",
-  "mfr": "Ford Motor Company",
-  "component": "ENGINE",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ]
-  ],
-  "units": 29344,
-  "report_date": "2020-12-17",
-  "owner_date": "2021-02-15",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2021 E-350 and E-450 vehicles.  The underside of the engine cover may have mispositioned insulation, allowing the cover to get excessively hot.",
-  "consequence": "Direct and continuous contact with certain areas of engine cover surface in the passenger compartment may increase the risk of injury or burns to the skin of the driver or front seat passenger.",
-  "remedy": "Ford will notify owners, and dealers will inspect the engine cover for gaps between the rubber seal and the insulation. If gaps are present, the dealer will install engine cover insulation patches in the right hand and left hand inner lower corners of the engine cover. The dealer will also update the powertrain calibration for heat management under elevated idle conditions should a vehicle be equipped with SEIC or BCP, free of charge.  The recall began February 15, 2021.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 20S73.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "20V797000",
   "name": "Honda CRF1000 Africa Twin fuel system recall",
   "mfr": "Honda (American Honda Motor Co.)",
@@ -65332,16 +64316,6 @@
     "FORD",
     "F-450 SD",
     2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
    ]
   ],
   "units": 79017,
@@ -65885,29 +64859,6 @@
   "defect": "Volkswagen Group of America, Inc. (Audi) is recalling certain 2019-2021 Audi A8 and 2020-2021 Audi S8 vehicles.  A missing sealing pin may allow moisture to enter the engine control module connector, possibly causing a control module malfunction.",
   "consequence": "An engine control module malfunction may cause the engine to stall, increasing the risk of a crash.",
   "remedy": "Audi will notify owners, and dealers will inspect the engine control module connector for a missing sealing pin, and install it, if necessary.  The connector will also be inspected for corrosion, and replaced as necessary.  Repairs will be performed free of charge.  The recall began March 12, 20121.  Owners may contact Audi customer service at 1-800-253-2834.  Audi's number for this recall is 97EV.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "21V114000",
-  "name": "Ford F-450 lights recall",
-  "mfr": "Life Line Emergency Vehicles",
-  "component": "EXTERIOR LIGHTING",
-  "vehicles": [
-   [
-    "FORD",
-    "F-450",
-    2019
-   ]
-  ],
-  "units": 2,
-  "report_date": "2021-02-25",
-  "owner_date": "2021-03-15",
-  "defect": "Life Line Emergency Vehicles (Life Line) is recalling one 2020 Ford F450 vehicle and one 2017 Navistar Durastar vehicle, equipped with 7x9 combination LED Stop-Tail-Turn reverse lights.  The lights may be too bright, exceeding the maximum light output allowed which may adversely affect the vision of drivers.  As such, these lamps fail to comply with the requirements of the Federal Motor Vehicle Safety Standard (FMVSS) number 108, \"Lamps, Reflective Devices, and Associated Equipment.\"",
-  "consequence": "The excessive brightness may affect the vision of other drivers, increasing the risk of a crash.",
-  "remedy": "ECCO will provide a filter kit that will ensure the lights perform in the correct photometric intensity ranges, free of charge.  Owner notification letters were mailed on March 15, 2021.  Owners may contact Life Line customer service at 1-563-578-3317 ext. 132.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -67404,49 +66355,6 @@
   "defect": "General Motors, LLC (GM) is recalling certain 2021 Cadillac Escalade, Escalade ESV, GMC Yukon, Yukon XL, Chevrolet Suburban, and Tahoe vehicles with third-row seating.  The third-row outboard seat belts may have been entrapped or misrouted behind the outboard seat-folding mechanism, which could result in damaged seat belts.",
   "consequence": "A damaged seat belt can break during a crash, increasing the risk of injury to the occupant.",
   "remedy": "GM will notify owners, and dealers will inspect the third-row outboard seat belts, replacing any damaged seat belts, and rerouting them if necessary, free of charge.  The recall began on April 21, 2021.  Owners may contact Chevrolet customer service at 1-800-222-1020, GMC customer service at 1-800-462-8782, and Cadillac customer service at 1-800-458-8006.  GM's number for this recall is N202313000.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "21V194000",
-  "name": "Chevrolet 4500XD suspension recall",
-  "mfr": "Isuzu Technical Center of America, Inc.",
-  "component": "SUSPENSION:REAR:SPRINGS:LEAF SPRING ASSEMBLY:U-BOLT, LEAF SPRING TO AXLE",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "4500XD",
-    2017
-   ],
-   [
-    "CHEVROLET",
-    "4500XD",
-    2018
-   ],
-   [
-    "CHEVROLET",
-    "4500XD",
-    2019
-   ],
-   [
-    "CHEVROLET",
-    "4500XD",
-    2020
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2020
-   ]
-  ],
-  "units": 258,
-  "report_date": "2021-03-19",
-  "owner_date": "2021-04-23",
-  "defect": "Isuzu Technical Center of America, Inc. (Isuzu) is recalling certain 2015-2017 Isuzu NPR, Reach, 2016-2020 Isuzu NPR XD, NPR HD, NQR, 2016-2021 Isuzu NRR, 2017-2020 Chevrolet 4500XD, 4500HD, 5500HD, and 2020 Chevrolet 5500XD vehicles.  The U-bolt nuts for the rear axle may not have been properly tightened and may loosen, causing the axle to misalign.",
-  "consequence": "The misalignment may cause the propeller shaft to separate, causing a loss of power to the rear wheels and a stall, increasing the risk of a crash.",
-  "remedy": "Isuzu will notify owners, and dealers will inspect and, if needed, replace and tighten the rear axle U-bolt nuts, free of charge.  The recall began on April 23, 2021.  Owners may contact Isuzu customer service at 1-866-441-9638.  Isuzu's number for this recall is V2103.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -71160,16 +70068,6 @@
    [
     "FORD",
     "F-450 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2021
    ]
   ],
@@ -80081,16 +78979,6 @@
     "FORD",
     "F-450 SD",
     2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2021
    ]
   ],
   "units": 19697,
@@ -81787,44 +80675,6 @@
   "defect": "Ford Motor Company (Ford) is recalling certain 2022 Explorer and Lincoln Aviator vehicles.  The fuel filler tube may detach during a crash.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 301, \"Fuel System Integrity.\"",
   "consequence": "A detached fuel filler tube can result in a fuel leak, increasing the risk of a fire.",
   "remedy": "Dealers will install a fuel vapor line redundant locking clip, free of charge.  Owner notification letters were mailed on April 4, 2022.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 22C02.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "22V089000",
-  "name": "Ford E-350 brakes recall",
-  "mfr": "Ford Motor Company",
-  "component": "SERVICE BRAKES, HYDRAULIC:FOUNDATION COMPONENTS:HOSES, LINES/PIPING, AND FITTINGS",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-350",
-    2022
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2022
-   ]
-  ],
-  "units": 44219,
-  "report_date": "2022-02-16",
-  "owner_date": "2022-03-18",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2021-2022 E-350 and E-450 vehicles equipped with dual rear wheels.  An inadequate connection between the power steering pressure line and the brake Hydroboost unit may result in a sudden loss of power steering fluid.",
-  "consequence": "A sudden loss of power steering fluid can result in a loss of power steering and power brake assist, increasing the risk of a crash.",
-  "remedy": "Dealers will inspect the connection between the power steering lines and the Hydroboost unit, and replace the power steering lines, as necessary, free of charge.  Owner notification letters were mailed on March 18, 2022.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 22S08.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
   "do_not_drive": false,
   "park_outside": false,
@@ -83614,11 +82464,6 @@
    ],
    [
     "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
     "MAVERICK",
     2022
    ],
@@ -84944,21 +83789,6 @@
     2022
    ],
    [
-    "FORD",
-    "F-550 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
     "LINCOLN",
     "NAVIGATOR",
     2020
@@ -85004,11 +83834,6 @@
    [
     "FORD",
     "F-450 SD",
-    2019
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2019
    ]
   ],
@@ -85156,11 +83981,6 @@
    [
     "FORD",
     "F-450 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2020
    ]
   ],
@@ -86106,11 +84926,6 @@
    [
     "FORD",
     "F-450 SD",
-    2016
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2016
    ]
   ],
@@ -87198,30 +86013,10 @@
  },
  {
   "id": "22V384000",
-  "name": "Ford E-150 equipment & accessories recall",
+  "name": "Ford F-250 SD equipment & accessories recall",
   "mfr": "Ford Motor Company",
   "component": "EQUIPMENT:OTHER:LABELS",
   "vehicles": [
-   [
-    "FORD",
-    "E-150",
-    2023
-   ],
-   [
-    "FORD",
-    "E-250",
-    2023
-   ],
-   [
-    "FORD",
-    "E-350",
-    2023
-   ],
-   [
-    "FORD",
-    "E-450",
-    2023
-   ],
    [
     "FORD",
     "F-250 SD",
@@ -87235,16 +86030,6 @@
    [
     "FORD",
     "F-450 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2022
    ],
    [
@@ -93105,29 +91890,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "22V792000",
-  "name": "Ford E-450 transmission/drivetrain recall",
-  "mfr": "Ford Motor Company",
-  "component": "POWER TRAIN:AXLE HUBS",
-  "vehicles": [
-   [
-    "FORD",
-    "E-450",
-    2023
-   ]
-  ],
-  "units": 596,
-  "report_date": "2022-10-20",
-  "owner_date": "2023-04-18",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2023 E450 vehicles.  The bolt that secures the rear axle rotor to the wheel-hub may be improperly tightened, possibly resulting in wheel separation.",
-  "consequence": "Wheel separation from the vehicle increases the risk of a crash.",
-  "remedy": "Dealers will inspect the rear axle serial number, and if necessary, remove and inspect the rear axle rotor and hub assembly.  If any bolts are found to be loose, the rotor and hub assembly will be replaced.  Repairs will be performed free of charge.  Owner notification letters were mailed April 18, 2023.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 22S68.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "22V793000",
   "name": "Volvo S60 engine recall",
   "mfr": "Volvo Car USA, LLC",
@@ -94655,44 +93417,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "22V874000",
-  "name": "Chevrolet 4500XD equipment & accessories recall",
-  "mfr": "General Motors, LLC",
-  "component": "EQUIPMENT",
-  "vehicles": [
-   [
-    "CHEVROLET",
-    "4500XD",
-    2021
-   ],
-   [
-    "CHEVROLET",
-    "4500XD",
-    2022
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2021
-   ],
-   [
-    "CHEVROLET",
-    "5500XD",
-    2022
-   ]
-  ],
-  "units": 5861,
-  "report_date": "2022-11-23",
-  "owner_date": "2023-02-10",
-  "defect": "General Motors, LLC (GM) is recalling certain 2021-2022 Chevrolet 4500HD/5500HD/6500HD vehicles.  The hex flange lock nuts used in the suspension and steering joints, were improperly heat treated and may break.",
-  "consequence": "Broken hex flange lock nuts may cause a loss of tension, leading to steering instability, and increasing the risk of a crash.",
-  "remedy": "Dealers will replace the hex flange lock nuts as necessary, free of charge.  Interim owner notification letters informing owners of the safety risk were mailed December 27, 2022.  Owner notification letters were mailed February 10, 2023.  Owners may contact Chevrolet customer service at 1-800-222-1020.  GM's number for this recall is N222391080.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "22V875000",
   "name": "Nissan Rogue electrical recall",
   "mfr": "Nissan North America, Inc.",
@@ -95265,44 +93989,6 @@
   "consequence": "An improperly welded front impact bar may result in the front crash sensors not performing correctly, increasing the risk of injury in a crash.",
   "remedy": "Dealers will inspect the right-hand and left-hand side of the vehicle's motor rail for an incomplete weld.  If the condition is found, the vehicle will be repurchased by GM.  Owner notification letters were mailed January 20, 2023.  Owners may contact Chevrolet customer service at 1-800-222-1020.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153) or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "22V925000",
-  "name": "Ford E-350 fuel system recall",
-  "mfr": "Ford Motor Company",
-  "component": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2022
-   ],
-   [
-    "FORD",
-    "E-350",
-    2023
-   ],
-   [
-    "FORD",
-    "E-450",
-    2022
-   ],
-   [
-    "FORD",
-    "E-450",
-    2023
-   ]
-  ],
-  "units": 11074,
-  "report_date": "2022-12-14",
-  "owner_date": "2023-04-14",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2022-2023 E-350, E-450, and 2021-2022 F-59 vehicles.  The paint along the weld seam of the fuel tank may peel and lead to corrosion of the exposed metal, which can result in a fuel leak.",
-  "consequence": "A fuel leak in the presence of an ignition source increases the risk of a fire.",
-  "remedy": "Dealers will inspect the fuel tank and replace, if necessary, free of charge.  Owner notification letters were mailed on April 14, 2023.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 22S76.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "MFR"
@@ -103140,31 +101826,6 @@
     2023
    ],
    [
-    "FORD",
-    "F-550 SD",
-    2019
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
     "LINCOLN",
     "NAVIGATOR",
     2018
@@ -104964,11 +103625,6 @@
     "FORD",
     "F-450 SD",
     2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
    ]
   ],
   "units": 38695,
@@ -105001,11 +103657,6 @@
    [
     "FORD",
     "F-450 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2023
    ]
   ],
@@ -107031,34 +105682,6 @@
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
   "do_not_drive": false,
   "park_outside": true,
-  "initiator": "MFR"
- },
- {
-  "id": "23V625000",
-  "name": "Ford E-350 transmission/drivetrain recall",
-  "mfr": "Ford Motor Company",
-  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION:INTERNAL:PARK PAWL",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2024
-   ],
-   [
-    "FORD",
-    "E-350",
-    2025
-   ]
-  ],
-  "units": 5919,
-  "report_date": "2023-09-08",
-  "owner_date": "2024-01-16",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2024-2025 Ford E-350, F-650, and F-750 vehicles.  The park pawl may not fully engage the park gear due to a casting defect in the transmission.",
-  "consequence": "A vehicle which does not have the park pawl fully engaged may result in a vehicle rollaway, increasing the risk of a crash.",
-  "remedy": "Dealers will inspect and replace the transmission, or the valve body and extension housing, as necessary, free of charge.  Owner notification letters were mailed January 16, 2024.  Owners may contact Ford's customer service at 1-866-436-7332.  Ford Motor Company's number for this recall is 23S54.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
   "initiator": "MFR"
  },
  {
@@ -109424,26 +108047,6 @@
     "FORD",
     "F-450 SD",
     2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2023
    ]
   ],
   "units": 13,
@@ -111232,16 +109835,6 @@
    [
     "FORD",
     "F-450 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2023
    ]
   ],
@@ -113337,54 +111930,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "23V893000",
-  "name": "Mercedes-Benz Tourrider Business electrical recall",
-  "mfr": "Daimler Coaches North America",
-  "component": "ELECTRICAL SYSTEM",
-  "vehicles": [
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2024
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2024
-   ]
-  ],
-  "units": 66,
-  "report_date": "2023-12-22",
-  "owner_date": "2024-02-13",
-  "defect": "Daimler Coaches North America (Daimler Coaches) is recalling certain 2022-2024 Tourrider Business and Premium coaches.  The 120-Volt passenger outlets may not be secured properly, allowing them to detach.",
-  "consequence": "A detached 120-Volt outlet can shock passengers, increasing the risk of injury.",
-  "remedy": "Dealers will install a cavity socket and quadruple screw connection, free of charge.  Owner notification letters were mailed February 13, 2024.  Owners may contact Daimler Coaches customer service at 1-416-624-3558.  Daimler Coaches number for this recall is 54.10T23277A.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "23V896000",
   "name": "Ford F-150 transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
@@ -114618,44 +113163,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "MFR"
- },
- {
-  "id": "24V097000",
-  "name": "Ford E-350 steering recall",
-  "mfr": "Ford Motor Company",
-  "component": "STEERING:HYDRAULIC POWER ASSIST:HOSE, PIPING, AND CONNECTIONS",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-350",
-    2022
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2022
-   ]
-  ],
-  "units": 16543,
-  "report_date": "2024-02-09",
-  "owner_date": "2024-06-21",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2021-2022 E-350 and E-450 vehicles equipped with dual rear wheels.  An inadequate connection between the power steering pressure line and the brake hydroboost unit may result in a sudden loss of power steering fluid.",
-  "consequence": "A sudden loss of power steering fluid can result in a loss of power steering and power brake assist, increasing the risk of a crash.",
-  "remedy": "Dealers will replace the power steering pressure line and the hydroboost jumper line, free of charge.  Vehicles in this recall were previously recalled under 22V-089 and owners will need to have the new remedy completed even if their vehicle was remedied under the prior recall.  Owner notification letters were mailed on June 21, 2024.  Owners may contact Ford customer service at 1-866-436-7332.  Ford's number for this recall is 24S07.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "ODI"
  },
  {
   "id": "24V099000",
@@ -116272,54 +114779,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "24V141000",
-  "name": "Mercedes-Benz Tourrider Business equipment & accessories recall",
-  "mfr": "Daimler Coaches North America",
-  "component": "EQUIPMENT ADAPTIVE/MOBILITY",
-  "vehicles": [
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2024
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2024
-   ]
-  ],
-  "units": 77,
-  "report_date": "2024-02-23",
-  "owner_date": "2024-03-26",
-  "defect": "Daimler Coaches North America (Daimler Coaches) is recalling certain 2022-2024 Mercedes Benz Tourrider Business and Mercedes Benz Tourrider Premium vehicles equipped with BraunAbility wheelchair lifts.  The outer barrier may deploy unexpectedly.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 403, \"Platform Lift Systems.\"",
-  "consequence": "Unexpected outer barrier deployment may result in the platform not securely retaining the wheelchair, increasing the risk of injury to lift occupants.",
-  "remedy": "Dealers will relocate the ground sensing pressure switch, free of charge.  Owner notification were mailed March 26, 2024.  Owners may contact Daimler Coaches customer service at 1-416-624-3558.  Daimler Coaches number for this recall is TI 86.10T24282A.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "24V142000",
   "name": "Ford Bronco visibility (wipers, mirrors, glass) recall",
   "mfr": "Ford Motor Company",
@@ -116420,54 +114879,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "ODI"
- },
- {
-  "id": "24V151000",
-  "name": "Mercedes-Benz Tourrider Business body structure recall",
-  "mfr": "Daimler Coaches North America",
-  "component": "STRUCTURE:EMERGENCY:ESCAPE/EGRESS/EXIT:LATCHING/RELEASE SYSTEM",
-  "vehicles": [
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2024
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2024
-   ]
-  ],
-  "units": 111,
-  "report_date": "2024-02-26",
-  "owner_date": "2024-04-05",
-  "defect": "Daimler Coaches North America (Daimler Coaches) is recalling certain 2022-2024 Mercedes Benz Tourrider Business and Tourrider Premium vehicles.  The roof hatch handle may break.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard (FMVSS) number 217, \"Bus Emergency Exits and Window Retention and Release.\"",
-  "consequence": "A broken handle could prevent or delay occupants from exiting the vehicle during an emergency, increasing the risk of injury.",
-  "remedy": "Dealers will replace the handle, free of charge.  Owner notification letters were mailed April 05, 2024.  Owners may contact Daimler Coaches customer service at 1-416-624-3558.  Daimler Coaches number for this recall is 83.10T24281A.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1-800-424-9153), or go to www.nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
  },
  {
   "id": "24V152000",
@@ -131249,36 +129660,6 @@
     "FORD",
     "F-450 SD",
     2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2022
    ]
   ],
   "units": 295449,
@@ -132321,26 +130702,6 @@
    [
     "FORD",
     "F-450 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2022
    ],
    [
@@ -134112,11 +132473,6 @@
    ],
    [
     "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
     "MAVERICK",
     2022
    ],
@@ -134247,64 +132603,6 @@
   "consequence": "Parking brake failure can result in a vehicle rollaway, increasing the risk of a crash.",
   "remedy": "Dealers will inspect and repair the parking brake cable bracket as necessary, free of charge.  Owner notification letters were mailed April 30, 2025.    Owners may contact DVUSA customer service at 877-762-8267.  DVUSA's number for this recall is VS3HALHAN.",
   "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 888-327-4236 (TTY 888-275-9171) or go to nhtsa.gov.",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "25V144000",
-  "name": "Mercedes-Benz Tourrider Business seats recall",
-  "mfr": "Daimler Coaches North America",
-  "component": "SEATS",
-  "vehicles": [
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2024
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2025
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2022
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2023
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2024
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2025
-   ]
-  ],
-  "units": 162,
-  "report_date": "2025-03-05",
-  "owner_date": "2025-05-12",
-  "defect": "Daimler Coaches North America (Daimler Coaches) is recalling certain 2022-2025 Mercedes Benz Tourrider Business and Premium transits buses.  The fixate stop bracket on the driver's seat backrest may not be installed.  As such, these vehicles fail to comply with the requirements of Federal Motor Vehicle Safety Standard number 207, \"Seating Systems,\" and 210, \"Seat Belt Assembly Anchorages.\"",
-  "consequence": "Without a fixate stop bracket, the backrest may fold forward during a crash and increase the risk of injury.",
-  "remedy": "Daimler Coaches will inspect the driver's seat and install a fixate stop as necessary, free of charge.  Owner notification letters were mailed May 12, 2025.  Owners may contact Daimler Coaches at 1-416-624-3558.  Daimler Coaches number for this recall is 91.10T25237A.",
-  "notes": "Owners may also contact the National Highway Traffic Safety Administration Vehicle Safety Hotline at 1-888-327-4236 (TTY 1- 888-275-9171), or go to www.safercar.gov.",
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "MFR"
@@ -137756,26 +136054,6 @@
    ],
    [
     "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2024
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2024
-   ],
-   [
-    "FORD",
     "MUSTANG",
     2024
    ],
@@ -139947,11 +138225,6 @@
     "FORD",
     "F-450 SD",
     2025
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2025
    ]
   ],
   "units": 2345,
@@ -141179,21 +139452,6 @@
    [
     "FORD",
     "F-450 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2023
    ],
    [
@@ -142715,16 +140973,6 @@
     "FORD",
     "F-450 SD",
     2026
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2025
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2026
    ]
   ],
   "units": 355656,
@@ -143113,27 +141361,12 @@
  },
  {
   "id": "25V572000",
-  "name": "Ford Econoline rearview camera recall",
+  "name": "Ford Edge rearview camera recall",
   "mfr": "Ford Motor Company",
   "component": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
   "vehicles": [
    [
     "FORD",
-    "ECONOLINE",
-    2017
-   ],
-   [
-    "FORD",
-    "ECONOLINE",
-    2018
-   ],
-   [
-    "FORD",
-    "ECONOLINE",
-    2019
-   ],
-   [
-    "FORD",
     "EDGE",
     2015
    ],
@@ -143240,26 +141473,6 @@
    [
     "FORD",
     "F-450 SD",
-    2019
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2016
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2017
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2018
-   ],
-   [
-    "FORD",
-    "F-550 SD",
     2019
    ],
    [
@@ -146941,29 +145154,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "25V726000",
-  "name": "Ford Econoline visibility (wipers, mirrors, glass) recall",
-  "mfr": "Ford Motor Company",
-  "component": "VISIBILITY:DEFROSTER/DEFOGGER/HVAC SYSTEM:FAN/MOTOR",
-  "vehicles": [
-   [
-    "FORD",
-    "ECONOLINE",
-    2026
-   ]
-  ],
-  "units": 6909,
-  "report_date": "2025-10-24",
-  "owner_date": "2026-01-30",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2026 Econoline vehicles. The heating, ventilation and air-conditioning (HVAC) system blower motor may fail, which can cause the defrosting and defogging system to become inoperative.",
-  "consequence": "An inoperative windshield defrosting and defogging system may decrease the driver's visibility, increasing the risk of a crash.",
-  "remedy": "Dealers will replace the HVAC blower motor assembly, free of charge. Owner notification letters were mailed January 30, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 25SB4. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov beginning October 28, 2025.",
-  "notes": "",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "25V729000",
   "name": "Ford Expedition visibility (wipers, mirrors, glass) recall",
   "mfr": "Ford Motor Company",
@@ -148182,34 +146372,6 @@
   "defect": "Ford Motor Company (Ford) is recalling certain 2020-2024 Ford Escape and 2021-2024 Lincoln Corsair plug-in hybrid vehicles.  A manufacturing defect in one or more of the high voltage battery cells may result in an internal short circuit and battery failure.",
   "consequence": "Battery failure can cause a loss of drive power, increasing the risk of a crash. Battery failure can also increase the risk of a fire.",
   "remedy": "Dealers will update the battery energy control module (BECM) and hybrid powertrain control module (HPCM), free of charge. Owners are advised to only use \"Auto EV\" mode and will be instructed by mail to limit the maximum charge of the battery until the remedy has been completed. Owner notification letters were mailed September 4, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 25SC4. Vehicles in this recall were previously recalled under 24V954 and will need to have the new remedy performed. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on November 18, 2025.",
-  "notes": "",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
-  "id": "25V793000",
-  "name": "Ford E-350 engine recall",
-  "mfr": "Ford Motor Company",
-  "component": "ENGINE",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2021
-   ],
-   [
-    "FORD",
-    "E-450",
-    2021
-   ]
-  ],
-  "units": 7046,
-  "report_date": "2025-11-17",
-  "owner_date": "2026-01-07",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2021 E-350 and E-450 vehicles that received an incomplete software update under recall 20V795. The engine cover may become excessively hot.",
-  "consequence": "Direct contact with certain areas of engine cover surface in the passenger compartment may increase the risk of injury or burns to the skin of the driver or front seat passenger.",
-  "remedy": "Dealers will update the powertrain calibration for heat management under elevated idle conditions, free of charge. Owner notification letters were mailed January 7, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 25SC7. Vehicle Identification Numbers (VINs) involved in this recall will be searchable on NHTSA.gov beginning December 22, 2025.",
   "notes": "",
   "do_not_drive": false,
   "park_outside": false,
@@ -152777,34 +150939,6 @@
   "initiator": "MFR"
  },
  {
-  "id": "26V063000",
-  "name": "Mercedes-Benz Tourrider Business doors, latches & locks recall",
-  "mfr": "Daimler Coaches North America",
-  "component": "LATCHES/LOCKS/LINKAGES:DOORS:LATCH",
-  "vehicles": [
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER BUSINESS",
-    2026
-   ],
-   [
-    "MERCEDES-BENZ",
-    "TOURRIDER PREMIUM",
-    2026
-   ]
-  ],
-  "units": 51,
-  "report_date": "2026-02-04",
-  "owner_date": "2026-04-02",
-  "defect": "Daimler Coaches North America (Daimler Coaches) is recalling certain 2026 Mercedes Benz Tourrider Business and Premium transit buses. The door control valve may not release the self holding mechanism, preventing the door from opening.",
-  "consequence": "A door that cannot be opened can prevent or delay passengers from evacuating during an emergency, increasing the risk of injury.",
-  "remedy": "Daimler Coaches will replace the door control valve, free of charge. Owner notification letters were mailed April 2, 2026. Owners may contact Daimler Coaches' customer service at 1-416-624-3558. Daimler Coaches' number for this recall is 72.40U26365A.",
-  "notes": "",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
- },
- {
   "id": "26V064000",
   "name": "BMW 228I Gran Coupe lights recall",
   "mfr": "BMW of North America, LLC",
@@ -153795,51 +151929,6 @@
    ],
    [
     "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2024
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2025
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2026
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2024
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2025
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2026
-   ],
-   [
-    "FORD",
     "MAVERICK",
     2022
    ],
@@ -154340,44 +152429,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "MFR"
- },
- {
-  "id": "26V118000",
-  "name": "Ford E-350 rearview camera recall",
-  "mfr": "Ford Motor Company",
-  "component": "BACK OVER PREVENTION:WARNINGS:EXTERNAL/PEDESTRIAN ALERT",
-  "vehicles": [
-   [
-    "FORD",
-    "E-350",
-    2026
-   ],
-   [
-    "FORD",
-    "E-350",
-    2027
-   ],
-   [
-    "FORD",
-    "E-450",
-    2026
-   ],
-   [
-    "FORD",
-    "E-450",
-    2027
-   ]
-  ],
-  "units": 316,
-  "report_date": "2026-03-03",
-  "owner_date": "2026-03-17",
-  "defect": "Ford Motor Company (Ford) is recalling certain 2026-2027 E-350 and E-450 vehicles. The backup alarm connector may become loose and detach, preventing the alarm from sounding when the vehicle is backing up.",
-  "consequence": "A backup alarm that fails to alert pedestrians and other vehicles of a reversing vehicle, increases the risk of crash or injury.",
-  "remedy": "Dealers will replace the exterior sound connector on the frame wiring harness, free of charge. Owner notification letters were mailed March 17, 2026. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this recall is 26S12. Vehicle Identification Numbers (VINs) involved in this recall became searchable on NHTSA.gov on March 4, 2026.",
-  "notes": "",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "ODI"
  },
  {
   "id": "26V119000",
@@ -155268,31 +153319,6 @@
    [
     "FORD",
     "F-450 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2020
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2021
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2022
    ]
   ],
@@ -156411,26 +154437,6 @@
    [
     "FORD",
     "F-450 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2023
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2022
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2023
    ],
    [
@@ -159471,29 +157477,6 @@
   "do_not_drive": false,
   "park_outside": false,
   "initiator": "ODI"
- },
- {
-  "id": "26V318000",
-  "name": "Ford Odyssey equipment & accessories recall",
-  "mfr": "Turtle Top",
-  "component": "EQUIPMENT ADAPTIVE/MOBILITY:WHEELCHAIR RESTRAINTS/SECUREMENT:CRITICAL FASTENERS",
-  "vehicles": [
-   [
-    "FORD",
-    "ODYSSEY",
-    2026
-   ]
-  ],
-  "units": 6,
-  "report_date": "2026-05-20",
-  "owner_date": "",
-  "defect": "Turtle Top is recalling certain 2026 Terra Transit and Odyssey transit buses. The retractors may not lock, preventing the wheelchair from being properly secured.",
-  "consequence": "An unsecured wheelchair can move during transit, increasing the risk of injury.",
-  "remedy": "Dealers will inspect and replace the retractors as necessary, free of charge. Owner notification letters are expected to be mailed June 29, 2026. Owners may contact Turtle Top customer service at 1-800-296-2105.",
-  "notes": "",
-  "do_not_drive": false,
-  "park_outside": false,
-  "initiator": "MFR"
  },
  {
   "id": "26V320000",
@@ -166393,11 +164376,6 @@
     "FORD",
     "F-450 SD",
     2026
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2026
    ]
   ],
   "units": 28625,
@@ -166980,26 +164958,6 @@
    [
     "FORD",
     "F-450 SD",
-    2026
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2025
-   ],
-   [
-    "FORD",
-    "F-550 SD",
-    2026
-   ],
-   [
-    "FORD",
-    "F-600 SD",
-    2025
-   ],
-   [
-    "FORD",
-    "F-600 SD",
     2026
    ]
   ],
