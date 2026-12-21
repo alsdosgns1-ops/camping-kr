@@ -70,6 +70,14 @@ class SummaryTest(unittest.TestCase):
             self.assertIn("Check your VIN", T.summary(it)["todo"])
         self.assertEqual(T.summary(item())["wrong"], "Part may fail.")
 
+    def test_wrong_skips_boilerplate(self):
+        d = ("Ford Motor Company (Ford) is recalling certain 2023 Bronco and Ranger vehicles. "
+             "Please refer to the report for specific model information. "
+             "The wheel lug nuts may loosen.")
+        self.assertEqual(T.summary(item(defect=d))["wrong"], "The wheel lug nuts may loosen.")
+        only = "Honda is recalling certain 2016 Accord vehicles."
+        self.assertEqual(T.summary(item(defect=only))["wrong"], only)  # 다른 문장이 없으면 그대로
+
 
 if __name__ == "__main__":
     unittest.main()

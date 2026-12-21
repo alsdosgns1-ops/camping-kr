@@ -98,11 +98,29 @@ def risk(item):
 _SENT = re.compile(r"(?<=[.!?])\s+")
 
 
-def first_sentence(text, limit=200):
-    s = _SENT.split(" ".join(str(text or "").split()), 1)[0]
+# 내용 없는 상투 문장 ("X is recalling certain ...", "Please refer to ...")
+_BOILER = re.compile(r"\bis recalling\b|^please refer\b|^refer to\b", re.I)
+
+
+def _clip(s, limit):
     if len(s) > limit:
         s = s[:limit].rsplit(" ", 1)[0].rstrip(",;:") + "…"
     return s
+
+
+def first_sentence(text, limit=200):
+    s = _SENT.split(" ".join(str(text or "").split()), 1)[0]
+    return _clip(s, limit)
+
+
+def key_sentence(text, limit=200):
+    """상투 문장을 건너뛴 첫 문장. 그런 문장밖에 없으면 첫 문장."""
+    sents = _SENT.split(" ".join(str(text or "").split()))
+    for s in sents:
+        if s and not _BOILER.search(s):
+            return _clip(s, limit)
+    return _clip(sents[0], limit)
+
 
 
 TODO = {
@@ -118,7 +136,7 @@ def summary(item):
     level, _ = risk(item)
     remedy = item.get("remedy") or ""
     return {
-        "wrong": first_sentence(item.get("defect")),
+        "wrong": key_sentence(item.get("defect")),
         "risk": first_sentence(item.get("consequence")),
         "fix": first_sentence(remedy),
         "free": "free of charge" in remedy.lower(),
