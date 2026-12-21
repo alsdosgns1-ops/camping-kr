@@ -1,4 +1,5 @@
 """엔진 공통 기능: HTTP, 검증, 스냅샷, 변경 비교, 페이지 쓰기, 사이트맵, 텔레그램."""
+import hashlib
 import html
 import json
 import os
@@ -109,10 +110,45 @@ def url_of(base_url, rel):
     return base_url.rstrip("/") + "/" + urllib.parse.quote(rel)
 
 
-def write_sitemap(out_dir, base_url, rels):
-    today = date.today().isoformat()
+def _page_fingerprint(out_dir, rel):
+    """페이지 본문의 지문. 매일 바뀌는 바닥글(갱신 날짜)과 head(자산 버전)는 뺀다."""
+    path = out_dir / rel / "index.html" if rel.endswith("/") or rel == "" else out_dir / rel
+    try:
+        html = path.read_text("utf-8")
+    except OSError:
+        return ""
+    start = html.find("<body")
+    end = html.find("<footer", max(start, 0))
+    title = html[html.find("<title>"):html.find("</title>")] if "<title>" in html else ""
+    body = html[max(start, 0):end if end >= 0 else len(html)]
+    return hashlib.sha256((title + body).encode()).hexdigest()[:16]
+
+
+def write_sitemap(out_dir, base_url, rels, state_path=None, today=None):
+    """state_path가 있으면 페이지별 (지문, 날짜)를 기억해 본문이 바뀐 날만 lastmod를 바꾼다."""
+    today = today or date.today().isoformat()
+    out_dir = pathlib.Path(out_dir)
+    lastmod = {r: today for r in rels}
+    if state_path is not None:
+        state_path = pathlib.Path(state_path)
+        try:
+            old = json.loads(state_path.read_text("utf-8"))
+        except (OSError, ValueError):
+            old = {}
+        new = {}
+        for r in rels:
+            fp = _page_fingerprint(out_dir, r)
+            prev = old.get(r)
+            day = prev[1] if prev and prev[0] == fp else today
+            new[r] = [fp, day]
+            lastmod[r] = day
+        state_path.parent.mkdir(parents=True, exist_ok=True)
+        # 한 줄에 한 페이지: 매일 커밋되는 변경분이 작게 남도록
+        state_path.write_text(
+            "{\n" + ",\n".join(f"{json.dumps(r)}:{json.dumps(v)}" for r, v in sorted(new.items())) + "\n}\n",
+            "utf-8")
     urls = "".join(
-        f"<url><loc>{esc(url_of(base_url, r))}</loc><lastmod>{today}</lastmod></url>\n" for r in rels
+        f"<url><loc>{esc(url_of(base_url, r))}</loc><lastmod>{lastmod[r]}</lastmod></url>\n" for r in rels
     )
     (out_dir / "sitemap.xml").write_text(
         '<?xml version="1.0" encoding="UTF-8"?>\n'

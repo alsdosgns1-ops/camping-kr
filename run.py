@@ -52,7 +52,9 @@ def run(site_name, sample=None):
         out = core.DIST / site_name
         shutil.rmtree(out, ignore_errors=True)
         rels = site.build(items, out, base_url, os.environ.get("COUPANG_URL", ""), sample=bool(sample), extras=extras)
-        core.write_sitemap(out, base_url, rels)
+        # 실제 운영 빌드만 페이지별 수정일을 기억한다 (data/ 아래, CI가 함께 커밋)
+        core.write_sitemap(out, base_url, rels,
+                           state_path=None if sample else core.DATA / f"lastmod_{site_name}.json")
         n_files = core.count_files(out)
         if n_files > core.MAX_FILES:
             raise core.ValidationError(f"파일 {n_files}개 > {core.MAX_FILES} (Cloudflare 한도)")

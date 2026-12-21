@@ -1,4 +1,5 @@
 import json
+import re
 import pathlib
 import tempfile
 import unittest
@@ -292,3 +293,45 @@ class TravelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SitemapLastmodTest(unittest.TestCase):
+    """lastmod는 페이지 본문이 실제로 바뀐 날만 바뀐다 (매일 바뀌는 바닥글 날짜는 무시)."""
+
+    def build(self, out, pages):
+        for rel, html in pages.items():
+            core.write_page(out, rel, html)
+        return list(pages)
+
+    def lastmods(self, out):
+        sm = (out / "sitemap.xml").read_text("utf-8")
+        return dict(re.findall(r"<loc>https://x\.dev/([^<]*)</loc><lastmod>([^<]+)</lastmod>", sm))
+
+    def test_keeps_date_when_body_unchanged(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, state = pathlib.Path(d) / "o", pathlib.Path(d) / "lastmod.json"
+            page = lambda body, day: f"<html><head><title>T</title></head><body><main>{body}</main><footer>checked {day}</footer></body></html>"
+            rels = self.build(out, {"": page("home", 1), "a/": page("A", 1), "b/": page("B", 1)})
+            core.write_sitemap(out, "https://x.dev", rels, state_path=state, today="2026-12-20")
+            self.assertEqual(set(self.lastmods(out).values()), {"2026-12-20"})
+
+            # 다음 날: a만 본문이 바뀜, 바닥글 날짜는 모두 바뀜, c는 새 페이지
+            rels = self.build(out, {"": page("home", 2), "a/": page("A2", 2), "b/": page("B", 2), "c/": page("C", 2)})
+            core.write_sitemap(out, "https://x.dev", rels, state_path=state, today="2026-12-21")
+            self.assertEqual(self.lastmods(out), {"": "2026-12-20", "a/": "2026-12-21",
+                                                  "b/": "2026-12-20", "c/": "2026-12-21"})
+
+    def test_without_state_uses_today(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = pathlib.Path(d)
+            rels = self.build(out, {"a/": "<body>A<footer>x</footer></body>"})
+            core.write_sitemap(out, "https://x.dev", rels, today="2026-12-21")
+            self.assertEqual(self.lastmods(out), {"a/": "2026-12-21"})
+
+    def test_removed_pages_leave_state(self):
+        with tempfile.TemporaryDirectory() as d:
+            out, state = pathlib.Path(d) / "o", pathlib.Path(d) / "lastmod.json"
+            rels = self.build(out, {"a/": "<body>A</body>", "b/": "<body>B</body>"})
+            core.write_sitemap(out, "https://x.dev", rels, state_path=state, today="2026-12-20")
+            core.write_sitemap(out, "https://x.dev", ["a/"], state_path=state, today="2026-12-21")
+            self.assertEqual(sorted(json.loads(state.read_text("utf-8"))), ["a/"])
