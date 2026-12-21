@@ -31,6 +31,8 @@ def run(site_name, sample=None):
     try:
         if sample:
             raw = site.load_fixture(sample)
+        elif site.KEY_ENV is None:  # 키가 필요 없는 공개 데이터 (예: NHTSA)
+            raw = site.fetch(None)
         else:
             key = os.environ.get(site.KEY_ENV)
             if not key:
@@ -44,17 +46,23 @@ def run(site_name, sample=None):
         # 부가 데이터(사진 갤러리, 날씨): 실패해도 빌드는 계속한다
         extras, notes = ({}, [])
         if hasattr(site, "extras"):
-            extras, notes = site.extras(None if sample else os.environ.get(site.KEY_ENV), items)
+            key = None if sample or site.KEY_ENV is None else os.environ.get(site.KEY_ENV)
+            extras, notes = site.extras(key, items)
 
         out = core.DIST / site_name
         shutil.rmtree(out, ignore_errors=True)
         rels = site.build(items, out, base_url, os.environ.get("COUPANG_URL", ""), sample=bool(sample), extras=extras)
         core.write_sitemap(out, base_url, rels)
+        n_files = core.count_files(out)
+        if n_files > core.MAX_FILES:
+            raise core.ValidationError(f"파일 {n_files}개 > {core.MAX_FILES} (Cloudflare 한도)")
         if not sample:
             core.save_snapshot(site_name, items)
 
         report = (f"{site_name} 빌드 성공\n항목 {len(items)}건 (필드 누락 제외 {dropped}건)\n"
                   f"페이지 {len(rels)}개\n변경: 신규 {len(added)} · 삭제 {len(removed)} · 수정 {len(changed)}")
+        if hasattr(site, "report_notes"):
+            notes = list(notes) + site.report_notes(items, added)
         if notes:
             report += "\n" + "\n".join(notes)
         if added[:5]:

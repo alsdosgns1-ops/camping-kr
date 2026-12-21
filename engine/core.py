@@ -37,6 +37,28 @@ def http_get_json(url, retries=6, timeout=60):
             time.sleep(10 * (attempt + 1))
 
 
+def http_get_bytes(url, retries=6, timeout=120):
+    """zip 같은 바이너리 다운로드. 재시도 정책은 http_get_json과 같다."""
+    for attempt in range(retries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "site-engine/1.0"})
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return r.read()
+        except Exception as e:
+            if attempt == retries - 1:
+                raise RuntimeError(f"다운로드 {retries}회 실패 ({type(e).__name__}: {e})") from e
+            print(f"다운로드 실패 {attempt + 1}/{retries}: {type(e).__name__}: {e} — 재시도", flush=True)
+            time.sleep(10 * (attempt + 1))
+
+
+# Cloudflare Pages 무료 플랜은 사이트당 파일 2만 개까지 → 여유를 두고 막는다
+MAX_FILES = 19000
+
+
+def count_files(out_dir):
+    return sum(1 for p in pathlib.Path(out_dir).rglob("*") if p.is_file())
+
+
 def validate(items, prev, required, min_count, max_change=0.3, max_drop=0.1):
     """필수 필드가 빠진 항목은 버리고, 건수가 비정상이면 ValidationError."""
     good = [it for it in items if all(it.get(k) for k in required)]
@@ -72,6 +94,8 @@ def save_snapshot(site, items):
     (DATA / f"{site}.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), "utf-8")
     # 매일 바뀌는 파일 → 커밋이 생겨 GitHub 60일 비활성 규칙을 피한다
     (DATA / "last_run.txt").write_text(date.today().isoformat() + "\n", "utf-8")
+    # 사이트별 실행 기록: 워크플로의 재시도 판단용 (여러 사이트가 같은 저장소를 쓴다)
+    (DATA / f"last_run_{site}.txt").write_text(date.today().isoformat() + "\n", "utf-8")
 
 
 def write_page(out_dir, rel, content):
