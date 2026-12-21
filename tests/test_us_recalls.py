@@ -56,6 +56,11 @@ class DataTest(unittest.TestCase):
         self.assertIsInstance(it["units"], int)
         self.assertTrue(it["defect"] and it["name"] and it["mfr"])
 
+    def test_name_readable(self):
+        it = by_id(items(), "22V346000")  # 첫 차종: FORD EXPEDITION
+        self.assertTrue(it["name"].startswith("Ford Expedition "), it["name"])
+        self.assertTrue(it["name"].endswith(" recall"))
+
     def test_in_scope_years(self):
         for y in ("9999", "", "2014", "2028"):
             self.assertFalse(site.in_scope(row(year=y), 2027), y)

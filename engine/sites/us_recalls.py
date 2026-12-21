@@ -9,6 +9,7 @@ import zipfile
 from datetime import date
 
 from engine import core
+from engine.sites import us_recalls_text as T
 
 KEY_ENV = None  # NHTSA 공개 파일: 키 필요 없음
 REQUIRED = ("id", "vehicles", "defect", "report_date")
@@ -76,7 +77,7 @@ def _date(s):
 
 
 def _title(make, model, comp):
-    return f"{make} {model} {comp.split(':')[0]} recall"
+    return f"{T.make_name(make)} {T.model_name(model)} {T.component(comp)[0].lower()} recall"
 
 
 def normalize(rows):
