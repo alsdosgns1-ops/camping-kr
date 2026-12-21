@@ -20,7 +20,8 @@ def model_key(s):
 MAKE_NAMES = {"BMW": "BMW", "GMC": "GMC", "MINI": "MINI", "VINFAST": "VinFast"}
 
 # 3글자 이하라도 약어가 아닌 단어
-_WORDS = {"AIR": "Air", "ONE": "One", "MAX": "Max", "VAN": "Van", "CAB": "Cab", "BUS": "Bus", "FIT": "Fit",
+_WORDS = {"PHEV": "PHEV", "BEV": "BEV", "EV": "EV", "HEV": "HEV", "SRT": "SRT", "AMG": "AMG", "SUV": "SUV",
+          "UTILIT": "Utility", "AIR": "Air", "ONE": "One", "MAX": "Max", "VAN": "Van", "CAB": "Cab", "BUS": "Bus", "FIT": "Fit",
           "NEW": "New", "SPORT": "Sport", "4RUNNER": "4Runner", "IONIQ": "Ioniq"}
 
 
@@ -40,6 +41,7 @@ def _part(p):
 
 
 def model_name(model):
+    model = re.sub(r"\bMACH E\b", "MACH-E", model)
     words = []
     for w in model.split():
         words.append(_WORDS.get(w) or "-".join(_part(p) for p in w.split("-")))
@@ -159,3 +161,155 @@ def summary(item):
         "free": "free of charge" in remedy.lower(),
         "todo": TODO[level] + VIN_NOTE,
     }
+
+
+# ── 2026-12-21 개편: 사람이 읽는 제목·수리·연락처·상태 ─────────────────
+
+_LEAD_IN = re.compile(r"(?:^|(?<=, ))(?:in|on|for) (?:the |certain |some )?(?:affected |subject )?vehicles,\s*", re.I)
+_BOILER2 = re.compile(r"\bis recalling\b|^please (?:refer|see)\b|^refer to\b|^\S+ vehicles\.$", re.I)
+_CLAUSE = re.compile(r", (?:which|causing|resulting|possibly|potentially|preventing|allowing|leading|and as|such as)\b")
+
+
+def _cap(s):
+    return s[:1].upper() + s[1:] if s else s
+
+
+def _short(sentence, limit=150):
+    """절 경계(', which' 등)에서 끊는다. 경계가 없을 때만 말줄임."""
+    s = sentence.strip()
+    if len(s) <= limit:
+        return s
+    m = _CLAUSE.search(s, 40)
+    if m and m.start() <= limit:
+        return s[:m.start()].rstrip(",;: ") + "."
+    return _clip(s, limit)
+
+
+def headline(item, limit=150):
+    """리콜의 문제를 한 문장으로. 상투 문장만 있으면 위험(consequence) 첫 문장."""
+    for s in _sentences(item.get("defect")):
+        if s and not _BOILER2.search(s):
+            break
+    else:
+        s = _sentences(item.get("consequence"))[0] or _sentences(item.get("defect"))[0]
+    s = _LEAD_IN.sub("", s)
+    return _cap(_short(s, limit))
+
+
+def risk_line(item, limit=170):
+    return _short(_sentences(item.get("consequence"))[0], limit)
+
+
+_NOTIFY = re.compile(r"^.+? will notify (?:the )?(?:affected )?owners?,? and\s+", re.I)
+_ADVICE = re.compile(r"^owners (?:are|have been) advised\b", re.I)
+_DEALERS = re.compile(r"\b(?:dealers|a dealer|the dealer) will\b", re.I)
+
+
+def fix_line(item, limit=200):
+    sents = [s for s in _sentences(item.get("remedy")) if s and not _ADVICE.search(s)]
+    pick = next((s for s in sents if _DEALERS.search(s)), None) or (sents[0] if sents else "")
+    pick = _NOTIFY.sub("", pick)
+    return _cap(_clip(pick, limit))
+
+
+_FREE = re.compile(r"free (?:of|or)? ?charge", re.I)
+
+
+def is_free(item):
+    return bool(_FREE.search(item.get("remedy") or ""))
+
+
+_PHONE = re.compile(r"(?:contact|call)\s+(?:the\s+)?([^.]{1,40}?)\s*customer service at\s*(?:1-)?-?(\d{3}-\d{3}-\d{4})"
+                    r"|\band\s+([A-Z][^.]{0,30}?)\s*customer service at\s*(?:1-)?-?(\d{3}-\d{3}-\d{4})")
+_WHO = {"MBUSA": "Mercedes-Benz", "FCA": "Chrysler", "FCA US": "Chrysler", "DVUSA": "Mercedes-Benz", "VW": "Volkswagen"}
+
+
+def contacts(item):
+    """[(누구, 1-XXX-XXX-XXXX)] 순서대로, 중복 없이. NHTSA 핫라인은 제외."""
+    text = f"{item.get('remedy') or ''} {item.get('notes') or ''}"
+    out = []
+    for m in _PHONE.finditer(text):
+        who, num = (m.group(1), m.group(2)) if m.group(2) else (m.group(3), m.group(4))
+        who = re.sub(r"^.*\b(?:contact|call)\s+(?:the\s+)?", "", who.strip(), flags=re.I).strip(" ,")
+        who = "Chrysler" if who.upper().startswith("FCA") else _WHO.get(who, who)
+        if not who or not who[0].isupper():
+            continue
+        pair = (who, "1-" + num)
+        if pair not in out:
+            out.append(pair)
+    return out
+
+
+_MAKER_NO = re.compile(r"number for this recall (?:is|are) ([^.]+?)(?:\.\s|\.?$|\s+Owners\b)")
+
+
+def maker_number(item):
+    m = _MAKER_NO.search(f"{item.get('remedy') or ''} {item.get('notes') or ''}".strip())
+    return m.group(1).split(";")[0].strip() if m else ""
+
+
+_PENDING = re.compile(r"remedy (?:is|are) (?:currently |still )under development"
+                      r"|parts? (?:are|is) (?:not (?:yet|currently) available|expected to become available)", re.I)
+
+
+def fix_pending(item):
+    return bool(_PENDING.search(item.get("remedy") or ""))
+
+
+_SOFT = re.compile(r"\b(?:software|reprogram\w*|re-?flash\w*)\b", re.I)
+_HARD = re.compile(r"\b(?:replac\w*|inspect\w*|install\w*|repair\w*|adjust\w*|retighten\w*|repurchas\w*)\b", re.I)
+_OTA = re.compile(r"over[- ]the[- ]air|\bOTA\b", re.I)
+
+
+def ota(item):
+    return bool(_OTA.search(item.get("remedy") or ""))
+
+
+def software_only(item):
+    r = item.get("remedy") or ""
+    return bool(_SOFT.search(r)) and not _HARD.search(r)
+
+
+_REPLACED = re.compile(r"replaced by (?:recall )?(\d{2}V)-?(\d{3})(\d{3})?", re.I)
+
+
+def replaced_by(item):
+    m = _REPLACED.search(item.get("remedy") or "")
+    return f"{m.group(1).upper()}{m.group(2)}{m.group(3) or '000'}" if m else ""
+
+
+_FIRE = re.compile(r"\bfire\b", re.I)
+TAG_LABELS = {"dnd": "Do not drive", "park": "Park outside", "fire": "Fire risk", "pending": "Fix not ready yet",
+              "ota": "Over-the-air fix", "software": "Software update"}
+
+
+def tags(item):
+    """보여줄 상태 태그 [(key, label)]. 대부분의 리콜에는 아무 태그도 없다."""
+    out = []
+    if item.get("do_not_drive"):
+        out.append("dnd")
+    elif item.get("park_outside"):
+        out.append("park")
+    elif _FIRE.search(item.get("consequence") or ""):
+        out.append("fire")
+    if fix_pending(item):
+        out.append("pending")
+    elif ota(item):
+        out.append("ota")
+    elif software_only(item):
+        out.append("software")
+    return [(k, TAG_LABELS[k]) for k in out]
+
+
+def urgent(item):
+    return any(k in ("dnd", "park", "fire", "pending") for k, _ in tags(item))
+
+
+_VARIANT = {"HYBRID", "PHEV", "BEV", "EV", "PLUG-IN", "ENERGI", "ELECTRIC", "LIGHTNING", "4MATIC", "4MATIC+",
+            "XDRIVE", "SDRIVE", "AWD", "4WD", "2WD", "FWD", "RWD", "QUATTRO", "E-HYBRID"}
+
+
+def family_key(model):
+    """'C 300' ↔ 'C 300 4MATIC', 'F-150' ↔ 'F-150 HYBRID' 를 같은 가족으로. 숫자가 다르면 다른 차."""
+    words = [w for w in str(model).upper().split() if w not in _VARIANT]
+    return model_key(" ".join(words)) or model_key(model)

@@ -89,3 +89,91 @@ class SummaryTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RedesignRulesTest(unittest.TestCase):
+    """2026-12-21 개편: 제목·수리·연락처·상태 태그 규칙 (실제 리콜 문구로 검증)."""
+
+    def test_headline_strips_lead_in(self):
+        d = "Ford Motor Company (Ford) is recalling certain 2023 Bronco. In the affected vehicles, the fuel pump may fail."
+        self.assertEqual(T.headline(item(defect=d)), "The fuel pump may fail.")
+        d = "Due to a software error, in the affected vehicles, the camera image may not display."
+        self.assertEqual(T.headline(item(defect=d)), "Due to a software error, the camera image may not display.")
+
+    def test_headline_please_see_falls_back_to_consequence(self):
+        it = item(defect="Please see the recall report for details.", consequence="A loose wheel can increase the risk of a crash.")
+        self.assertEqual(T.headline(it), "A loose wheel can increase the risk of a crash.")
+        it = item(defect="Honda is recalling certain 2019 Accord vehicles.", consequence="Brakes may fail. More.")
+        self.assertEqual(T.headline(it), "Brakes may fail.")
+
+    def test_headline_cuts_at_clause(self):
+        d = ("The front passenger seat weight sensor may crack and short circuit, which can cause the air bags "
+             "to deploy unintentionally during a crash and in other conditions that are described in detail here.")
+        self.assertEqual(T.headline(item(defect=d)), "The front passenger seat weight sensor may crack and short circuit.")
+
+    def test_fix_line(self):
+        r = "Ford will notify owners, and dealers will retighten the lug nuts, free of charge. Owner letters were mailed."
+        self.assertEqual(T.fix_line(item(remedy=r)), "Dealers will retighten the lug nuts, free of charge.")
+        r = "Owners are advised not to ride until the remedy is complete. Dealers will replace the ACG stator, free of charge."
+        self.assertEqual(T.fix_line(item(remedy=r)), "Dealers will replace the ACG stator, free of charge.")
+        r = "Tesla released an over-the-air software update, free of charge. Owner letters were mailed."
+        self.assertEqual(T.fix_line(item(remedy=r)), "Tesla released an over-the-air software update, free of charge.")
+
+    def test_is_free(self):
+        self.assertTrue(T.is_free(item(remedy="Dealers will replace it, free of charge.")))
+        self.assertTrue(T.is_free(item(remedy="Dealers will replace it, free or charge.")))
+        self.assertFalse(T.is_free(item(remedy="Ford will repurchase the vehicles.")))
+
+    def test_contacts(self):
+        r = ("Dealers will fix it. Owners may contact Ford customer service at 1-866-436-7332. Ford's number for this "
+             "recall is 23S17. Owners may also contact the National Highway Traffic Safety Administration Vehicle "
+             "Safety Hotline at 1-888-327-4236.")
+        self.assertEqual(T.contacts(item(remedy=r)), [("Ford", "1-866-436-7332")])
+        r = "The recall began May 1. Owners may contact Mitsubishi customer service at 800-853-1403."
+        self.assertEqual(T.contacts(item(remedy=r)), [("Mitsubishi", "1-800-853-1403")])
+        r = "Owners may contact Chevrolet customer service at 1-800-222-1020 and GMC customer service at 1-800-462-8782."
+        self.assertEqual(T.contacts(item(remedy=r)), [("Chevrolet", "1-800-222-1020"), ("GMC", "1-800-462-8782")])
+        r = "Owners may contact MBUSA customer service at 1-800-367-6372."
+        self.assertEqual(T.contacts(item(remedy=r)), [("Mercedes-Benz", "1-800-367-6372")])
+
+    def test_maker_numbers(self):
+        self.assertEqual(T.maker_number(item(remedy="Ford's number for this recall is 23S17. Owners")), "23S17")
+        self.assertEqual(T.maker_number(item(remedy="General Motors' number for this recall is N202. More.")), "N202")
+        self.assertEqual(T.maker_number(item(remedy="Honda's number for this recall is KV6")), "KV6")
+        self.assertEqual(T.maker_number(item(remedy="No number here.")), "")
+
+    def test_fix_pending(self):
+        self.assertTrue(T.fix_pending(item(remedy="The remedy is currently under development.")))
+        self.assertTrue(T.fix_pending(item(remedy="Parts are not yet available.")))
+        self.assertFalse(T.fix_pending(item(remedy="Interim letters were mailed. Dealers will replace the part.")))
+
+    def test_software_only_and_ota(self):
+        self.assertTrue(T.software_only(item(remedy="Dealers will update the software, free of charge.")))
+        self.assertFalse(T.software_only(item(remedy="Dealers will update the software and replace the module.")))
+        self.assertTrue(T.ota(item(remedy="Tesla released an over-the-air (OTA) software update.")))
+        self.assertFalse(T.ota(item(remedy="Dealers will update the software.")))
+
+    def test_replaced_by(self):
+        self.assertEqual(T.replaced_by(item(remedy="This recall has been replaced by recall 24V838.")), "24V838000")
+        self.assertEqual(T.replaced_by(item(remedy="Dealers will fix it.")), "")
+
+    def test_tags(self):
+        keys = lambda it: [k for k, _ in T.tags(it)]
+        self.assertEqual(keys(item(do_not_drive=True, consequence="fire")), ["dnd"])
+        self.assertEqual(keys(item(park_outside=True)), ["park"])
+        self.assertEqual(keys(item(consequence="It may cause a fire.")), ["fire"])
+        self.assertEqual(keys(item(consequence="Risk of a crash.")), [])  # 'Safety risk' 태그는 없다
+        self.assertEqual(keys(item(remedy="The remedy is currently under development.")), ["pending"])
+        self.assertEqual(keys(item(remedy="Tesla released an over-the-air software update.")), ["ota"])
+        self.assertEqual(keys(item(remedy="Dealers will update the software.")), ["software"])
+
+    def test_family_key(self):
+        self.assertEqual(T.family_key("C 300"), T.family_key("C 300 4MATIC"))
+        self.assertEqual(T.family_key("F-150"), T.family_key("F-150 HYBRID"))
+        self.assertNotEqual(T.family_key("F-150"), T.family_key("F-250 SD"))
+        self.assertNotEqual(T.family_key("MODEL 3"), T.family_key("MODEL Y"))
+
+    def test_model_name_acronyms(self):
+        self.assertEqual(T.model_name("ESCAPE PHEV"), "Escape PHEV")
+        self.assertEqual(T.model_name("MUSTANG MACH E"), "Mustang Mach-E")
+        self.assertEqual(T.model_name("POLICE INTERCEPTOR UTILIT"), "Police Interceptor Utility")
