@@ -38,7 +38,7 @@ python3 -m http.server -d dist/camping_kr 8000                         # 미리�
 | Secret | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare 계정 ID |
 | Secret | `TELEGRAM_BOT_TOKEN` / `TELEGRAM_CHAT_ID` | 텔레그램 봇 |
 | Variable | `CAMPING_CF_PROJECT` | Pages 프로젝트 이름 (예: `camping-kr`) |
-| Variable | `CAMPING_SITE_URL` | `https://camping-kr.pages.dev` (나중에 도메인으로 교체) |
+| (워크플로) | `SITE_URL` | `https://campingkr.com`. 워크플로 파일에 직접 적혀 있습니다 (옛 변수 `CAMPING_SITE_URL`은 쓰지 않음) |
 | Variable | `API_KEY_EXPIRES` | 인증키 만료일 `YYYY-MM-DD`. 30일 전부터 알림이 갑니다 |
 | Variable | `COUPANG_URL` | (선택) 쿠팡 파트너스 링크. 넣으면 페이지에 제휴 박스와 고지 문구가 붙습니다 |
 

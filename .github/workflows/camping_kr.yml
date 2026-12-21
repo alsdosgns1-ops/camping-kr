@@ -43,7 +43,7 @@ jobs:
         env:
           DATA_GO_KR_KEY: ${{ secrets.DATA_GO_KR_KEY }}
           API_KEY_EXPIRES: ${{ vars.API_KEY_EXPIRES }}
-          SITE_URL: ${{ vars.CAMPING_SITE_URL }}
+          SITE_URL: https://campingkr.com  # 2026-12-21 도메인 연결. 변수 CAMPING_SITE_URL은 더 이상 쓰지 않음
           COUPANG_URL: ${{ vars.COUPANG_URL }}
         run: python run.py $SITE
 
