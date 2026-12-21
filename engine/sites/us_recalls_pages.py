@@ -258,6 +258,17 @@ def _list_page(L, rel, h1, lead, items, desc):
     return rel, L.page(rel, f"{h1} | {SITE_NAME}", desc, body, [(h1, rel)])
 
 
+FIND_FORM = (
+    '<form id="find" action="/" onsubmit="return false"><div class="row">'
+    '<select name="make" aria-label="Make" disabled><option>Make</option></select>'
+    '<select name="model" aria-label="Model" disabled><option>Model</option></select>'
+    '<select name="year" aria-label="Year" disabled><option>Year</option></select></div>'
+    '<div class="row"><input name="vin" maxlength="17" placeholder="or enter your 17-character VIN" '
+    'aria-label="VIN" autocomplete="off" spellcheck="false"><button type="submit">Find recalls</button></div>'
+    '<p class="msg" role="status"></p></form><script src="/assets/find.js" defer></script>'
+)
+
+
 def _home(L, tr, items):
     brands = "".join(f'<li><a href="/{ms}/">{esc(m["name"])}</a></li>'
                      for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"]))
@@ -336,7 +347,7 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
                             "The newest US car, SUV, truck and motorcycle recalls, updated daily."))
     pages.append(_about(L))
     rel, html = _home(L, tr, items)
-    pages.append((rel, html.replace("<!--FIND-->", home_extra)))
+    pages.append((rel, html.replace("<!--FIND-->", FIND_FORM + home_extra)))
 
     for rel, html in pages:
         write_page(out_dir, rel, html)

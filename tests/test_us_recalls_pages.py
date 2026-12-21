@@ -84,6 +84,14 @@ class PagesTest(unittest.TestCase):
         self.assertEqual(accord["years"], [2015, 2016, 2017])
         self.assertEqual(accord["name"], "Accord")
 
+    def test_home_has_form(self):
+        html = self.read("index.html")
+        for s in ('id="find"', 'name="vin"', "/assets/find.js", 'href="/honda/"'):
+            self.assertIn(s, html)
+
+    def test_find_js_copied(self):
+        self.assertIn("vpic.nhtsa.dot.gov", self.read("assets/find.js"))
+
 
 class EdgeTest(unittest.TestCase):
     def build(self, its, sample=False):
