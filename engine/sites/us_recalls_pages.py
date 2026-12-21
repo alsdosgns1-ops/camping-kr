@@ -357,7 +357,7 @@ def _help_box(items, make_name):
                 phones.append((who, num))
     mine = [p for p in phones if p[0].lower() == make_name.lower()] or phones[:1]
     line = (f"{esc(mine[0][0])} customer service: {_tel(mine[0][1])}" if mine
-            else f"Any {esc(make_name)} dealer service desk can look up your car.")
+            else f"Any {esc(make_name)} dealer service desk can look up your car")
     return ('<section class="side-box help"><h2>Questions about a repair?</h2>'
             f"<p>{line}. Have the recall number ready. It’s listed under each recall.</p>"
             f"<p>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)}</p></section>")
@@ -394,8 +394,13 @@ def _year_page(L, make, model, year, years, lst):
         "apply to your car.</p>"
         f"{vin_form(summary='Is my car included? Check your VIN')}</section>"
     )
+    extra = ""
+    if n == 1:
+        extra += _todo_box(lst[0], make["name"])
+    if n <= 2:
+        extra += _nearby(ms, mds, model["name"], year, years, lst)
     body = (f"<h1>{esc(name)} recalls</h1>{answer}{_year_chips(ms, mds, years, year)}"
-            f"{_grouped(lst, show_vehicles=False)}")
+            f"{_grouped(lst, show_vehicles=False)}{extra}")
     aside = _help_box(lst, make['name']) + _also(make, model, year)
     if n == 1:
         title = f"{name} recall: {T._clip(T.headline(lst[0]), 70).rstrip('.')} | {SITE_NAME}"
@@ -405,6 +410,37 @@ def _year_page(L, make, model, year, years, lst):
     desc = f"{_plural(n, 'recall')} for the {name}: {heads}. What to do and how to check your VIN."
     crumbs = [(make["name"], f"{ms}/"), (model["name"], f"{ms}/{mds}/"), (str(year), rel)]
     return rel, L.page(rel, title, desc[:300], body, crumbs, aside=aside)
+
+
+# VIN 10번째 글자 = 모델 연식 (I, O, Q, U, Z, 0은 쓰지 않음)
+VIN_YEAR = dict(zip(range(2010, 2031), "ABCDEFGHJKLMNPRSTVWXY"))
+
+
+def _todo_box(it, dealer=None):
+    steps = "".join(f"<li>{s}</li>" for s in _steps(it, dealer))
+    return f'<section class="answer todo"><h2>What to do now</h2><ol>{steps}</ol></section>'
+
+
+def _nearby(ms, mds, model_name, year, years, lst, limit=4):
+    """앞뒤 2년 안의 다른 연식 리콜. 연식을 헷갈린 사람과, 같은 차의 다른 문제를 찾는 사람용."""
+    have = {it["id"] for it in lst}
+    picked, seen = [], set()
+    for d in (1, -1, 2, -2):
+        for it in years.get(year + d, []):
+            if it["id"] not in have and it["id"] not in seen:
+                seen.add(it["id"])
+                picked.append(it)
+    if not picked:
+        return ""
+    picked = sorted(picked, key=lambda it: it["report_date"], reverse=True)[:limit]
+    yrs_of = {it["id"]: sorted(y for y, l in years.items() if any(x["id"] == it["id"] for x in l)) for it in picked}
+    letter = VIN_YEAR.get(year)
+    tip = (f" The 10th character of your VIN shows the model year: for a {year} model it’s “{letter}”."
+           if letter else " The 10th character of your VIN shows the model year.")
+    return ('<section class="nearby"><h2>Recalls on nearby model years</h2>'
+            f'<p class="note">Not sure of your model year? It’s on your registration.{tip}</p>'
+            '<div class="recalls">' + "".join(row(it, compact=True, years=yrs_of[it["id"]]) for it in picked)
+            + f'</div><p class="more"><a href="/{ms}/{mds}/">All {esc(model_name)} recalls</a></p></section>')
 
 
 def _model_page(L, make, model):
@@ -470,21 +506,13 @@ def _make_page(L, make):
     return rel, L.page(rel, f"{make['name']} Recalls by Model | {SITE_NAME}", desc, body, [(make["name"], rel)])
 
 
-def _recall_page(L, it, model_slug):
-    rel = recall_url(it).lstrip("/")
-    label = T.component(it["component"])[0]
+def _steps(it, dealer=None):
+    """리콜 하나에 대해 차 주인이 바로 할 일 (리콜 페이지·리콜 1건뿐인 연식 페이지).
+    dealer: 연식 페이지의 브랜드 (예: Acura 리콜을 낸 회사는 Honda지만 갈 곳은 Acura 대리점)."""
     maker = maker_of(it)
+    dealer = dealer or maker
+    a_dealer = f"{'an' if dealer[:1].upper() in 'AEIOU' else 'a'} {esc(dealer)} dealer"
     no = T.maker_number(it)
-    head = T.headline(it)
-    groups = defaultdict(set)
-    for make, model, year in it["vehicles"]:
-        groups[(make, model)].add(year)
-    veh = "".join(
-        f'<li><b>{esc(T.make_name(make))} {esc(T.model_name(model))}</b> '
-        + " ".join(f'<a href="/{T.slug(make)}/{model_slug[(make, model)]}/{y}/">{y}</a>' for y in sorted(ys))
-        + "</li>"
-        for (make, model), ys in sorted(groups.items()))
-
     steps = []
     keys = [k for k, _ in T.tags(it)]
     if "dnd" in keys:
@@ -501,13 +529,32 @@ def _recall_page(L, it, model_slug):
     phones = T.contacts(it)
     if phones:
         who, num = phones[0]
-        steps.append(f"Call a {esc(maker)} dealer, or {esc(who)} customer service at {_tel(num)}, and give them "
+        steps.append(f"Call {a_dealer}, or {esc(who)} customer service at {_tel(num)}, and give them "
                      f"{ref}.")
     else:
-        steps.append(f"Call a {esc(maker)} dealer and give them {ref}.")
+        steps.append(f"Call {a_dealer} and give them {ref}.")
     steps.append("The repair is free." if T.is_free(it)
                  else f"Ask {esc(maker)} whether the repair is free for your car.")
     steps.append("Bought it used? Recalls stay with the car, so you can still get the repair.")
+    return steps
+
+
+def _recall_page(L, it, model_slug):
+    rel = recall_url(it).lstrip("/")
+    label = T.component(it["component"])[0]
+    maker = maker_of(it)
+    no = T.maker_number(it)
+    head = T.headline(it)
+    groups = defaultdict(set)
+    for make, model, year in it["vehicles"]:
+        groups[(make, model)].add(year)
+    veh = "".join(
+        f'<li><b>{esc(T.make_name(make))} {esc(T.model_name(model))}</b> '
+        + " ".join(f'<a href="/{T.slug(make)}/{model_slug[(make, model)]}/{y}/">{y}</a>' for y in sorted(ys))
+        + "</li>"
+        for (make, model), ys in sorted(groups.items()))
+
+    steps = _steps(it)
 
     status = [f'<span class="tag t-{k}">{esc(lbl)}</span>' for k, lbl in T.tags(it)]
     status.append('<span class="tag t-free">Free repair</span>' if T.is_free(it)

@@ -57,6 +57,17 @@ class PagesTest(unittest.TestCase):
         self.assertLess(html.index('class="answer"'), html.index('class="recall'))  # 답이 목록보다 먼저
         self.assertIn('name="vin"', html)
 
+    def test_steps_name_the_page_brand_dealer(self):
+        # Acura 리콜은 American Honda가 내지만, Acura 연식 페이지에서는 Acura 대리점으로 안내한다
+        html = self.read("acura/mdx/2016/index.html")
+        self.assertIn("Call an Acura dealer", html)
+        self.assertNotIn("Call a Honda dealer", html)
+        self.assertIn("Call a Honda dealer", self.read("honda/accord/2016/index.html"))
+
+    def test_no_double_periods(self):
+        for p in self.out.rglob("index.html"):
+            self.assertNotRegex(p.read_text("utf-8"), r"[a-z]\.\. ", p)
+
     def test_year_chips(self):
         html = self.read("honda/accord/2016/index.html")
         self.assertIn('<a href="/honda/accord/2016/" aria-current="page"', html)
@@ -244,3 +255,64 @@ class EdgeTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ThinYearPageTest(unittest.TestCase):
+    """리콜이 1~2건뿐인 연식 페이지: 바로 할 일과 가까운 연식의 리콜을 보여 준다."""
+
+    @classmethod
+    def setUpClass(cls):
+        its = items()
+        base = next(it for it in its if it["id"] == "23V283000")  # 2023 Bronco·Ranger, 운행 금지
+        def clone(rid, year, head):
+            c = copy.deepcopy(base)
+            c.update(id=rid, vehicles=[["FORD", "BRONCO", year]], do_not_drive=False,
+                     defect=f"Ford Motor Company (Ford) is recalling certain {year} Bronco vehicles. {head}")
+            return c
+        its += [clone("24V100000", 2024, "The rear camera image may not display."),
+                clone("22V100000", 2022, "The seat belt anchor may detach."),
+                clone("19V900000", 2019, "Far year recall that should not show.")]
+        # 2021 Expedition 은 3건으로 만들어, 넉넉한 페이지에는 덧붙이지 않음을 본다
+        exp = next(it for it in its if it["id"] == "22V346000")
+        for i in range(2):
+            c = copy.deepcopy(exp); c["id"] = f"22V34{7 + i}000"; c["vehicles"] = [["FORD", "EXPEDITION", 2021]]
+            its.append(c)
+        cls.tmp = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.tmp.name)
+        site.build(its, cls.out, BASE, "", sample=False)
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.tmp.cleanup()
+
+    def read(self, rel):
+        return (self.out / rel / "index.html").read_text("utf-8")
+
+    def test_single_recall_page_has_steps(self):
+        html = self.read("ford/bronco/2023")
+        self.assertIn("What to do now", html)
+        self.assertIn("Ford recall number 23S17", html)
+        self.assertIn('href="tel:18664367332"', html)
+        self.assertIn("Bought it used?", html)
+        self.assertLess(html.index('class="recall'), html.index("What to do now"))  # 리콜 다음에
+
+    def test_nearby_years_shown(self):
+        html = self.read("ford/bronco/2023")
+        self.assertIn("Recalls on nearby model years", html)
+        near = html[html.index("Recalls on nearby model years"):]
+        self.assertIn("/recall/24v100000/", near)
+        self.assertIn("/recall/22v100000/", near)
+        self.assertNotIn("/recall/23v283000/", near)   # 이 연식 리콜은 다시 넣지 않는다
+        self.assertNotIn("/recall/19v900000/", near)   # 2년 넘게 떨어진 연식은 뺀다
+        self.assertIn("10th character", near)          # 연식 확인 방법
+
+    def test_full_pages_unchanged(self):
+        html = self.read("ford/expedition/2021")
+        self.assertIn("<strong>3 recalls</strong>", html)
+        self.assertNotIn("What to do now", html)
+        self.assertNotIn("Recalls on nearby model years", html)
+
+    def test_no_nearby_section_when_none(self):
+        html = self.read("ford/ranger/2023")  # 다른 연식 리콜이 없는 모델
+        self.assertNotIn("Recalls on nearby model years", html)
+        self.assertIn("What to do now", html)

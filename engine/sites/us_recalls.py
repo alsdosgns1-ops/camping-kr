@@ -45,6 +45,7 @@ COMMERCIAL_BY_MAKE = {
     "CHEVROLET": re.compile(_GM_COMMERCIAL),
     "GMC": re.compile(_GM_COMMERCIAL),
     "MERCEDES-BENZ": re.compile(r"^TOURRIDER"),
+    "VOLVO": re.compile(r"^V[NH]|^VAH"),  # Volvo 대형 트럭 VNL·VNR·VNX·VHD (승용차는 V60·V90처럼 숫자)
 }
 
 # 구급차·소방차·버스 제작사(차체 제작사)가 낸 리콜: 자동차 회사가 아닌 곳 + 이런 차를 말하는 결함 설명

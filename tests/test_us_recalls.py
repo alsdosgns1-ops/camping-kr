@@ -165,3 +165,11 @@ class DataTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class VolvoTruckTest(unittest.TestCase):
+    def test_volvo_trucks_out_cars_stay(self):
+        for model in ("VNX", "VNRE (ELECTRIC)", "VNL", "VNR"):
+            self.assertFalse(site.in_scope(row(make="VOLVO", model=model), 2027), model)
+        for model in ("V60", "V90CC", "XC90"):
+            self.assertTrue(site.in_scope(row(make="VOLVO", model=model), 2027), model)

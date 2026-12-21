@@ -103,6 +103,9 @@ button:hover{background:var(--brand-dk)}
 .answer.todo ol{margin:.4em 0 0;padding-left:1.3em}
 .answer.todo li{margin:.45em 0}
 .answer.todo h2{margin-top:.2em}
+.col-main>.answer.todo{margin-top:1.2rem}
+.nearby{margin-top:1.8rem}
+.nearby .note{margin-top:-.2rem}
 .warn{color:var(--red)}
 .sev{display:flex;flex-wrap:wrap;gap:6px}
 
