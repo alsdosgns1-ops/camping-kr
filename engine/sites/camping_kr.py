@@ -49,6 +49,7 @@ DO_SLUG = {
 VERIFY_META = (
     '<meta name="google-site-verification" content="5sPnUTymWE3XDvnvt8dhxr4hCkepRWbHeUGcq1pkQV4">'
     '<meta name="naver-site-verification" content="5743db90a5923ae69e0dc9b1f3e22c61d4b4707b">'
+    '<meta name="naver-site-verification" content="0b91df9f1feb6664c71f358ca53f7d21aab1a1fd">'  # campingkr.com (2026-12-21)
 )
 
 PUBLIC_DIV = {"공립", "지자체", "국립", "국립공원", "자연휴양림", "국민여가"}
