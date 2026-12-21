@@ -1,0 +1,72 @@
+name: us_recalls daily
+
+on:
+  schedule:
+    - cron: "30 10 * * *"  # 매일 19:30 KST (NHTSA 파일은 08시 UTC 무렵 갱신)
+    - cron: "30 13 * * *"  # 22:30 KST 재시도
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: us_recalls
+
+jobs:
+  build-deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SITE: us_recalls
+    steps:
+      - uses: actions/checkout@v5
+
+      # 06:00 재시도는 03:00 실행이 이미 성공했으면(오늘 날짜 스냅샷 커밋 있음) 아무것도 하지 않는다
+      - name: Skip retry if already updated today
+        id: gate
+        run: |
+          if [ "${{ github.event.schedule }}" = "30 13 * * *" ] && [ "$(cat data/last_run_$SITE.txt 2>/dev/null)" = "$(date -u +%F)" ]; then
+            echo "skip=1" >> "$GITHUB_OUTPUT"; echo "오늘 이미 갱신됨 → 건너뜀"
+          fi
+
+      - uses: actions/setup-python@v6
+        if: steps.gate.outputs.skip != '1'
+        with:
+          python-version: "3.12"
+
+      - name: Test
+        if: steps.gate.outputs.skip != '1'
+        run: python -m unittest discover -s tests -t .
+
+      # 검증 실패 시 exit 1 → 아래 배포·커밋은 건너뛰고 직전 버전이 그대로 서비스된다
+      - name: Fetch, validate, build
+        if: steps.gate.outputs.skip != '1'
+        env:
+          SITE_URL: https://carrecalllookup.com
+        run: python run.py $SITE
+
+      - name: Deploy to Cloudflare Pages
+        if: steps.gate.outputs.skip != '1'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist/us_recalls --project-name=${{ vars.RECALLS_CF_PROJECT }} --branch=main
+
+      # 매일 데이터 스냅샷을 커밋 → 저장소 활동이 생겨 60일 비활성 규칙으로 cron이 꺼지지 않는다
+      - name: Commit data snapshot
+        if: steps.gate.outputs.skip != '1'
+        run: |
+          git config user.name "site-engine-bot"
+          git config user.email "site-engine-bot@users.noreply.github.com"
+          git add data
+          git commit -m "data: $SITE $(date -u +%F)" || echo "no changes"
+          # 실행 중에 코드가 push되면 거절되므로, 최신 main 위에 다시 얹어서 올린다
+          git pull --rebase -q origin main
+          git push
+
+      - name: Telegram report
+        if: always() && steps.gate.outputs.skip != '1'
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python notify.py ${{ job.status }} $SITE
