@@ -185,6 +185,39 @@ class PagesTest(unittest.TestCase):
         self.assertIn('href="/"', html)
         self.assertNotIn("404.html", self.rels)  # 사이트맵에 넣지 않는다
 
+    def test_new_this_week_page(self):
+        html = self.read("new/index.html")
+        self.assertIn("<h1>New Car Recalls This Week</h1>", html)
+        self.assertIn('href="/recall/23v283000/"', html)       # 가장 최근(2023-04-20)
+        self.assertNotIn('href="/recall/22v', html)            # 14일 창 밖
+        self.assertIn("Apr 7, 2023", html)                    # 1건뿐이라 14일로 넓힌 창의 시작일
+        self.assertIn('href="/recalls/2023/04/"', html)
+        self.assertIn("new/", self.rels)
+
+    def test_month_pages(self):
+        for it in items():
+            y, m = it["report_date"][:4], it["report_date"][5:7]
+            html = self.read(f"recalls/{y}/{m}/index.html")
+            self.assertIn(f'href="/recall/{it["id"].lower()}/"', html)
+            self.assertIn(f"recalls/{y}/{m}/", self.rels)
+        html = self.read("recalls/2022/05/index.html")
+        self.assertIn("<h1>Car Recalls Filed in May 2022</h1>", html)
+        self.assertIn('href="/recalls/2022/01/"', html)  # 이전 달(리콜이 있는 달)
+        self.assertIn('href="/recalls/2022/10/"', html)  # 다음 달
+        self.assertFalse((self.out / "recalls/2022/02").exists())  # 리콜 없는 달은 만들지 않는다
+
+    def test_month_index(self):
+        html = self.read("recalls/index.html")
+        self.assertIn("<h1>Car Recalls by Month</h1>", html)
+        for href in re.findall(r'href="/(recalls/\d{4}/\d{2}/)"', html):
+            self.assertTrue((self.out / href / "index.html").exists(), href)
+        self.assertEqual(len(re.findall(r'href="/recalls/\d{4}/\d{2}/"', html)), 5)
+
+    def test_home_links_new_and_months(self):
+        html = self.read("index.html")
+        self.assertIn('href="/new/"', html)
+        self.assertIn('href="/recalls/"', html)
+
     def test_vin_json_per_make(self):
         d = json.loads(self.read("vin/honda.json"))
         ids = d["y"]["accord"]["2016"]

@@ -292,6 +292,7 @@ FOOTER = (
     "Recall details come from NHTSA’s public recall database and are checked for updates every day. "
     f'Always confirm with your VIN at <a href="{NHTSA_URL}" rel="nofollow">nhtsa.gov/recalls</a>.</p>'
     f'<p>NHTSA Vehicle Safety Hotline: {_tel(HOTLINE)} · <a href="/latest/">Latest recalls</a> · '
+    '<a href="/recalls/">Recalls by month</a> · '
     '<a href="/do-not-drive/">Do not drive list</a> · <a href="/about/">About this site</a> · '
     '<a href="/privacy/">Privacy</a> · <a href="/contact/">Contact</a></p>'
     "<!--UPDATED--></div></footer>"
@@ -616,6 +617,95 @@ def _list_page(L, rel, h1, lead, items, desc):
     return rel, L.page(rel, f"{h1} | {SITE_NAME}", desc, body, [(h1, rel)])
 
 
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
+          "November", "December"]
+
+
+def _month_name(ym):
+    return f"{MONTHS[int(ym[5:7]) - 1]} {ym[:4]}"
+
+
+def _month_rel(ym):
+    return f"recalls/{ym[:4]}/{ym[5:7]}/"
+
+
+def _by_month(items):
+    """{"2026-12": [item, 최신 먼저]} — NHTSA 접수일 기준."""
+    out = defaultdict(list)
+    for it in _newest(it for it in items if it["report_date"]):
+        out[it["report_date"][:7]].append(it)
+    return dict(sorted(out.items()))
+
+
+def _month_page(L, ym, lst, prev, nxt, current):
+    rel, name = _month_rel(ym), _month_name(ym)
+    groups = defaultdict(list)
+    for it in lst:
+        groups[maker_of(it)].append(it)
+    order = sorted(groups, key=lambda k: (-len(groups[k]), k))
+    so_far = " so far" if current else ""
+    answer = ('<section class="answer" aria-label="Summary">'
+              f'<p class="big"><strong>{_plural(len(lst), "recall")}</strong> reported to NHTSA in {esc(name)}{so_far}, '
+              f"from {_plural(len(order), 'automaker')}.</p>{_severity_line(lst)}"
+              + ("<p>This month is still in progress. New recalls are added every day.</p>" if current else "")
+              + "</section>")
+    nav = ['<nav class="month-nav" aria-label="Months">']
+    nav.append(f'<a href="/{_month_rel(prev)}" rel="prev">‹ {esc(_month_name(prev))}</a>' if prev else "<span></span>")
+    nav.append('<a href="/recalls/">All months</a>')
+    nav.append(f'<a href="/{_month_rel(nxt)}" rel="next">{esc(_month_name(nxt))} ›</a>' if nxt else "<span></span>")
+    nav = "".join(nav) + "</nav>"
+    sections = "".join(f"<h2>{esc(k)} ({len(groups[k])})</h2>{rows(groups[k])}" for k in order)
+    body = f"<h1>Car Recalls Filed in {esc(name)}</h1>{answer}{nav}{sections}{nav}"
+    title = f"Car Recalls Filed in {name} ({len(lst)}) | {SITE_NAME}"
+    desc = (f"{_plural(len(lst), 'US car recall')} reported to NHTSA in {name}{so_far}: "
+            + ", ".join(order[:6]) + (", and more" if len(order) > 6 else "") + ". What’s wrong and how it gets fixed.")
+    crumbs = [("Recalls by month", "recalls/"), (name, rel)]
+    return rel, L.page(rel, title, desc[:300], body, crumbs)
+
+
+def _month_index(L, months):
+    years = defaultdict(list)
+    for ym, lst in months.items():
+        years[ym[:4]].append((ym, len(lst)))
+    parts = []
+    for y in sorted(years, reverse=True):
+        lis = "".join(f'<li><a href="/{_month_rel(ym)}">{MONTHS[int(ym[5:7]) - 1]}</a> <span>{n}</span></li>'
+                      for ym, n in sorted(years[y], reverse=True))
+        parts.append(f'<h2>{y}</h2><ul class="months">{lis}</ul>')
+    total = sum(len(v) for v in months.values())
+    body = ("<h1>Car Recalls by Month</h1>"
+            f'<section class="answer" aria-label="Summary"><p class="big"><strong>{_plural(total, "recall")}</strong> '
+            "for model year 2015 and newer cars, grouped by the month the automaker reported them to NHTSA.</p>"
+            '<p>Looking for the newest? See <a href="/new/">this week’s new recalls</a>.</p></section>'
+            + "".join(parts))
+    desc = "US car recalls by month: every recall for model year 2015 and newer cars, grouped by the month it was filed."
+    return "recalls/", L.page("recalls/", f"Car Recalls by Month | {SITE_NAME}", desc, body,
+                              [("Recalls by month", "recalls/")])
+
+
+def _new_page(L, items, newest):
+    end = date.fromisoformat(newest)
+    for days in (7, 14):
+        start = (end - timedelta(days=days - 1)).isoformat()
+        lst = _newest(it for it in items if it["report_date"] and it["report_date"] >= start)
+        if len(lst) >= 5:
+            break
+    span_txt = f"{_fmt_date(start)} to {_fmt_date(newest)}"
+    ym = newest[:7]
+    body = ("<h1>New Car Recalls This Week</h1>"
+            f'<section class="answer" aria-label="Summary"><p class="big"><strong>{_plural(len(lst), "recall")}</strong> '
+            f"reported to NHTSA from {esc(span_txt)}, newest first.</p>{_severity_line(lst)}{_warn_lines(lst)}"
+            "<p>Automakers file recalls with NHTSA, and they appear here once NHTSA publishes them, usually within a "
+            "few days. This page is updated every day.</p></section>"
+            f'<h2 class="vh">Recalls</h2>{rows(lst)}'
+            f'<p class="more"><a href="/{_month_rel(ym)}">All {esc(_month_name(ym))} recalls</a> · '
+            '<a href="/latest/">Last 90 days</a> · <a href="/recalls/">Recalls by month</a></p>')
+    heads = "; ".join(T.headline(it).rstrip(".") for it in lst[:2])
+    desc = f"New car recalls this week ({span_txt}): {heads}."
+    return "new/", L.page("new/", f"New Car Recalls This Week ({len(lst)}) | {SITE_NAME}", desc[:300], body,
+                          [("New this week", "new/")])
+
+
 FAQ = [
     ("Are recall repairs free?",
      "Almost always. Federal law requires the automaker to fix safety defects at no cost for vehicles up to "
@@ -665,7 +755,8 @@ def _home(L, tr, items):
         f'<div class="urgent-links"><a class="u-dnd" href="/do-not-drive/"><b>{dnd}</b><span>do-not-drive recalls</span></a>'
         f'<a class="u-park" href="/park-outside/"><b>{park}</b><span>park-outside recalls (fire risk)</span></a></div>'
         f'<h2>Latest recalls</h2>{rows(_newest(items)[:6], compact=True, vehicle_first=True)}'
-        '<p class="more"><a href="/latest/">See all recent recalls</a></p>'
+        '<p class="more"><a href="/new/">New this week</a> · <a href="/latest/">Last 90 days</a> · '
+        '<a href="/recalls/">Recalls by month</a></p>'
         f'<section class="faq"><h2>Good to know</h2>{faq}</section>'
     )
     desc = ("Free car recall lookup: search US vehicle safety recalls by make, model, year or VIN. "
@@ -829,6 +920,14 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
                             f"Reported in the {LATEST_DAYS} days up to {_fmt_date(newest)}, newest at the top.",
                             _newest(it for it in items if it["report_date"] >= latest_from),
                             "The newest US car, SUV, truck and motorcycle recalls, updated daily."))
+    pages.append(_new_page(L, items, newest))
+    months = _by_month(items)
+    keys = list(months)
+    for i, ym in enumerate(keys):
+        pages.append(_month_page(L, ym, months[ym], keys[i - 1] if i else None,
+                                 keys[i + 1] if i + 1 < len(keys) else None, ym == keys[-1] and not sample
+                                 and ym == date.today().isoformat()[:7]))
+    pages.append(_month_index(L, months))
     pages.append(_about(L))
     pages.append(_privacy(L))
     pages.append(_contact(L))
