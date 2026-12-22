@@ -155,6 +155,10 @@ class RedesignRulesTest(unittest.TestCase):
 
     def test_replaced_by(self):
         self.assertEqual(T.replaced_by(item(remedy="This recall has been replaced by recall 24V838.")), "24V838000")
+        # 실제 문구들 (2026-12-22: 40건 중 5건만 잡히던 것)
+        self.assertEqual(T.replaced_by(item(notes="This recall has been superseded by Recall 23V361.")), "23V361000")
+        self.assertEqual(T.replaced_by(item(remedy="Superseded by 18V-685.")), "18V685000")
+        self.assertEqual(T.replaced_by(item(notes="replaced by NHTSA recall number 22V-354.")), "22V354000")
         self.assertEqual(T.replaced_by(item(remedy="Dealers will fix it.")), "")
 
     def test_tags(self):

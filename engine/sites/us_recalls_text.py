@@ -270,11 +270,13 @@ def software_only(item):
     return bool(_SOFT.search(r)) and not _HARD.search(r)
 
 
-_REPLACED = re.compile(r"replaced by (?:recall )?(\d{2}V)-?(\d{3})(\d{3})?", re.I)
+# "replaced by 18V-685", "superseded by Recall 23V361", "replaced by NHTSA recall number 22V-354"
+_REPLACED = re.compile(r"(?:replaced|superseded) by (?:nhtsa )?(?:safety )?(?:recall )?(?:campaign )?(?:numbers? )?(?:no\.? )?"
+                       r"(\d{2}V)-?(\d{3})(\d{3})?\b", re.I)
 
 
 def replaced_by(item):
-    m = _REPLACED.search(item.get("remedy") or "")
+    m = _REPLACED.search(" ".join(item.get(k) or "" for k in ("remedy", "notes")))
     return f"{m.group(1).upper()}{m.group(2)}{m.group(3) or '000'}" if m else ""
 
 

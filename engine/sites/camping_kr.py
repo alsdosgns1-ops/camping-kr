@@ -577,7 +577,7 @@ def _weather_html(days, base):
             f'<p class="muted">기상청 단기예보 ({esc(base)} 발표, 캠핑장 주변 시군구 기준)</p></section>')
 
 
-ASSET_VERSION = "7"
+ASSET_VERSION = "8"
 
 
 class Renderer:
@@ -618,10 +618,24 @@ class Renderer:
 <script src="/assets/app.js?v={ASSET_VERSION}" defer></script>{ld}</head>
 <body{' class="has-bar"' if bar else ''}><a class="skip" href="#main">본문 바로가기</a>
 <header class="top"><div class="w hd"><a class="logo" href="/">{SITE_NAME}</a>
-<nav aria-label="주 메뉴"><a href="/map/">지도</a><a href="/near/">근교</a><a href="/theme/">테마</a><a href="/checklist/">준비물</a><a href="/saved/">찜<span class="cnt" data-saved-count></span></a></nav></div></header>
-<main id="main" class="w{' wide' if wide else ''}">{banner}{crumb}{body}{self.affiliate(aff)}
-<footer>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
+<nav aria-label="주 메뉴">{self.menu(rel)}</nav></div></header>
+<main id="main" tabindex="-1" class="w{' wide' if wide else ''}">{banner}{crumb}{body}{self.affiliate(aff)}
+<footer><nav class="foot" aria-label="사이트 정보"><a href="/about/">사이트 소개</a><a href="/about/#privacy">개인정보 처리 안내</a><a href="/about/#fix">정보가 틀렸을 때</a></nav>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
 </main>{bar}</body></html>"""
+
+    MENU = [("map/", "지도"), ("near/", "근교"), ("theme/", "테마"), ("checklist/", "준비물"), ("saved/", "찜")]
+    # 메뉴에 없는 페이지가 어느 메뉴 아래인지 (상세·지역 페이지는 표시 없음)
+    SECTION_OF = {"facet/": "theme/", "pet/": "theme/", "forest/": "theme/"}
+
+    def menu(self, rel):
+        cur = next((m for m, _ in self.MENU if rel.startswith(m)), None)
+        cur = cur or next((v for k, v in self.SECTION_OF.items() if rel.startswith(k)), None)
+        out = ""
+        for m, name in self.MENU:
+            mark = (' aria-current="page"' if rel == m else ' aria-current="true"') if m == cur else ""
+            cnt = '<span class="cnt" data-saved-count></span>' if m == "saved/" else ""
+            out += f'<a href="/{m}"{mark}>{name}{cnt}</a>'
+        return out
 
     def affiliate(self, key=None):
         if not self.coupang_url:
@@ -796,7 +810,13 @@ def _detail(c, do, ds, camps, extras):
              ("화로대", c.get("brazier")),
              ("테마", _pretty(c["themes"])),
              ("트레일러·카라반 동반", ", ".join(x for x, ok in (("트레일러", c.get("trailer")), ("카라반", c.get("carav_ok"))) if ok))]
-    rows = "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in facts if v)
+    def cell(k, v):
+        if k == "전화" and _tel(v):
+            return f'<a href="tel:{esc(_tel(v))}">{esc(v)}</a>'
+        if k == "주소":
+            return (f'{esc(v)} <button type="button" class="copy lnk" data-copy="{esc(v)}">주소 복사</button>')
+        return esc(v)
+    rows = "".join(f"<tr><th>{k}</th><td>{cell(k, v)}</td></tr>" for k, v in facts if v)
     body += f'<section class="c"><h2>기본 정보</h2><table class="facts">{rows}</table></section>'
 
     if c.get("sites") or c.get("bottom") or c.get("toilets") or c.get("showers"):
@@ -1051,6 +1071,65 @@ def _checklist_page(emit):
          crumbs=[("준비물", "checklist/")])
 
 
+# ---------- 소개·개인정보 안내, 404 ----------
+
+def _about_page(emit, n, has_aff):
+    aff = ('<p>일부 페이지의 캠핑용품 링크는 쿠팡 파트너스 링크입니다. 링크로 구매하면 이 사이트가 일정액의 수수료를 받으며, '
+           '구매 가격은 같습니다.</p>' if has_aff else "")
+    body = (
+        '<h1>사이트 소개</h1>'
+        f'<p class="lead">캠핑장 찾기는 전국 캠핑장 {n:,}곳의 공공데이터를 매일 새벽 자동으로 받아 지역·조건·지도로 '
+        '보여 주는 사이트입니다. 회원 가입이나 로그인 없이 씁니다.</p>'
+        '<section class="c"><h2>정보는 어디서 오나요</h2><ul class="tips">'
+        '<li>캠핑장 기본 정보·사진: 한국관광공사 고캠핑 정보 조회서비스</li>'
+        '<li>반려동물 동반 여행지: 한국관광공사 반려동물 동반여행 서비스</li>'
+        '<li>국립공원 야영장 요금: 국립공원공단 예약시설상세정보</li>'
+        '<li>자연휴양림: 전국휴양림표준데이터</li>'
+        '<li>날씨: 기상청 단기예보 (제공될 때만)</li></ul>'
+        '<p>모두 공공데이터포털에서 받습니다. 매일 새로 받은 자료가 크게 비거나 형식이 바뀌면 그날은 갱신하지 않고 '
+        '전날 정보를 그대로 둡니다.</p></section>'
+        '<section class="c" id="fix"><h2>정보가 틀렸을 때</h2>'
+        '<p>이 사이트는 공공데이터를 그대로 보여 주므로, 요금·운영 기간·예약 방법은 실제와 다를 수 있습니다. '
+        '<b>예약 전에는 캠핑장에 직접 확인하세요.</b></p>'
+        '<p>캠핑장 운영자라면 <a href="https://gocamping.or.kr" rel="nofollow noopener" target="_blank">고캠핑'
+        f'{NEW_WIN}</a>에 등록된 정보를 고치면 하루나 이틀 뒤 이 사이트에도 반영됩니다. '
+        '목록에서 빠진 캠핑장(폐업·등록 해제)은 이 사이트에서도 페이지가 사라집니다.</p></section>'
+        '<section class="c" id="privacy"><h2>개인정보 처리 안내</h2><ul class="tips">'
+        '<li>이 사이트는 이름·연락처 같은 개인정보를 받지 않고, 로그인이나 회원 가입이 없습니다.</li>'
+        '<li><b>찜 목록과 준비물 체크</b>는 쓰는 기기의 브라우저(localStorage)에만 저장되며 서버로 보내지 않습니다. '
+        '브라우저의 사이트 데이터를 지우면 함께 지워집니다.</li>'
+        '<li><b>내 주변</b> 버튼을 누를 때만 브라우저가 위치 권한을 묻습니다. 위치는 화면에서 거리 계산에만 쓰고 '
+        '저장하거나 보내지 않습니다.</li>'
+        '<li>지도는 카카오맵, 글꼴은 Google Fonts, 사진 축소는 wsrv.nl을 거칩니다. 이 서비스들은 일반 웹 요청처럼 '
+        '접속 정보(IP 주소 등)를 받을 수 있으며, 각 회사의 개인정보 처리방침을 따릅니다.</li></ul>'
+        f'{aff}</section>')
+    emit("about/", "사이트 소개와 개인정보 처리 안내",
+         "캠핑장 찾기가 쓰는 공공데이터, 정보가 틀렸을 때 고치는 방법, 개인정보 처리 안내.", body,
+         crumbs=[("사이트 소개", "about/")])
+
+
+def _not_found_page(out_dir, R, region_links):
+    """Cloudflare Pages는 404.html이 있으면 없는 주소에 이 파일을 404 상태로 준다 (없으면 홈을 200으로 줌)."""
+    body = (
+        '<section class="nf"><p class="kicker-plain">404</p><h1>찾는 페이지가 없습니다</h1>'
+        '<p class="lead">주소가 잘못 입력되었거나, 페이지가 옮겨졌을 수 있습니다.</p>'
+        '<p class="nf-camp" hidden>캠핑장 페이지라면 그 캠핑장이 공공데이터 목록에서 빠졌을 수 있습니다 '
+        '(폐업·휴업·등록 해제). 이름으로 다시 찾아보세요.</p>'
+        '<form class="search" role="search" action="/map/"><label class="sr" for="nq">캠핑장 검색</label>'
+        '<input id="nq" name="q" type="search" placeholder="캠핑장 이름이나 지역" autocomplete="off" enterkeyhint="search">'
+        '<button class="btn">검색</button></form>'
+        '<div class="row"><a class="btn ghost" href="/">홈으로</a><a class="btn ghost" href="/map/">지도에서 찾기</a>'
+        '<a class="btn ghost" href="/near/">도시 근교</a><a class="btn ghost" href="/theme/">계절·테마</a></div></section>'
+        f'<section class="c"><h2>지역별 캠핑장</h2><div class="grid">{"".join(region_links)}</div></section>')
+    html = R.page("", "페이지를 찾을 수 없습니다", "요청한 페이지가 없습니다.", body)
+    html = re.sub(r'<link rel="canonical" href="[^"]*">', "", html, count=1)
+    html = re.sub(r'<meta property="og:url" content="[^"]*">', "", html, count=1)
+    if '<meta name="robots"' not in html:
+        html = html.replace("<title>", '<meta name="robots" content="noindex"><title>', 1)
+    html = html.replace("<body", '<body data-nf', 1)
+    (out_dir / "404.html").write_text(html, "utf-8")
+
+
 def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     """페이지를 쓰고, 사이트맵에 넣을 경로 목록을 돌려준다."""
     extras = dict(extras or {})
@@ -1182,6 +1261,9 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
          '<script type="application/json" id="fnames">'
          + json.dumps({fs: n for fs, n, _ in FACETS}, ensure_ascii=False) + "</script>",
          crumbs=[("찜", "saved/")])
+
+    _about_page(emit, len(items), bool(coupang_url))
+    _not_found_page(out_dir, R, region_links)
 
     # 홈
     with_img = [c for c in items if c.get("image")]

@@ -184,10 +184,22 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn('rel="canonical"', html)
         self.assertIn('href="/"', html)
         self.assertNotIn("404.html", self.rels)  # 사이트맵에 넣지 않는다
+        self.assertIn('id="nf-hint"', html)          # find.js가 'Did you mean' / 없는 리콜 안내를 넣는 자리
+        self.assertIn("data-vin", html)               # VIN 확인으로 바로 이어진다
+        self.assertNotIn('og:url', html)
+
+    def test_share_preview_and_short_description(self):
+        import re
+        for rel in ("index.html", "honda/accord/2016/index.html", "recall/23v283000/index.html"):
+            html = self.read(rel)
+            self.assertIn('<meta property="og:title"', html)
+            self.assertIn('<meta property="og:url" content="https://', html)
+            desc = re.search(r'<meta name="description" content="([^"]*)"', html).group(1)
+            self.assertLessEqual(len(desc.replace("&#x27;", "'").replace("&amp;", "&")), 161, rel)
 
     def test_new_this_week_page(self):
         html = self.read("new/index.html")
-        self.assertIn("<h1>New Car Recalls This Week</h1>", html)
+        self.assertIn("<h1>New Car Recalls in the Last Two Weeks</h1>", html)  # 7일에 5건 미만 → 14일, 제목도 맞춘다
         self.assertIn('href="/recall/23v283000/"', html)       # 가장 최근(2023-04-20)
         self.assertNotIn('href="/recall/22v', html)            # 14일 창 밖
         self.assertIn("Apr 7, 2023", html)                    # 1건뿐이라 14일로 넓힌 창의 시작일

@@ -199,7 +199,7 @@ def row(it, show_vehicles=True, compact=False, years=None, vehicle_first=False):
     tags = tag_html(it)
     veh = ""
     if years:
-        veh = f'<p class="veh">Model years {esc(_years_text(years))}</p>'
+        veh = f'<p class="veh">Model year{"s" if len(set(years)) > 1 else ""} {esc(_years_text(years))}</p>'
     elif show_vehicles and not vehicle_first:
         veh = f'<p class="veh">{esc(vehicle_line(it))}</p>'
     body = ""
@@ -309,6 +309,11 @@ class Layout:
     def page(self, rel, title, desc, body, crumbs=(), header_search=True, aside="", top=""):
         """crumbs: [(이름, rel)] — 홈 다음부터."""
         canon = f"{self.base}/{rel}"
+        desc = T._clip(" ".join(str(desc).split()), 160)  # 검색 결과에 잘리지 않는 길이, 단어 중간에서 자르지 않음
+        og = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">'
+              f'<meta property="og:title" content="{esc(title.rsplit(" | ", 1)[0])}">'
+              f'<meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}">'
+              '<meta name="twitter:card" content="summary">')
         trail = [("Home", "")] + list(crumbs)
         nav = " <span aria-hidden=true>›</span> ".join(
             f'<a href="/{r}">{esc(n)}</a>' if i < len(trail) - 1 else f'<span aria-current="page">{esc(n)}</span>'
@@ -327,7 +332,7 @@ class Layout:
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{esc(title)}</title><meta name=\"description\" content=\"{esc(desc)}\">"
-            f'<link rel="canonical" href="{esc(canon)}">{robots}'
+            f'<link rel="canonical" href="{esc(canon)}">{og}{robots}'
             f'<link rel="stylesheet" href="/assets/style.css?v={self.ver}">'
             f'<script type="application/ld+json">{ld}</script>'
             f'<script src="/assets/find.js?v={self.ver}" defer></script></head><body>'
@@ -347,7 +352,9 @@ def _year_chips(ms, mds, years, current=None):
     links = []
     for y in sorted(years):
         cur = ' aria-current="page"' if y == current else ""
-        links.append(f'<a href="/{ms}/{mds}/{y}/"{cur}>{y}<span>{len(years[y])}</span></a>')
+        n = len(years[y])
+        links.append(f'<a href="/{ms}/{mds}/{y}/"{cur}>{y}<span><span class="vh">: </span>{n}'
+                     f'<span class="vh"> recall{"" if n == 1 else "s"}</span></span></a>')
     allcur = ' aria-current="page"' if current is None else ""
     links.append(f'<a class="all" href="/{ms}/{mds}/"{allcur}>All years</a>')
     return f'<nav class="years" aria-label="Model years">{"".join(links)}</nav>'
@@ -581,8 +588,13 @@ def _recall_page(L, it, model_slug):
     status.append('<span class="tag t-free">Free repair</span>' if T.is_free(it)
                   else '<span class="tag t-pending">Ask about cost</span>')
     replaced = T.replaced_by(it)
-    repl = (f'<p class="note">This recall was replaced by <a href="/recall/{replaced.lower()}/">recall '
-            f"{replaced[:3]}-{replaced[3:6]}</a>.</p>") if replaced else ""
+    if replaced and replaced in _BUILT:
+        target = f'<a href="/recall/{replaced.lower()}/">recall {replaced[:3]}-{replaced[3:6]}</a>'
+    elif replaced:  # 이 사이트 범위 밖의 리콜(상용차·2015년 이전 등): NHTSA로
+        target = (f'recall {replaced[:3]}-{replaced[3:6]} (<a href="{NHTSA_URL}" rel="nofollow">look it up at '
+                  'nhtsa.gov</a>)')
+    repl = (f'<p class="note">This recall was replaced by {target}. Follow the newer recall for the repair.</p>'
+            if replaced else "")
 
     official = "".join(f"<h3>{k}</h3><p>{esc(v)}</p>" for k, v in
                        [("Problem", it["defect"]), ("Risk", it["consequence"]), ("Fix", it["remedy"]),
@@ -604,9 +616,9 @@ def _recall_page(L, it, model_slug):
             f'<div class="official">{official}</div>')
     aside = (f'<section class="side-box"><h2>Vehicles covered</h2><ul class="veh-list">{veh}</ul></section>'
              f'<section class="side-box"><h2>Recall facts</h2><dl class="facts">{dl}</dl></section>')
-    title = f"{vehicle_line(it, 2)} recall: {label.lower()} ({nhtsa_no(it)}) | {SITE_NAME}"
+    title = f"{vehicle_line(it, 1)} recall: {label.lower()} ({nhtsa_no(it)}) | {SITE_NAME}"
     desc = f"{head} Affects {vline}. NHTSA {nhtsa_no(it)}. What to do and who to call."
-    return rel, L.page(rel, title, desc[:300], body, [(f"Recall {nhtsa_no(it)}", rel)], aside=aside)
+    return rel, L.page(rel, title, desc, body, [(f"Recall {nhtsa_no(it)}", rel)], aside=aside)
 
 
 def _list_page(L, rel, h1, lead, items, desc):
@@ -691,8 +703,9 @@ def _new_page(L, items, newest):
         if len(lst) >= 5:
             break
     span_txt = f"{_fmt_date(start)} to {_fmt_date(newest)}"
+    when = "This Week" if days == 7 else "in the Last Two Weeks"
     ym = newest[:7]
-    body = ("<h1>New Car Recalls This Week</h1>"
+    body = (f"<h1>New Car Recalls {when}</h1>"
             f'<section class="answer" aria-label="Summary"><p class="big"><strong>{_plural(len(lst), "recall")}</strong> '
             f"reported to NHTSA from {esc(span_txt)}, newest first.</p>{_severity_line(lst)}{_warn_lines(lst)}"
             "<p>Automakers file recalls with NHTSA, and they appear here once NHTSA publishes them, usually within a "
@@ -701,8 +714,8 @@ def _new_page(L, items, newest):
             f'<p class="more"><a href="/{_month_rel(ym)}">All {esc(_month_name(ym))} recalls</a> · '
             '<a href="/latest/">Last 90 days</a> · <a href="/recalls/">Recalls by month</a></p>')
     heads = "; ".join(T.headline(it).rstrip(".") for it in lst[:2])
-    desc = f"New car recalls this week ({span_txt}): {heads}."
-    return "new/", L.page("new/", f"New Car Recalls This Week ({len(lst)}) | {SITE_NAME}", desc[:300], body,
+    desc = f"New car recalls {when.lower()} ({span_txt}): {heads}."
+    return "new/", L.page("new/", f"New Car Recalls {when} ({len(lst)}) | {SITE_NAME}", desc, body,
                           [("New this week", "new/")])
 
 
@@ -731,7 +744,7 @@ PICKER = (
 def _home(L, tr, items):
     counts = {ms: len(_uniq(lst for md in m["models"].values() for lst in md["years"].values()))
               for ms, m in tr.items()}
-    tiles = "".join(f'<li><a href="/{ms}/"><b>{esc(tr[ms]["name"])}</b><span>{counts[ms]:,} recalls</span></a></li>'
+    tiles = "".join(f'<li><a href="/{ms}/"><b>{esc(tr[ms]["name"])}</b> <span>{counts[ms]:,} recalls</span></a></li>'
                     for ms in POPULAR if ms in tr)
     brands = "".join(f'<li><a href="/{ms}/">{esc(m["name"])}</a></li>'
                      for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"].lower()))
@@ -851,13 +864,22 @@ def _contact(L):
                        "car, check your VIN with NHTSA or call a dealer.", body, [("Contact", rel)])
 
 
-def _not_found(L):
-    """Cloudflare Pages는 404.html이 있으면 없는 주소에 이 파일을 404로 준다."""
-    body = ("<h1>We can’t find that page</h1>"
-            "<p>The address may be mistyped, or the recall list may have changed. "
-            "Search for your car above, or go to the <a href=\"/\">home page</a> or the "
-            '<a href="/latest/">latest recalls</a>.</p>')
+def _not_found(L, tr=None):
+    """Cloudflare Pages는 404.html이 있으면 없는 주소에 이 파일을 404로 준다.
+    find.js가 주소를 보고 도와준다: 대문자 주소는 소문자 페이지로, 비슷한 모델은 'Did you mean', 없는 리콜은 NHTSA로."""
+    tr = tr or {}
+    tiles = "".join(f'<li><a href="/{ms}/"><b>{esc(tr[ms]["name"])}</b></a></li>' for ms in POPULAR if ms in tr)
+    body = ('<section class="nf"><h1>We can’t find that page</h1>'
+            '<p class="lead">The address may be mistyped, or the recall list may have changed.</p>'
+            '<p class="nf-hint" id="nf-hint" role="status" hidden></p>'
+            "<p>Search for your car in the box at the top, pick a brand below, or check your VIN.</p></section>"
+            + (f'<h2>Popular brands</h2><ul class="brand-tiles">{tiles}</ul>' if tiles else "")
+            + vin_form(folded=False, summary="Check your VIN")
+            + '<p class="more"><a href="/">Home</a> · <a href="/new/">New this week</a> · '
+              '<a href="/latest/">Latest recalls</a> · <a href="/do-not-drive/">Do not drive list</a></p>')
     html = L.page("", f"Page not found | {SITE_NAME}", "Page not found.", body)
+    html = re.sub(r'<meta property="og:url" content="[^"]*">', "", html, count=1)
+    html = html.replace("<body>", '<body data-nf="1">', 1)
     return re.sub(r'<link rel="canonical" href="[^"]*">(<meta name="robots" content="noindex">)?',
                   '<meta name="robots" content="noindex">', html, count=1)
 
@@ -885,12 +907,17 @@ def vin_json(m):
 
 # ── 전체 빌드 ────────────────────────────────────────────────
 
+_BUILT = set()  # 이번 빌드에 페이지가 있는 리콜 ID (대체 리콜 링크가 404로 가지 않게)
+
+
 def build_site(items, out_dir, base_url, sample=False, home_extra=""):
     out_dir = pathlib.Path(out_dir)
     tr = tree(items)
     newest = max((it["report_date"] for it in items if it["report_date"]), default=date.today().isoformat())
     L = Layout(base_url, sample, _fmt_date(newest) if sample else date.today().strftime("%b %-d, %Y"))
     pages = []
+    _BUILT.clear()
+    _BUILT.update(it["id"] for it in items)
 
     # 리콜 페이지의 차종 링크용: (make, 원문 model) → 묶인 모델 슬러그
     by_key = {(m["raw"], T.model_key(md["raw"])): mds for m in tr.values() for mds, md in m["models"].items()}
@@ -936,7 +963,7 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
 
     for rel, html in pages:
         write_page(out_dir, rel, html)
-    (out_dir / "404.html").write_text(_not_found(L), "utf-8")
+    (out_dir / "404.html").write_text(_not_found(L, tr), "utf-8")
     (out_dir / "index.json").write_text(json.dumps(index_json(tr), separators=(",", ":")), "utf-8")
     (out_dir / "vin").mkdir(parents=True, exist_ok=True)
     for ms, m in tr.items():

@@ -478,3 +478,46 @@ class SitemapLastmodTest(unittest.TestCase):
             core.write_sitemap(out, "https://x.dev", rels, state_path=state, today="2026-12-20")
             core.write_sitemap(out, "https://x.dev", ["a/"], state_path=state, today="2026-12-21")
             self.assertEqual(sorted(json.loads(state.read_text("utf-8"))), ["a/"])
+
+
+class CampingUsabilityTest(unittest.TestCase):
+    """2026-12-22 사용성 재점검: 404, 소개·개인정보, 메뉴 현재 위치, 전화·주소 복사."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.d = tempfile.TemporaryDirectory()
+        cls.out = pathlib.Path(cls.d.name)
+        cls.rels = site.build(items(), cls.out, "https://x.pages.dev")
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.d.cleanup()
+
+    def test_404_page(self):
+        html = (self.out / "404.html").read_text("utf-8")
+        self.assertIn('<meta name="robots" content="noindex">', html)
+        self.assertNotIn('rel="canonical"', html)
+        self.assertIn('action="/map/"', html)               # 검색으로 다시 찾기
+        self.assertIn('href="/region/gyeonggi/"', html)     # 지역 링크
+        self.assertNotIn("404.html", self.rels)             # 사이트맵에 넣지 않는다
+
+    def test_about_page_and_footer_links(self):
+        self.assertIn("about/", self.rels)
+        about = (self.out / "about" / "index.html").read_text("utf-8")
+        self.assertIn('id="privacy"', about)
+        self.assertIn("localStorage", about)
+        home = (self.out / "index.html").read_text("utf-8")
+        self.assertIn('href="/about/#privacy"', home.split("<footer>")[1])
+
+    def test_menu_marks_current_section(self):
+        nav = lambda rel: (self.out / rel / "index.html").read_text("utf-8").split('aria-label="주 메뉴">')[1].split("</nav>")[0]
+        self.assertIn('href="/map/" aria-current="page"', nav("map"))
+        self.assertIn('href="/theme/" aria-current="true"', nav("facet/online"))
+        self.assertNotIn("aria-current", nav(""))
+
+    def test_detail_tel_link_and_copy_address(self):
+        c = next(c for c in items() if c["tel"])
+        html = (self.out / "camp" / c["id"] / "index.html").read_text("utf-8")
+        facts = html.split('class="facts">')[1].split("</table>")[0]
+        self.assertIn('href="tel:', facts)
+        self.assertIn('class="copy lnk" data-copy=', facts)

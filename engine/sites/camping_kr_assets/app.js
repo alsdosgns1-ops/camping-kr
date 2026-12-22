@@ -255,6 +255,64 @@
     paint();
   }
 
+  // ---------- 주소 복사 ----------
+  document.querySelectorAll("button.copy[data-copy]").forEach(function (btn) {
+    var label = btn.textContent;
+    function done(t) { btn.textContent = t; setTimeout(function () { btn.textContent = label; }, 2000); }
+    function legacy() {  // 클립보드 API가 없거나 막힌 브라우저
+      var t = document.createElement("textarea");
+      t.value = btn.dataset.copy; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select();
+      var ok = false; try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+      t.remove();
+      done(ok ? "복사했습니다" : "길게 눌러 복사해 주세요");
+    }
+    btn.addEventListener("click", function () {
+      if (!navigator.clipboard) return legacy();
+      navigator.clipboard.writeText(btn.dataset.copy).then(function () { done("복사했습니다"); }, legacy);
+    });
+  });
+
+  // ---------- 가로 사진 줄: 마우스로 쓰는 화면에 이전·다음 버튼 ----------
+  if (window.innerWidth >= 720 && !(window.matchMedia && matchMedia("(pointer:coarse)").matches)) {
+    document.querySelectorAll(".strip").forEach(function (strip) {
+      if (strip.scrollWidth <= strip.clientWidth + 4) return;
+      var wrap = document.createElement("div"); wrap.className = "strip-wrap";
+      strip.parentNode.insertBefore(wrap, strip); wrap.appendChild(strip);
+      [["prev", "이전", -1], ["next", "다음", 1]].forEach(function (d) {
+        var b = document.createElement("button");
+        b.type = "button"; b.className = "strip-btn " + d[0]; b.setAttribute("aria-label", d[1] + " 사진 보기");
+        b.textContent = d[2] < 0 ? "‹" : "›";
+        b.addEventListener("click", function () { strip.scrollBy({ left: d[2] * strip.clientWidth * 0.8, behavior: "smooth" }); });
+        wrap.appendChild(b);
+      });
+      function paint() {
+        wrap.querySelector(".prev").disabled = strip.scrollLeft < 8;
+        wrap.querySelector(".next").disabled = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 8;
+      }
+      strip.addEventListener("scroll", paint, { passive: true });
+      paint();
+    });
+  }
+
+  // ---------- 긴 목록: 맨 위로 ----------
+  if (document.querySelectorAll(".card").length > 24 && !document.querySelector(".bar")) {
+    var up = document.createElement("button");
+    up.type = "button"; up.className = "to-top"; up.textContent = "↑ 맨 위로"; up.hidden = true;
+    up.addEventListener("click", function () { window.scrollTo({ top: 0, behavior: "smooth" }); document.getElementById("main").focus({ preventScroll: true }); });
+    document.body.appendChild(up);
+    var ticking = false;
+    window.addEventListener("scroll", function () {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () { up.hidden = window.scrollY < 1600; ticking = false; });
+    }, { passive: true });
+  }
+
+  // ---------- 404: 없어진 캠핑장 주소면 안내 한 줄 ----------
+  if (document.body.hasAttribute("data-nf") && /^\/camp\//.test(location.pathname)) {
+    var nfc = document.querySelector(".nf-camp"); if (nfc) nfc.hidden = false;
+  }
+
   // ---------- 찜 목록·비교 페이지 ----------
   var savedBox = document.getElementById("saved");
   if (savedBox) {
@@ -312,6 +370,8 @@
         tbl.hidden = false;
       }
       drawCmp();
+    }).catch(function () {
+      savedBox.innerHTML = '<p class="map-err">찜 목록을 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.</p>';
     });
   }
 
@@ -324,7 +384,7 @@
   var count = document.getElementById("count");
   var results = document.getElementById("results");
   var params = new URLSearchParams(location.search);
-  var all = [], me = null, mm = null, timer = null, meMarker = null;
+  var all = [], me = null, mm = null, timer = null, meMarker = null, limit = 30, more = null;
   q.value = params.get("q") || "";
   var preset = (params.get("f") || "").split(",").filter(Boolean);
   chips.forEach(function (c) {
@@ -379,13 +439,24 @@
     }
     var rows = inView.map(function (p) { return { p: p, d: ref ? km(ref.lat, ref.lng, p[2], p[3]) : null }; });
     rows.sort(function (a, b) { return (a.d || 0) - (b.d || 0); });
+    if (!ref) rows.sort(function (a, b) { return a.p[1].localeCompare(b.p[1], "ko"); });
     results.innerHTML = "";
-    rows.slice(0, 30).forEach(function (r) { results.appendChild(card(r.p, me ? r.d : null)); });
+    rows.slice(0, limit).forEach(function (r) { results.appendChild(card(r.p, me ? r.d : null)); });
     var n = new Intl.NumberFormat("ko-KR");
+    if (more) more.remove();
+    more = null;
     if (!pts.length) { count.textContent = "고른 조건을 모두 만족하는 캠핑장이 없습니다. 조건을 하나 빼거나 검색어를 지워 보세요."; return; }
     var head = "조건에 맞는 캠핑장 " + n.format(pts.length) + "곳";
     if (mm) head += ", 지금 지도 화면에 " + n.format(inView.length) + "곳";
-    count.textContent = head + (inView.length > 30 ? " (" + (me ? "가까운" : "지도 가운데에서 가까운") + " 30곳을 아래에 표시)" : "");
+    var shown = Math.min(limit, inView.length);
+    count.textContent = head + (inView.length > shown ? " (" + (me ? "가까운 " : mm ? "지도 가운데에서 가까운 " : "이름순 ") + n.format(shown) + "곳을 아래에 표시)" : "");
+    if (inView.length > shown) {  // 지도를 못 불러와도 목록으로 끝까지 볼 수 있게
+      more = document.createElement("button");
+      more.type = "button"; more.className = "btn ghost wide more";
+      more.textContent = "30곳 더 보기 (남은 " + n.format(inView.length - shown) + "곳)";
+      more.addEventListener("click", function () { limit += 30; list(filtered()); });
+      results.parentNode.insertBefore(more, results.nextSibling);
+    }
   }
   function syncUrl() {
     var u = new URLSearchParams();
@@ -394,6 +465,7 @@
     history.replaceState(null, "", location.pathname + (u.toString() ? "?" + u : ""));
   }
   function apply(fit) {
+    limit = 30;
     var pts = filtered();
     syncUrl();
     if (mm) mm.show(pts, fit);
