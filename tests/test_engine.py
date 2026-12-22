@@ -149,7 +149,7 @@ class FeatureTest(unittest.TestCase):
         for a in kakao:
             self.assertIn('target="_blank"', a)
             self.assertIn("noopener", a)
-        self.assertIn("카카오맵에서 보기", html)
+        self.assertIn("카카오맵", html)
 
     def test_list_page_has_and_filter_chips(self):
         html = (self._build() / "region" / "gyeonggi" / "index.html").read_text("utf-8")
@@ -334,6 +334,88 @@ class TravelTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CampingPolishTest(unittest.TestCase):
+    """2026-12-22 화면 점검에서 나온 7가지."""
+
+    FOREST = {"n": "자굴산 자연휴양림", "lat": 37.65, "lng": 127.5, "a": "경기도 가평군 가평읍 1", "kind": "공유림",
+              "fee": "개인(어른1000원+청소년600원+어린이300원) 단체(어른800원+청소년500원+어린이200원) 주차 3000원",
+              "stay": "Y", "tel": "031-000-0000", "home": "https://www.foresttrip.go.kr/x", "fac": ""}
+
+    def forests(self):
+        dup = dict(self.FOREST, n="자굴산자연휴양림(의령)", lat=37.65001, tel="", home="", id="b")
+        others = [dict(self.FOREST, n=f"숲{i}자연휴양림", lat=37.0 + i, id=f"o{i}", fee="무료", stay="N",
+                       a=f"경기도 가평군 숲{i}길 {i}") for i in range(3)]
+        return [dict(self.FOREST, id="a"), dup] + others
+
+    def build(self, its=None, **extras):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        out = pathlib.Path(d.name)
+        site.build(its or items(), out, "https://x.pages.dev", extras=extras)
+        return out
+
+    def test_forest_duplicates_merge(self):
+        from engine.sites import camping_kr_extra as X
+        got = X.dedupe_forests(self.forests())
+        names = [f["n"] for f in got]
+        self.assertEqual(len(got), 4)
+        self.assertIn("자굴산 자연휴양림", names)          # 괄호 없는 이름을 남긴다
+        self.assertNotIn("자굴산자연휴양림(의령)", names)
+
+    def test_forest_same_address_merges(self):
+        from engine.sites import camping_kr_extra as X
+        a = dict(self.FOREST, n="갈모봉자연휴양림(고성)", a="경상남도 고성군 고성읍 갈모봉숲길 42", lat=34.98, lng=128.30)
+        b = dict(self.FOREST, n="고성갈모봉 자연휴양림", a="경상남도 고성군 고성읍 갈모봉숲길 42", lat=34.98, lng=128.31)
+        c = dict(self.FOREST, n="옆동네자연휴양림", a="경상남도 고성군 다른길 1", lat=34.99, lng=128.40)
+        got = X.dedupe_forests([a, b, c])
+        self.assertEqual(sorted(f["n"] for f in got), ["고성갈모봉 자연휴양림", "옆동네자연휴양림"])
+
+    def test_forest_keeps_forest_name(self):
+        from engine.sites import camping_kr_extra as X
+        a = dict(self.FOREST, n="방화동가족휴가촌", a="전북 장수군 번암면 1", lat=35.6, lng=127.5)
+        b = dict(self.FOREST, n="방화동자연휴양림", a="전북 장수군 번암면 1", lat=35.6, lng=127.5)
+        self.assertEqual([f["n"] for f in X.dedupe_forests([a, b])], ["방화동자연휴양림"])
+
+    def test_forest_fee_short(self):
+        from engine.sites import camping_kr_extra as X
+        self.assertEqual(X.fee_short("무료"), "무료")
+        self.assertEqual(X.fee_short("어른 1000원"), "어른 1000원")
+        self.assertEqual(X.fee_short(self.FOREST["fee"]), "어른 1,000원 등")
+        self.assertLessEqual(len(X.fee_short("가" * 200)), 31)
+
+    def test_forest_page_tel_stay_short_fee(self):
+        html = (self.build(forests=self.forests()) / "forest" / "index.html").read_text("utf-8")
+        self.assertIn('href="tel:031-000-0000"', html)
+        self.assertIn("숙박 가능", html)
+        self.assertIn("입장료 어른 1,000원 등", html)
+        self.assertNotIn("청소년600원", html)
+        self.assertEqual(html.count("자굴산"), 1)            # 중복 없이 한 번
+        self.assertIn("전국 자연휴양림 4곳", html)
+
+    def test_hero_falls_back_to_gallery(self):
+        its = items()
+        c = next(x for x in its if not x["image"])
+        out = self.build(its, images={c["id"]: {"m": c["modified"], "u": ["https://example.invalid/a/g1.jpg",
+                                                                       "https://example.invalid/a/g2.jpg"]}})
+        html = (out / "camp" / c["id"] / "index.html").read_text("utf-8")
+        hero = html.split("<h1>")[0]
+        self.assertIn('class="hero', hero)
+        self.assertIn("g1.jpg", hero)
+
+    def test_sort_ignores_corporate_prefix(self):
+        its = items()
+        its[0] = dict(its[0], name="(주)가나캠핑")
+        cards = site._cards([its[0], its[1]], sortable=False)
+        self.assertIn('data-k="가나캠핑"', cards)
+        self.assertEqual(site.sort_name("㈜ 하늘캠핑"), "하늘캠핑")
+        self.assertEqual(site.sort_name("주식회사 숲캠핑"), "숲캠핑")
+
+    def test_kakao_button_short(self):
+        acts = " ".join(site._actions(items()[0]))
+        self.assertIn(">카카오맵<", acts)
+        self.assertNotIn("카카오맵에서 보기", acts)
 
 
 class TelegramRetryTest(unittest.TestCase):

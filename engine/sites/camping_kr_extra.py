@@ -309,7 +309,44 @@ def fetch_forests(key, get, deadline):
         if not got or page * 500 >= int(body.get("totalCount") or 0):
             break
         page += 1
-    return list({f["id"]: f for f in out}.values())
+    return dedupe_forests(list({f["id"]: f for f in out}.values()))
+
+
+def _forest_base(name):
+    return re.sub(r"\(.*?\)|\s", "", name)
+
+
+def dedupe_forests(forests, within_km=2.0):
+    """같은 휴양림을 두 기관이 따로 올린 것(예: '자굴산 자연휴양림'·'자굴산자연휴양림(의령)', 2026-12-22 13쌍)을
+    하나로. 괄호 없는 이름을 남기고, 빈 항목은 다른 쪽 값으로 채운다."""
+    out = []
+    for f in sorted(forests, key=lambda f: ("(" in f["n"], "휴양림" not in f["n"], f["n"])):
+        addr = re.sub(r"\s", "", f.get("a") or "")
+
+        def is_same(o):
+            d = km(o["lat"], o["lng"], f["lat"], f["lng"])
+            return ((_forest_base(o["n"]) == _forest_base(f["n"]) and d <= within_km)
+                    or (addr and addr == re.sub(r"\s", "", o.get("a") or ""))  # 이름 순서만 다른 곳 (갈모봉·고성갈모봉)
+                    or d <= 0.3)
+        same = next((o for o in out if is_same(o)), None)
+        if same is None:
+            out.append(dict(f))
+        else:
+            for k, v in f.items():
+                if v and not same.get(k):
+                    same[k] = v
+    return out
+
+
+def fee_short(fee, limit=30):
+    """입장료 원문(요금표 통째인 곳이 많다)을 한 줄로: '어른 1,000원 등'."""
+    fee = re.sub(r"\s+", " ", fee or "").strip()
+    if len(fee) <= 20:
+        return fee
+    m = re.search(r"어른\s*([\d,]+)\s*원", fee)
+    if m:
+        return f"어른 {int(m.group(1).replace(',', '')):,}원 등"
+    return fee[:limit].rstrip() + "…"
 
 
 def addr_region(addr):

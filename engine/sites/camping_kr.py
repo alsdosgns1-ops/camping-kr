@@ -8,6 +8,7 @@ import json
 import math
 import os
 import pathlib
+import re
 import time
 import urllib.parse
 from collections import Counter, defaultdict
@@ -467,7 +468,7 @@ def _card(c, show_region=True, note="", order=0):
     region = esc(c["sigungu"]) if show_region else ""
     meta = (f'<span class="note">{esc(note)}</span>' if note else "") + region
     flags = " ".join(fs for fs, _, pred in FACETS if pred(c))
-    return (f'<a class="card" href="/{_camp_url(c)}" data-n="{esc(c["name"])}" data-m="{esc(c["modified"])}" '
+    return (f'<a class="card" href="/{_camp_url(c)}" data-n="{esc(c["name"])}" data-k="{esc(sort_name(c["name"]))}" data-m="{esc(c["modified"])}" '
             f'data-i="{1 if c.get("image") else 0}" data-d="{order}" data-f="{flags}">{_photo(c, 400, 260)}'
             f'<div class="cb"><b>{esc(c["name"])}</b><span class="rg">{meta}</span>'
             f'<span class="bd">{_badges(c)}</span></div></a>')
@@ -480,10 +481,22 @@ def _chips(counts, skip=()):
                    for fs, fname, _ in FACETS if fs not in skip and (not counts or counts.get(fs)))
 
 
+_CORP = re.compile(r"^\s*(?:\(주\)|㈜|\(유\)|주식회사|유한회사)\s*")
+
+
+def sort_name(name):
+    """정렬용 이름: '(주)·㈜·주식회사'로 시작하는 곳이 목록 맨 앞에 몰리지 않게 (2026-12-22 25곳)."""
+    return _CORP.sub("", name or "").strip()
+
+
+def _tel(t):
+    return "".join(ch for ch in (t or "") if ch.isdigit() or ch == "-")
+
+
 def _cards(camps, show_region=True, sortable=True, skip=(), notes=None):
     """notes가 있으면(근교 페이지의 거리) 주어진 순서를 그대로 쓴다."""
     if not notes:
-        camps = sorted(camps, key=lambda c: (not c.get("image"), c["sigungu"], c["name"]))
+        camps = sorted(camps, key=lambda c: (not c.get("image"), c["sigungu"], sort_name(c["name"])))
     notes = notes or {}
     tools = ""
     if sortable and len(camps) > 6:
@@ -564,7 +577,7 @@ def _weather_html(days, base):
             f'<p class="muted">기상청 단기예보 ({esc(base)} 발표, 캠핑장 주변 시군구 기준)</p></section>')
 
 
-ASSET_VERSION = "6"
+ASSET_VERSION = "7"
 
 
 class Renderer:
@@ -661,7 +674,7 @@ def _actions(c):
         acts.append(f'<a class="btn{" ghost" if online else ""}" href="tel:{esc(tel)}">전화하기</a>')
     if c["lat"] and c["lng"]:
         acts.append(_ext(_kakao(c, "to"), "길찾기"))
-        acts.append(_ext(_kakao(c), "카카오맵에서 보기"))
+        acts.append(_ext(_kakao(c), "카카오맵"))
     if c["homepage"].startswith("http"):
         acts.append(_ext(c["homepage"], "홈페이지"))
     return acts
@@ -993,10 +1006,13 @@ def _forest_pages(emit, extras):
             '<a href="/facet/forest/">휴양림 속 야영장</a>에서 볼 수 있습니다.</p>')
     for do, fs in sorted(by_region.items(), key=lambda kv: -len(kv[1])):
         body += (f'<section class="c"><h2>{esc(do)} {len(fs)}곳</h2><ul class="plain">' + "".join(
-            f'<li><b>{esc(f["n"])}</b> <span class="muted">{esc(f.get("kind", ""))} · {esc(f["a"])}'
-            + (f' · 입장료 {esc(f["fee"])}' if f.get("fee") else "") + "</span> "
+            f'<li><b>{esc(f["n"])}</b>' + (' <span class="bd"><i>숙박 가능</i></span>' if f.get("stay") == "Y" else "")
+            + f' <span class="muted">{esc(f.get("kind", ""))} · {esc(f["a"])}'
+            + (f' · 입장료 {esc(X.fee_short(f["fee"]))}' if f.get("fee") else "") + "</span> "
             + _ext(f'https://map.kakao.com/link/map/{urllib.parse.quote(f["n"])},{f["lat"]},{f["lng"]}', "지도", "lnk")
-            + (" " + _ext(f["home"], "예약·안내", "lnk") if f.get("home", "").startswith("http") else "") + "</li>"
+            + (" " + _ext(f["home"], "예약·안내", "lnk") if f.get("home", "").startswith("http") else "")
+            + (f' <a class="lnk" href="tel:{esc(_tel(f["tel"]))}">{esc(f["tel"])}</a>' if _tel(f.get("tel")) else "")
+            + "</li>"
             for f in sorted(fs, key=lambda f: f["n"])) + "</ul></section>")
     emit("forest/", f"전국 자연휴양림 {len(forests):,}곳", f"전국 자연휴양림 {len(forests):,}곳의 위치·입장료·예약 안내.",
          body, crumbs=[("자연휴양림", "forest/")])
@@ -1038,6 +1054,12 @@ def _checklist_page(emit):
 def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     """페이지를 쓰고, 사이트맵에 넣을 경로 목록을 돌려준다."""
     extras = dict(extras or {})
+    if extras.get("forests"):
+        extras["forests"] = X.dedupe_forests(extras["forests"])
+    # 대표 사진이 없지만 사진첩이 있는 곳(2026-12-22 14곳)은 사진첩 첫 장을 대표로
+    imgs = extras.get("images") or {}
+    items = [dict(c, image=(imgs.get(c["id"]) or {}).get("u", [""])[0]) if not c.get("image")
+             and (imgs.get(c["id"]) or {}).get("u") else c for c in items]
     weather = extras.get("weather") or {}
     extras["_today"] = datetime.now(X.KST).date()
     extras["_knps_by_camp"] = X.knps_match(items, extras.get("knps") or [])

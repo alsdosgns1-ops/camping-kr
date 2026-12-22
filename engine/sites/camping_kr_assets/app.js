@@ -24,9 +24,9 @@
       var k = sel.value;
       cards.sort(function (a, b) {
         if (k === "d") return a.dataset.d - b.dataset.d;
-        if (k === "n") return a.dataset.n.localeCompare(b.dataset.n, "ko");
+        if (k === "n") return (a.dataset.k || a.dataset.n).localeCompare(b.dataset.k || b.dataset.n, "ko");
         if (k === "m") return (b.dataset.m || "").localeCompare(a.dataset.m || "");
-        return (b.dataset.i - a.dataset.i) || a.dataset.n.localeCompare(b.dataset.n, "ko");
+        return (b.dataset.i - a.dataset.i) || (a.dataset.k || a.dataset.n).localeCompare(b.dataset.k || b.dataset.n, "ko");
       });
       cards.forEach(function (c) { box.appendChild(c); });
     });
