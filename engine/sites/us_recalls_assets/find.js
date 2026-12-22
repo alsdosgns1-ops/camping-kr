@@ -190,6 +190,35 @@
     return best;
   }
 
+
+  var vinData = {};
+  function loadMake(slug) {
+    if (!vinData[slug]) {
+      vinData[slug] = fetch("/vin/" + slug + ".json").then(function (r) {
+        if (!r.ok) throw new Error("vin");
+        return r.json();
+      });
+      vinData[slug].catch(function () { delete vinData[slug]; });
+    }
+    return vinData[slug];
+  }
+  var TAGS = { dnd: "Do not drive", park: "Park outside", fire: "Fire risk", pending: "Fix not ready yet" };
+  var SHOW = 5;
+  function fmtDate(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s || "");
+    if (!m) return "";
+    return ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][+m[2] - 1] +
+      " " + (+m[3]) + ", " + m[1];
+  }
+  function para(parts, cls) {
+    var p = el("p", null, cls ? { "class": cls } : null);
+    (parts || []).forEach(function (x) {
+      if (typeof x === "string") p.appendChild(document.createTextNode(x));
+      else p.appendChild(el("a", x[0], { href: x[1] }));
+    });
+    return p;
+  }
+
   function initVin(form) {
     var input = form.querySelector('input[name="vin"]'), out = form.querySelector(".vin-result");
     var count = form.querySelector("#vin-count");
@@ -202,6 +231,61 @@
         else p.appendChild(el("a", x[0], { href: x[1] }));
       });
       out.appendChild(p);
+    }
+
+    // 결과 카드: 차 이름 → 그 연식의 리콜 목록 → "고쳐졌는지"는 VIN으로 공식 확인.
+    // recs: null = 목록을 못 가져옴, [] = 리콜 없음, [[id, 제목, 날짜, [태그]]...]
+    function card(vin, name, make, recs, note, page) {
+      out.innerHTML = "";
+      var box = el("div", null, { "class": "vin-card" });
+      var head = el("p", null, { "class": "vin-car" });
+      head.appendChild(el("strong", name));
+      head.appendChild(el("span", "VIN " + vin, { "class": "vin-no" }));
+      box.appendChild(head);
+      if (recs && recs.length) {
+        var hot = recs.filter(function (x) { return x[3].indexOf("dnd") >= 0 || x[3].indexOf("park") >= 0; }).length;
+        box.appendChild(para([recs.length + " recall" + (recs.length === 1 ? "" : "s") + " for this model year" +
+          (hot ? ", " + hot + " with a do-not-drive or park-outside warning." : ".")], "vin-count"));
+        var ul = el("ul", null, { "class": "vin-list" });
+        recs.slice(0, SHOW).forEach(function (x) {
+          var li = el("li", null, x[3].indexOf("dnd") >= 0 || x[3].indexOf("park") >= 0 ? { "class": "urgent" } : null);
+          var top = el("span", fmtDate(x[2]), { "class": "when" });
+          x[3].forEach(function (t) {
+            if (TAGS[t]) top.appendChild(el("span", TAGS[t], { "class": "tag t-" + t }));
+          });
+          li.appendChild(top);
+          li.appendChild(el("a", x[1], { href: "/recall/" + x[0].toLowerCase() + "/" }));
+          ul.appendChild(li);
+        });
+        box.appendChild(ul);
+        box.appendChild(para([[recs.length > SHOW ? "See all " + recs.length + " recalls" : "What to do about these recalls",
+          page]], "vin-more"));
+      }
+      if (note) box.appendChild(para(note, "vin-note"));
+      var next = el("div", null, { "class": "vin-next" });
+      var q = el("p");
+      q.appendChild(el("strong", "Was your car already fixed? "));
+      q.appendChild(document.createTextNode(
+        "Recalls are listed by model year, and not every car is included. A check with your VIN at NHTSA" +
+        (make.lookup ? " or " + make.name : "") + " shows which recalls apply to this car and whether they were repaired."));
+      next.appendChild(q);
+      var btns = el("p", null, { "class": "vin-btns" });
+      btns.appendChild(el("a", "Check this VIN at NHTSA", { href: NHTSA + "?vin=" + encodeURIComponent(vin),
+        "class": "btn", target: "_blank", rel: "noopener nofollow" }));
+      if (make.lookup) {
+        btns.appendChild(el("a", make.name + " recall lookup", { href: make.lookup, "class": "btn alt",
+          target: "_blank", rel: "noopener nofollow" }));
+      }
+      if (navigator.clipboard) {
+        var cp = el("button", "Copy VIN", { type: "button", "class": "alt" });
+        cp.addEventListener("click", function () {
+          navigator.clipboard.writeText(vin).then(function () { cp.textContent = "Copied"; });
+        });
+        btns.appendChild(cp);
+      }
+      next.appendChild(btns);
+      box.appendChild(next);
+      out.appendChild(box);
     }
     input.addEventListener("input", function () {
       var v = input.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
@@ -234,22 +318,26 @@
             return;
           }
           var x = findModel(make, r);
-          var exact = "To see whether this exact car still needs a repair, check it at ";
           if (!x) {
-            show(["This VIN is a " + year + " " + make.name + " " + (r.Model || "") + ". We couldn’t match the model name. ",
-                  ["Pick it from the " + make.name + " list", "/" + make.slug + "/"], ". " + exact,
-                  ["nhtsa.gov/recalls", nhtsa], "."]);
+            card(v, year + " " + make.name + " " + (r.Model || ""), make, null,
+                 ["We couldn’t match the model name. ", ["Pick it from the " + make.name + " list", "/" + make.slug + "/"], "."]);
             return;
           }
+          var page = "/" + make.slug + "/" + x.slug + "/" + year + "/";
           var name = year + " " + make.name + " " + x.name;
-          if (x.years.indexOf(year) >= 0) {
-            show(["This VIN is a " + name + ". ", ["See its recalls", "/" + make.slug + "/" + x.slug + "/" + year + "/"],
-                  ". " + exact, ["nhtsa.gov/recalls", nhtsa], "."]);
-          } else {
-            show(["This VIN is a " + name + ". We found no recalls for that model year. ",
-                  ["See other " + make.name + " " + x.name + " years", "/" + make.slug + "/" + x.slug + "/"],
-                  ". To be sure, check it at ", ["nhtsa.gov/recalls", nhtsa], "."]);
+          if (x.years.indexOf(year) < 0) {
+            card(v, name, make, [], ["We found no recalls for this model year. ",
+                 ["See other " + make.name + " " + x.name + " years", "/" + make.slug + "/" + x.slug + "/"], "."]);
+            return;
           }
+          return loadMake(make.slug).then(function (d) {
+            var recs = ((d.y[x.slug] || {})[String(year)] || []).filter(function (i) { return d.r[i]; })
+              .map(function (i) { return [i].concat(d.r[i]); });
+            if (recs.length) card(v, name, make, recs, null, page);
+            else card(v, name, make, null, [["See its recalls", page], "."]);
+          }).catch(function () {
+            card(v, name, make, null, [["See its recalls", page], "."]);
+          });
         })
         .catch(function () {
           show(["VIN lookup isn’t available right now. Use the search, or check it at ", ["nhtsa.gov/recalls", nhtsa], "."]);

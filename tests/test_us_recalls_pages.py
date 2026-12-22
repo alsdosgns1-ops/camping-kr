@@ -185,6 +185,35 @@ class PagesTest(unittest.TestCase):
         self.assertIn('href="/"', html)
         self.assertNotIn("404.html", self.rels)  # 사이트맵에 넣지 않는다
 
+    def test_vin_json_per_make(self):
+        d = json.loads(self.read("vin/honda.json"))
+        ids = d["y"]["accord"]["2016"]
+        self.assertTrue(ids)
+        for i in ids:
+            head, day, tags = d["r"][i]
+            self.assertTrue(head)
+            self.assertRegex(day, r"^\d{4}-\d{2}-\d{2}$")
+            self.assertIsInstance(tags, list)
+        # 연식 페이지와 같은 목록·같은 순서
+        html = self.read("honda/accord/2016/index.html")
+        on_page = re.findall(r'<h3><a href="/recall/([0-9a-z]+)/"', html)
+        self.assertEqual([i.lower() for i in ids], on_page)
+        ford = json.loads(self.read("vin/ford.json"))
+        self.assertIn("23V283000", ford["r"])
+        self.assertNotIn("vin/honda.json", self.rels)  # 사이트맵에는 넣지 않는다
+
+    def test_vin_json_tags(self):
+        for p in (self.out / "vin").glob("*.json"):
+            for head, day, tags in json.loads(p.read_text("utf-8"))["r"].values():
+                self.assertTrue(set(tags) <= {"dnd", "park", "fire", "pending"}, p)
+
+    def test_official_lookup_links(self):
+        makes = {m["slug"]: m for m in json.loads(self.read("index.json"))["makes"]}
+        self.assertEqual(makes["honda"]["lookup"], "https://mygarage.honda.com/s/recall-search?brand=honda")
+        self.assertNotIn("lookup", makes["ford"])  # 확인 못 한 브랜드는 NHTSA만
+        for slug, url in P.OFFICIAL_LOOKUP.items():
+            self.assertTrue(url.startswith("https://"), slug)
+
     def test_index_json(self):
         data = json.loads(self.read("index.json"))
         honda = next(m for m in data["makes"] if m["slug"] == "honda")

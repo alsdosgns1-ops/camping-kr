@@ -32,6 +32,23 @@ def _asset_version():
     return h.hexdigest()[:8]
 
 
+# 브랜드 공식 VIN 리콜 조회 페이지. 2026-12-22 실제로 열어 제목까지 확인한 것만 둔다.
+# 확인 못 한 브랜드(봇 차단·404)는 넣지 않는다: VIN 결과에 NHTSA 링크만 나온다.
+_GM = "https://experience.gm.com/recalls"
+_TOYOTA = "https://www.toyota.com/recall/"
+OFFICIAL_LOOKUP = {
+    "chevrolet": _GM, "gmc": _GM, "buick": _GM, "cadillac": _GM,
+    "toyota": _TOYOTA, "lexus": _TOYOTA, "scion": _TOYOTA,
+    "honda": "https://mygarage.honda.com/s/recall-search?brand=honda",
+    "acura": "https://mygarage.honda.com/s/recall-search?brand=acura",
+    "nissan": "https://www.nissanusa.com/owners/recalls-vin.html",
+    "infiniti": "https://www.infinitiusa.com/owners/recalls-vin.html",
+    "subaru": "https://www.subaru.com/recalls",
+    "mazda": "https://www.mazdausa.com/owners/recalls",
+    "volkswagen": "https://www.vw.com/en/owners-and-services/about-my-vehicle/recalls.html",
+    "mercedes-benz": "https://www.mbusa.com/en/recall",
+}
+
 POPULAR = ["ford", "chevrolet", "toyota", "honda", "nissan", "jeep", "hyundai", "kia", "subaru", "ram", "gmc", "tesla"]
 
 
@@ -756,10 +773,23 @@ def _not_found(L):
 
 def index_json(tr):
     return {"makes": [
-        {"slug": ms, "name": m["name"], "models": [
+        {"slug": ms, "name": m["name"], **({"lookup": OFFICIAL_LOOKUP[ms]} if ms in OFFICIAL_LOOKUP else {}),
+         "models": [
             {"slug": mds, "name": md["name"], "years": sorted(md["years"]), "n": len(_uniq(md["years"].values()))}
             for mds, md in sorted(m["models"].items(), key=lambda kv: kv[1]["name"])]}
         for ms, m in sorted(tr.items(), key=lambda kv: kv[1]["name"])]}
+
+
+def vin_json(m):
+    """VIN 결과 카드용 브랜드 하나의 리콜 목록: {"r": {id: [제목, 날짜, [태그]]}, "y": {모델: {연식: [id]}}}.
+    연식 목록은 연식 페이지와 같은 순서(최신 먼저)."""
+    r, y = {}, {}
+    for mds, md in m["models"].items():
+        for year, lst in md["years"].items():
+            y.setdefault(mds, {})[str(year)] = [it["id"] for it in lst]
+            for it in lst:
+                r[it["id"]] = [T.headline(it), it["report_date"] or "", [k for k, _ in T.tags(it)]]
+    return {"r": r, "y": y}
 
 
 # ── 전체 빌드 ────────────────────────────────────────────────
@@ -809,5 +839,8 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
         write_page(out_dir, rel, html)
     (out_dir / "404.html").write_text(_not_found(L), "utf-8")
     (out_dir / "index.json").write_text(json.dumps(index_json(tr), separators=(",", ":")), "utf-8")
+    (out_dir / "vin").mkdir(parents=True, exist_ok=True)
+    for ms, m in tr.items():
+        (out_dir / "vin" / f"{ms}.json").write_text(json.dumps(vin_json(m), separators=(",", ":")), "utf-8")
     shutil.copytree(ASSETS, out_dir / "assets", dirs_exist_ok=True)
     return [rel for rel, _ in pages]
