@@ -340,9 +340,8 @@ def main(argv):
         text = collect(now)
     except Exception as e:  # 점검 자체가 깨져도 알 수 있게 짧게라도 보낸다
         text = f"⚠️ 주간 점검 보고서를 만들지 못했습니다\n{type(e).__name__}: {e}"
-    if "--dry-run" in argv:
-        print(text)
-    else:
+    print(text, flush=True)  # Actions 로그에도 남긴다 (비밀값 없음)
+    if "--dry-run" not in argv:
         _send(text)
     return 0
 
