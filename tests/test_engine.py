@@ -2,6 +2,7 @@ import json
 import re
 import pathlib
 import tempfile
+import time
 import unittest
 
 from engine import core
@@ -260,6 +261,46 @@ class TravelTest(unittest.TestCase):
         f = X.parse_knps(text)[0]
         self.assertEqual((f["park"], f["name"]), ("가야산", "백운동 야영장"))
         self.assertEqual(f["kinds"][0], {"kind": "하우스", "n": 2, "wd": [50000, 55000], "we": [70000, 70000]})
+
+    def test_fetch_forests_real_response_shape(self):
+        """전국휴양림표준데이터는 {"response": …} 없이 {"header", "body"}로 온다 (2026-12-22 실제 응답)."""
+        from engine.sites import camping_kr_extra as X
+        rows = [{"rcrfrstNm": "기찬자연휴양림", "ctprvnNm": "전라남도", "rcrfrstType": "공유림", "admfee": "무료",
+                 "stayngPosblYn": "Y", "mainFcltyNm": "숲속의집+생태숲+야영장",
+                 "rdnmadr": "전라남도 영암군 미암면 곤미현로 1190-76", "telephoneNumber": "061-470-2736",
+                 "homepageUrl": "https://www.foresttrip.go.kr/indvz/main.do?hmpgId=ID02030121",
+                 "latitude": "34.6886543300", "longitude": "126.6002950000"},
+                {"rcrfrstNm": "국립희리산해송자연휴양림", "rcrfrstType": "국유림", "latitude": "36.1", "longitude": "126.6",
+                 "rdnmadr": "충청남도 서천군", "telephoneNumber": "041-953-2230"}]
+        data = {"header": {"resultCode": "00", "resultMsg": "NORMAL SERVICE."},
+                "body": {"items": {"item": rows}, "totalCount": "2", "numOfRows": "500", "pageNo": "1"}}
+        got = X.fetch_forests("k", lambda u: data, time.time() + 60)
+        self.assertEqual(len(got), 2)
+        f = next(x for x in got if x["n"] == "기찬자연휴양림")
+        self.assertEqual((f["tel"], f["kind"], f["stay"], f["fee"]), ("061-470-2736", "공유림", "Y", "무료"))
+        self.assertTrue(f["home"].startswith("https://www.foresttrip.go.kr"))
+
+    def test_fetch_forests_unregistered_key(self):
+        from engine.sites import camping_kr_extra as X
+        err = {"OpenAPI_ServiceResponse": {"cmmMsgHeader": {"returnReasonCode": "30"}}}
+        with self.assertRaises(PermissionError):
+            X.fetch_forests("k", lambda u: err, time.time() + 60)
+
+    def test_tour_list_retries_a_dropped_page(self):
+        """반려동물 목록은 10쪽 중 1~2쪽이 연결 끊김으로 실패한다 (2026-12-22 두 번 재현). 한 쪽 실패로 전체를 버리지 않는다."""
+        from engine.sites import camping_kr_extra as X
+        calls = []
+
+        def get(url):
+            page = int(re.search(r"pageNo=(\d+)", url).group(1))
+            calls.append(page)
+            if page == 2 and calls.count(2) == 1:
+                raise RuntimeError("API 요청 1회 실패 (RemoteDisconnected)")
+            return {"response": {"body": {"items": {"item": [{"contentid": str(page)}]}, "totalCount": 3}}}
+        X.RETRY_WAIT = 0
+        rows = X._tour_list("https://x.invalid/list", "k", {}, get, time.time() + 60, per=1)
+        self.assertEqual([r["contentid"] for r in rows], ["1", "2", "3"])
+        self.assertEqual(calls.count(2), 2)
 
     def test_pet_api_unregistered_is_quiet(self):
         from engine.sites import camping_kr_extra as X

@@ -85,12 +85,27 @@ def platform(url):
 
 # ---------- 공통: 관광공사 API 목록 받기 ----------
 
+RETRY_WAIT = 3  # 초. 목록 한 쪽이 끊기면 잠깐 쉬고 다시 받는다
+
+
+def _get_retry(get, url, tries=3):
+    """관광공사 목록은 10쪽 중 1~2쪽이 '연결 끊김'으로 실패한다 (2026-12-22 GitHub 러너에서 두 번 재현).
+    get 자체는 짧게 한 번만 시도하므로 쪽마다 몇 번 더 시도한다."""
+    for attempt in range(tries):
+        try:
+            return get(url)
+        except Exception:  # noqa: BLE001
+            if attempt == tries - 1:
+                raise
+            time.sleep(RETRY_WAIT)
+
+
 def _tour_list(url_base, key, params, get, deadline, per=1000, max_pages=15):
     out, page = [], 1
     while page <= max_pages and time.time() < deadline:
         q = urllib.parse.urlencode(dict(params, serviceKey=key, numOfRows=per, pageNo=page,
                                         MobileOS="ETC", MobileApp="site-engine", _type="json"))
-        data = get(f"{url_base}?{q}")
+        data = _get_retry(get, f"{url_base}?{q}")
         if "response" not in data:
             raise PermissionError("unregistered")
         body = data["response"]["body"]
@@ -270,9 +285,9 @@ def parse_forest(r):
     if not (name and lat and lng):
         return None
     return {"id": re.sub(r"\W", "", name) + f"{lat:.3f}", "n": name, "lat": round(lat, 5), "lng": round(lng, 5),
-            "a": _pick(r, "rdnmadr", "lnmadr"), "tel": _pick(r, "phoneNumber", "rcrfrstTelno"),
-            "home": _pick(r, "homepageUrl", "hmpgAddr"), "kind": _pick(r, "rcrfrstSe", "rcrfrstDivNm"),
-            "fee": _pick(r, "admfee", "entrcFee", "admissionFee"), "stay": _pick(r, "stayngPosblAt", "lodgePosblAt"),
+            "a": _pick(r, "rdnmadr", "lnmadr"), "tel": _pick(r, "telephoneNumber", "phoneNumber", "rcrfrstTelno"),
+            "home": _pick(r, "homepageUrl", "hmpgAddr"), "kind": _pick(r, "rcrfrstType", "rcrfrstSe", "rcrfrstDivNm"),
+            "fee": _pick(r, "admfee", "entrcFee", "admissionFee"), "stay": _pick(r, "stayngPosblYn", "stayngPosblAt", "lodgePosblAt"),
             "fac": _pick(r, "mainFcltyNm", "fcltyInfo")[:200]}
 
 
@@ -280,10 +295,13 @@ def fetch_forests(key, get, deadline):
     out, page = [], 1
     while page <= 5 and time.time() < deadline:
         q = urllib.parse.urlencode({"serviceKey": key, "pageNo": page, "numOfRows": 500, "type": "json"})
-        data = get(f"{FOREST_API}?{q}")
-        if "response" not in data:
+        data = _get_retry(get, f"{FOREST_API}?{q}")
+        # 표준데이터 API는 {"response": …} 없이 {"header", "body"}로 준다. 미등록 키는
+        # {"OpenAPI_ServiceResponse": …}로 온다.
+        data = data.get("response", data)
+        if "body" not in data:
             raise PermissionError("unregistered")
-        body = data["response"].get("body") or {}
+        body = data.get("body") or {}
         got = body.get("items") or []
         got = got.get("item", []) if isinstance(got, dict) else got
         got = got if isinstance(got, list) else [got]
