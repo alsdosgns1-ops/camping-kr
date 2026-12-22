@@ -5,6 +5,7 @@ import json
 import os
 import pathlib
 import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from datetime import date
@@ -170,5 +171,11 @@ def telegram(text):
         print("[telegram] 토큰 없음 — 전송 생략\n" + text)
         return False
     data = urllib.parse.urlencode({"chat_id": chat, "text": text[:4000]}).encode()
-    urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
-    return True
+    for attempt in range(3):  # 연결이 가끔 끊긴다 (2026-12-22 두 번) → 알림 실패로 워크플로 전체가 실패하지 않게
+        try:
+            urllib.request.urlopen(f"https://api.telegram.org/bot{token}/sendMessage", data, timeout=30)
+            return True
+        except (urllib.error.URLError, OSError):
+            if attempt == 2:
+                raise
+            time.sleep(15)

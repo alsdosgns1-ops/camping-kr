@@ -76,11 +76,13 @@ python3 run.py us_recalls        # NHTSA 파일을 받아 dist/us_recalls 생성
 
 ## 주간 점검 보고서
 
-`tools/weekly_report.py`가 지난 7일의 빌드 성공·실패, 새 리콜, 사이트맵, 주요 페이지 응답, www 리다이렉트를 점검해 텔레그램으로 보냅니다. 문제가 있으면 맨 위에 ⚠️로 먼저 나옵니다.
+`tools/weekly_report.py`가 두 사이트를 점검해 텔레그램으로 보냅니다. 문제가 있으면 맨 위에 ⚠️로 먼저 나옵니다.
 
-- 빌드 서버의 cron이 매주 월요일 09:00 KST에 실행합니다 (로그: `~/.cache/weekly_report.log`).
-- 토큰은 저장소 밖에 둡니다: `~/.config/camping-kr/github_token`, `~/.config/camping-kr/telegram.json`
-- `python3 tools/weekly_report.py --dry-run` 은 보내지 않고 출력만 합니다.
+- 리콜 사이트: 새 리콜·빠진 리콜, 사이트맵, 주요 페이지 응답, www 리다이렉트, 이번 주 새 리콜 목록
+- 캠핑 사이트: 캠핑장 수(새로·빠짐), 자연휴양림·반려동물 장소 수, 사이트맵, 주요 페이지 응답, www 리다이렉트
+- 두 사이트 공통: 최근 7일 빌드 성공·실패, 가장 최근 빌드 로그의 "실패"·"미신청" 메모
+- GitHub Actions `weekly report`가 매주 월요일 09:00 KST에 실행합니다 (Secret `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` 사용).
+- `python3 tools/weekly_report.py --dry-run` 은 보내지 않고 출력만 합니다. 로컬에서는 `~/.config/camping-kr/`의 토큰을 씁니다.
 
 ## 새 사이트 추가
 

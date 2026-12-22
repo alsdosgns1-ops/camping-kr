@@ -336,6 +336,26 @@ if __name__ == "__main__":
     unittest.main()
 
 
+class TelegramRetryTest(unittest.TestCase):
+    """2026-12-22: 텔레그램 연결이 한 번 끊겨 빌드·배포는 성공했는데 워크플로가 실패로 기록됐다."""
+
+    def test_retries_after_connection_reset(self):
+        import os
+        import urllib.error
+        from unittest import mock
+        calls = []
+
+        def fake(*a, **k):
+            calls.append(1)
+            if len(calls) == 1:
+                raise urllib.error.URLError(ConnectionResetError(104, "Connection reset by peer"))
+            return mock.MagicMock()
+        with mock.patch.dict(os.environ, {"TELEGRAM_BOT_TOKEN": "t", "TELEGRAM_CHAT_ID": "c"}), \
+                mock.patch("urllib.request.urlopen", fake), mock.patch("time.sleep"):
+            self.assertTrue(core.telegram("hi"))
+        self.assertEqual(len(calls), 2)
+
+
 class SitemapLastmodTest(unittest.TestCase):
     """lastmod는 페이지 본문이 실제로 바뀐 날만 바뀐다 (매일 바뀌는 바닥글 날짜는 무시)."""
 

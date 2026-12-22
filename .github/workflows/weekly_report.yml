@@ -1,0 +1,29 @@
+name: weekly report
+
+# 두 사이트 주간 점검 → 텔레그램. 매주 월요일 09:00 KST.
+on:
+  schedule:
+    - cron: "0 0 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read   # 빌드 실행 기록과 로그 읽기
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0   # 7일 전 데이터 스냅샷과 비교한다
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - name: Send weekly report
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python tools/weekly_report.py
