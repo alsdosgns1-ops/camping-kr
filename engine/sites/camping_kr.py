@@ -607,8 +607,12 @@ class Renderer:
         og = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">'
               f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}">'
               f'<meta property="og:url" content="{esc(url)}"><meta property="og:locale" content="ko_KR">')
-        if image:
-            og += f'<meta property="og:image" content="{esc(image)}"><meta name="twitter:card" content="summary_large_image">'
+        # 사진이 없는 페이지(지도·근교·준비물 등)는 대표 이미지. 원본은 tools/og_image.html
+        og += f'<meta property="og:image" content="{esc(image or self.base_url + "/assets/og.png")}">'
+        if not image:
+            og += ('<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+                   f'<meta property="og:image:alt" content="{SITE_NAME}">')
+        og += '<meta name="twitter:card" content="summary_large_image">'
         return f"""<!DOCTYPE html>
 <html lang="ko" data-kakao="{esc(KAKAO_JS_KEY)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}">{robots}{VERIFY_META}

@@ -101,6 +101,42 @@ class PagesTest(unittest.TestCase):
         self.assertIn("Do not drive", html)
         self.assertIn("says not to drive", html)
 
+    def test_act_now_biggest_first(self):
+        # 1대짜리 리콜이 수십만 대짜리보다 앞에 오지 않는다. '다른 리콜'은 그대로 최신 먼저.
+        base = next(it for it in items() if it["do_not_drive"])
+        small = dict(base, id="26V900000", units=1, report_date="2026-12-01")
+        big = dict(base, id="20V100000", units=500000, report_date="2020-01-01")
+        for html in (P._grouped([small, big]), self._model_html([small, big])):
+            self.assertIn("Act now", html)
+            self.assertLess(html.index("/recall/20v100000/"), html.index("/recall/26v900000/"))
+        calm = dict(base, do_not_drive=False, park_outside=False, consequence="", remedy="Dealers will fix it, free.")
+        old, new = dict(calm, id="20V100000", units=500000), dict(calm, id="26V900000", units=1)
+        html = P._grouped([new, old])
+        self.assertNotIn("Act now", html)
+        self.assertLess(html.index("/recall/26v900000/"), html.index("/recall/20v100000/"))
+
+    def _model_html(self, its):
+        make = next(iter(P.tree(its).values()))
+        return P._model_page(P.Layout(BASE, False, "x"), make, next(iter(make["models"].values())))[1]
+
+    def test_recall_breadcrumb(self):
+        # 홈 › 브랜드 › 모델 › 연식 › 리콜. 중간 링크는 모두 실제로 있는 페이지
+        n = 0
+        for p in self.out.glob("recall/*/index.html"):
+            html = p.read_text("utf-8")
+            nav = re.search(r"<nav class=crumbs.*?</nav>", html).group(0)
+            links = re.findall(r'<a href="(/[^"]*)">', nav)
+            self.assertEqual(len(links), 4, p)
+            self.assertRegex(links[3], r"^/[^/]+/[^/]+/\d{4}/$")
+            self.assertTrue(links[3].startswith(links[2]) and links[2].startswith(links[1]), p)
+            for h in links:
+                self.assertTrue((self.out / h.lstrip("/") / "index.html").exists(), h)
+            self.assertIn(f'href="/recall/{p.parent.name}/"', self.read(links[3].lstrip("/") + "index.html"))
+            ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html).group(1))
+            self.assertEqual([e["position"] for e in ld["itemListElement"]], [1, 2, 3, 4, 5])
+            n += 1
+        self.assertEqual(n, len(items()))
+
     def test_no_safety_risk_pill(self):
         for p in self.out.rglob("*.html"):
             self.assertNotIn("Safety risk", p.read_text("utf-8"), p)

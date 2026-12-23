@@ -140,6 +140,30 @@ class FeatureTest(unittest.TestCase):
         self.assertIn('"@type": "BreadcrumbList"', html)
         self.assertIn('og:image', html)
 
+    def test_share_image_fallback(self):
+        # 사진이 없는 페이지는 대표 이미지, 사진이 있는 캠핑장은 자기 사진. 모든 페이지에 하나씩만.
+        out = self._build()
+        for rel in ("map/", "near/", "checklist/", "theme/", "about/", "saved/"):
+            f = out / rel / "index.html"
+            if f.exists():
+                html = f.read_text("utf-8")
+                self.assertIn('<meta property="og:image" content="https://', html, rel)
+                self.assertIn("/assets/og.png", html, rel)
+                self.assertIn('content="summary_large_image"', html, rel)
+        self.assertTrue((out / "map" / "index.html").exists())
+        for p in out.rglob("index.html"):
+            self.assertEqual(p.read_text("utf-8").count('property="og:image"'), 1, p)
+        png = (out / "assets" / "og.png").read_bytes()
+        self.assertEqual(png[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual((int.from_bytes(png[16:20], "big"), int.from_bytes(png[20:24], "big")), (1200, 630))
+        self.assertLess(len(png), 300_000)  # 카카오톡 등에서 빨리 뜨게
+        photo = dict(items()[0], image="https://example.invalid/p.jpg")
+        with tempfile.TemporaryDirectory() as d:
+            site.build([photo], pathlib.Path(d), "https://x.pages.dev")
+            html = (pathlib.Path(d) / "camp" / photo["id"] / "index.html").read_text("utf-8")
+        self.assertIn('og:image" content="https://example.invalid/p.jpg"', html)
+        self.assertNotIn("/assets/og.png", html)
+
     def test_external_links_open_new_window(self):
         out = self._build()
         html = (out / "camp" / "100001" / "index.html").read_text("utf-8")

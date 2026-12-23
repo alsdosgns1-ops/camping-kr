@@ -360,8 +360,13 @@ def _year_chips(ms, mds, years, current=None):
     return f'<nav class="years" aria-label="Model years">{"".join(links)}</nav>'
 
 
+def _act_now(items):
+    """급한 리콜, 해당 대수가 많은 순(같으면 받은 순서 = 최신 먼저). 한두 대짜리가 맨 앞에 오지 않게."""
+    return sorted((it for it in items if T.urgent(it)), key=lambda it: -(it["units"] or 0))
+
+
 def _grouped(items, compact=False, other_limit=None, **kw):
-    act = [it for it in items if T.urgent(it)]
+    act = _act_now(items)
     other = [it for it in items if not T.urgent(it)]
     out = ""
     if act:
@@ -488,7 +493,7 @@ def _model_page(L, make, model):
         f"model years {_years_text(ys)}.</p>{_severity_line(all_items)}"
         "<p>Pick your model year to see what applies to your car.</p></section>"
     )
-    act = [it for it in all_items if T.urgent(it)]
+    act = _act_now(all_items)
     other = [it for it in all_items if not T.urgent(it)]
 
     def compact(lst):
@@ -567,7 +572,17 @@ def _steps(it, dealer=None):
     return steps
 
 
-def _recall_page(L, it, model_slug):
+def _recall_crumbs(it, model_slug, tr):
+    """브랜드 › 모델 › 연식 › 리콜. 여러 차종이면 제목과 같은 첫 차종의 가장 새 연식을 쓴다."""
+    make, model, _ = it["vehicles"][0]
+    year = max(y for mk, md, y in it["vehicles"] if (mk, md) == (make, model))
+    ms, mds = T.slug(make), model_slug[(make, model)]
+    m = tr[ms]
+    return [(m["name"], f"{ms}/"), (m["models"][mds]["name"], f"{ms}/{mds}/"), (str(year), f"{ms}/{mds}/{year}/"),
+            (f"Recall {nhtsa_no(it)}", recall_url(it).lstrip("/"))]
+
+
+def _recall_page(L, it, model_slug, tr):
     rel = recall_url(it).lstrip("/")
     label = T.component(it["component"])[0]
     maker = maker_of(it)
@@ -618,7 +633,7 @@ def _recall_page(L, it, model_slug):
              f'<section class="side-box"><h2>Recall facts</h2><dl class="facts">{dl}</dl></section>')
     title = f"{vehicle_line(it, 1)} recall: {label.lower()} ({nhtsa_no(it)}) | {SITE_NAME}"
     desc = f"{head} Affects {vline}. NHTSA {nhtsa_no(it)}. What to do and who to call."
-    return rel, L.page(rel, title, desc, body, [(f"Recall {nhtsa_no(it)}", rel)], aside=aside)
+    return rel, L.page(rel, title, desc, body, _recall_crumbs(it, model_slug, tr), aside=aside)
 
 
 def _list_page(L, rel, h1, lead, items, desc):
@@ -931,7 +946,7 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
             for y, lst in md["years"].items():
                 pages.append(_year_page(L, m, md, y, md["years"], lst))
     for it in items:
-        pages.append(_recall_page(L, it, model_slug))
+        pages.append(_recall_page(L, it, model_slug, tr))
 
     latest_from = (date.fromisoformat(newest) - timedelta(days=LATEST_DAYS)).isoformat()
     pages.append(_list_page(L, "do-not-drive/", "Do Not Drive Recalls",
