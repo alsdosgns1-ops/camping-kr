@@ -361,8 +361,8 @@ def _year_chips(ms, mds, years, current=None):
 
 
 def _act_now(items):
-    """급한 리콜, 해당 대수가 많은 순(같으면 받은 순서 = 최신 먼저). 한두 대짜리가 맨 앞에 오지 않게."""
-    return sorted((it for it in items if T.urgent(it)), key=lambda it: -(it["units"] or 0))
+    """급한 리콜: 운행 금지가 항상 맨 위, 그다음 해당 대수가 많은 순(같으면 받은 순서 = 최신 먼저)."""
+    return sorted((it for it in items if T.urgent(it)), key=lambda it: (not it.get("do_not_drive"), -(it["units"] or 0)))
 
 
 def _grouped(items, compact=False, other_limit=None, **kw):

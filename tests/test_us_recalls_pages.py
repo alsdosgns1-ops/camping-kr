@@ -115,6 +115,16 @@ class PagesTest(unittest.TestCase):
         self.assertNotIn("Act now", html)
         self.assertLess(html.index("/recall/26v900000/"), html.index("/recall/20v100000/"))
 
+    def test_do_not_drive_always_first(self):
+        # 운행 금지는 대수가 적어도 맨 위, 그 안에서는 대수 순
+        base = dict(next(it for it in items() if it["do_not_drive"]), park_outside=False)
+        dnd1 = dict(base, id="24V100000", units=2)
+        dnd2 = dict(base, id="24V200000", units=900)
+        fire = dict(base, id="24V300000", units=700000, do_not_drive=False, consequence="Increases the risk of a fire.")
+        for html in (P._grouped([fire, dnd1, dnd2]), self._model_html([fire, dnd1, dnd2])):
+            pos = [html.index(f"/recall/{i}/") for i in ("24v200000", "24v100000", "24v300000")]
+            self.assertEqual(pos, sorted(pos))
+
     def _model_html(self, its):
         make = next(iter(P.tree(its).values()))
         return P._model_page(P.Layout(BASE, False, "x"), make, next(iter(make["models"].values())))[1]
