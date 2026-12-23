@@ -530,8 +530,12 @@ class CampingUsabilityTest(unittest.TestCase):
         about = (self.out / "about" / "index.html").read_text("utf-8")
         self.assertIn('id="privacy"', about)
         self.assertIn("localStorage", about)
+        self.assertIn('id="contact"', about)
+        self.assertIn('href="mailto:contact@campingkr.com"', about)
+        self.assertIn("문의 메일을 보내면", about)  # 메일로 받는 정보도 개인정보 안내에 적는다
         home = (self.out / "index.html").read_text("utf-8")
         self.assertIn('href="/about/#privacy"', home.split("<footer>")[1])
+        self.assertIn('href="/about/#contact"', home.split("<footer>")[1])
 
     def test_menu_marks_current_section(self):
         nav = lambda rel: (self.out / rel / "index.html").read_text("utf-8").split('aria-label="주 메뉴">')[1].split("</nav>")[0]

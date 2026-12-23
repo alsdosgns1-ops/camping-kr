@@ -22,6 +22,7 @@ KEY_ENV = "DATA_GO_KR_KEY"
 REQUIRED = ("id", "name", "do", "addr")
 MIN_COUNT = 500
 SITE_NAME = "캠핑장 찾기"
+CONTACT_EMAIL = "contact@campingkr.com"   # Cloudflare Email Routing으로 운영자 메일로 전달 (받기 전용)
 SOURCE = "한국관광공사 고캠핑 정보 조회서비스·반려동물 동반여행 서비스, 국립공원공단 예약시설상세정보 (공공데이터포털)"
 API = "https://apis.data.go.kr/B551011/GoCamping/basedList"
 IMAGE_API = "https://apis.data.go.kr/B551011/GoCamping/imageList"
@@ -624,7 +625,7 @@ class Renderer:
 <header class="top"><div class="w hd"><a class="logo" href="/">{SITE_NAME}</a>
 <nav aria-label="주 메뉴">{self.menu(rel)}</nav></div></header>
 <main id="main" tabindex="-1" class="w{' wide' if wide else ''}">{banner}{crumb}{body}{self.affiliate(aff)}
-<footer><nav class="foot" aria-label="사이트 정보"><a href="/about/">사이트 소개</a><a href="/about/#privacy">개인정보 처리 안내</a><a href="/about/#fix">정보가 틀렸을 때</a></nav>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
+<footer><nav class="foot" aria-label="사이트 정보"><a href="/about/">사이트 소개</a><a href="/about/#privacy">개인정보 처리 안내</a><a href="/about/#fix">정보가 틀렸을 때</a><a href="/about/#contact">문의</a></nav>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
 </main>{bar}</body></html>"""
 
     MENU = [("map/", "지도"), ("near/", "근교"), ("theme/", "테마"), ("checklist/", "준비물"), ("saved/", "찜")]
@@ -1098,8 +1099,14 @@ def _about_page(emit, n, has_aff):
         '<p>캠핑장 운영자라면 <a href="https://gocamping.or.kr" rel="nofollow noopener" target="_blank">고캠핑'
         f'{NEW_WIN}</a>에 등록된 정보를 고치면 하루나 이틀 뒤 이 사이트에도 반영됩니다. '
         '목록에서 빠진 캠핑장(폐업·등록 해제)은 이 사이트에서도 페이지가 사라집니다.</p></section>'
+        '<section class="c" id="contact"><h2>문의</h2>'
+        f'<p>이메일: <a href="mailto:{CONTACT_EMAIL}">{CONTACT_EMAIL}</a></p>'
+        '<p>사이트 오류나 잘못 표시된 정보, 개선 의견을 보내 주세요. 문제가 있는 페이지 주소를 함께 적어 주시면 '
+        '확인하기 쉽습니다.</p>'
+        '<p>예약·취소·환불은 이 사이트에서 처리하지 않으니 캠핑장이나 예약한 곳에 직접 문의하세요.</p></section>'
         '<section class="c" id="privacy"><h2>개인정보 처리 안내</h2><ul class="tips">'
-        '<li>이 사이트는 이름·연락처 같은 개인정보를 받지 않고, 로그인이나 회원 가입이 없습니다.</li>'
+        '<li>이 사이트에는 로그인이나 회원 가입이 없고, 이름·연락처를 입력받는 곳도 없습니다.</li>'
+        '<li><b>문의 메일을 보내면</b> 보낸 사람의 메일 주소와 내용을 받게 되며, 답장과 문제 확인에만 씁니다.</li>'
         '<li><b>찜 목록과 준비물 체크</b>는 쓰는 기기의 브라우저(localStorage)에만 저장되며 서버로 보내지 않습니다. '
         '브라우저의 사이트 데이터를 지우면 함께 지워집니다.</li>'
         '<li><b>내 주변</b> 버튼을 누를 때만 브라우저가 위치 권한을 묻습니다. 위치는 화면에서 거리 계산에만 쓰고 '
@@ -1108,7 +1115,7 @@ def _about_page(emit, n, has_aff):
         '접속 정보(IP 주소 등)를 받을 수 있으며, 각 회사의 개인정보 처리방침을 따릅니다.</li></ul>'
         f'{aff}</section>')
     emit("about/", "사이트 소개와 개인정보 처리 안내",
-         "캠핑장 찾기가 쓰는 공공데이터, 정보가 틀렸을 때 고치는 방법, 개인정보 처리 안내.", body,
+         "캠핑장 찾기가 쓰는 공공데이터, 정보가 틀렸을 때 고치는 방법, 문의 메일, 개인정보 처리 안내.", body,
          crumbs=[("사이트 소개", "about/")])
 
 
