@@ -223,3 +223,18 @@ footer.site .wrap>p{max-width:46rem}
 /* 404 (2026-12-22) */
 .nf-hint{background:#fff7e0;border-left:4px solid #d99a00;padding:10px 14px;border-radius:0 8px 8px 0}
 .nf-hint p{margin:0}
+
+/* yearly stats tables */
+.tbl{overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.stats{border-collapse:collapse;width:100%;max-width:46rem;font-size:.97rem}
+table.stats th,table.stats td{padding:9px 10px 9px 0;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top;font-weight:400}
+table.stats thead th{font-size:.82rem;font-weight:600;color:var(--muted)}
+table.stats tbody th{font-weight:600}
+table.stats .num{text-align:right;padding-right:16px;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.stats .note{display:block;font-weight:400}
+@media(max-width:600px){
+  table.stats{font-size:.92rem}
+  table.stats th,table.stats td{padding-right:8px}
+  table.stats .num{padding-right:10px}
+  table.stats thead th{font-size:.76rem}
+}

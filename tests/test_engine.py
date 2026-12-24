@@ -164,6 +164,29 @@ class FeatureTest(unittest.TestCase):
         self.assertIn('og:image" content="https://example.invalid/p.jpg"', html)
         self.assertNotIn("/assets/og.png", html)
 
+    def test_winter_compare_page(self):
+        base = dict(items()[0], lat=37.6, lng=127.0, season="봄,여름,가을,겨울", facilities=["전기", "온수"], hvof=["", ""],
+                    status="운영", glamp_inner=[], carav_inner=[], equip=[])
+        its = [dict(base, id=f"h{i}", name=f"난방대여{i}", equip=["난방기구", "일산화탄소감지기"]) for i in range(3)]
+        its += [dict(base, id=f"g{i}", name=f"따뜻글램핑{i}", glamp_inner=["난방기구", "내부화장실"]) for i in range(3)]
+        its += [dict(base, id="z1", name="휴장난방", equip=["난방기구"], status="휴장"),
+                dict(base, id="z2", name="여름만난방", equip=["난방기구"], season="여름"),
+                dict(base, id="z3", name="먼난방", equip=["난방기구"], lat=35.1, lng=129.0)]
+        with tempfile.TemporaryDirectory() as d:
+            rels = site.build(its, pathlib.Path(d), "https://x.pages.dev")
+            self.assertIn("near/seoul/winter/", rels)
+            html = (pathlib.Path(d) / "near/seoul/winter/index.html").read_text("utf-8")
+            self.assertIn('href="/near/seoul/winter/"', (pathlib.Path(d) / "near/seoul/index.html").read_text("utf-8"))
+        self.assertIn("<em>6곳</em>", html)
+        self.assertIn("난방기구를 빌려주는 곳 3곳", html)
+        self.assertIn("글램핑·카라반 3곳", html)
+        for no in ("휴장난방", "여름만난방", "먼난방"):
+            self.assertNotIn(no, html)
+        with tempfile.TemporaryDirectory() as d:   # 자료가 적으면 만들지 않고 링크도 없다
+            rels = site.build(its[3:6], pathlib.Path(d), "https://x.pages.dev")
+            self.assertNotIn("near/seoul/winter/", rels)
+            self.assertNotIn("seoul/winter", (pathlib.Path(d) / "index.html").read_text("utf-8"))
+
     def test_external_links_open_new_window(self):
         out = self._build()
         html = (out / "camp" / "100001" / "index.html").read_text("utf-8")

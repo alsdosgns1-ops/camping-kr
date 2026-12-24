@@ -4,6 +4,7 @@ import pathlib
 import re
 import tempfile
 import unittest
+from unittest import mock
 
 from engine.sites import us_recalls as site
 from engine.sites import us_recalls_pages as P
@@ -124,6 +125,30 @@ class PagesTest(unittest.TestCase):
         for html in (P._grouped([fire, dnd1, dnd2]), self._model_html([fire, dnd1, dnd2])):
             pos = [html.index(f"/recall/{i}/") for i in ("24v200000", "24v100000", "24v300000")]
             self.assertEqual(pos, sorted(pos))
+
+    def test_stats_page(self):
+        base = next(it for it in items() if len(it["vehicles"]) >= 1)
+        def rec(i, d, u, veh):
+            return dict(base, id=i, report_date=d, units=u, vehicles=veh)
+        A, B = ["FORD", "EXPLORER", 2020], ["TOYOTA", "CAMRY", 2021]
+        its = [rec("26V001000", "2026-02-01", 5, [A]), rec("26V002000", "2026-03-01", 3000000, [A, ["FORD", "EXPLORER", 2021]]),
+               rec("26V003000", "2026-03-02", 10, [A, B]),
+               rec("25V001000", "2025-03-02", 7, [B]), rec("25V002000", "2025-12-30", 7, [B])]
+        with mock.patch.object(P, "STATS_MIN", 1), tempfile.TemporaryDirectory() as d:
+            rels = site.build(its, pathlib.Path(d), BASE, "")
+            self.assertIn("most-recalled-cars/2026/", rels)
+            self.assertNotIn("most-recalled-cars/2025/", rels)
+            html = (pathlib.Path(d) / "most-recalled-cars/2026/index.html").read_text("utf-8")
+            home = (pathlib.Path(d) / "index.html").read_text("utf-8")
+        self.assertIn("<strong>Ford Explorer</strong> has the most recalls of any model in 2026 so far: 3.", html)
+        self.assertIn("filed 3 recalls covering 3.0 million vehicles", html)
+        self.assertIn("the same period of 2025 had 1 recall covering", html)   # 12월 30일 것은 같은 기간이 아님
+        self.assertLess(html.index("/recall/26v002000/"), html.index("/recall/26v001000/"))
+        self.assertIn('href="/most-recalled-cars/2026/"', home)
+        self.assertNotIn("<!--STATS-->", home)
+        self.assertEqual(P._ranks([(9,), (7,), (7,), (3,)]), [1, 2, 2, 4])
+        self.assertNotIn("most-recalled-cars/2026/", self.rels)       # 자료가 적으면 만들지 않는다
+        self.assertNotIn("most-recalled-cars", self.read("index.html"))
 
     def _model_html(self, its):
         make = next(iter(P.tree(its).values()))

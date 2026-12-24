@@ -274,3 +274,19 @@ button.copy:hover{border-color:var(--moss);color:var(--ink)}
   border:1px solid var(--line);background:var(--paper);color:var(--ink);font-weight:600;cursor:pointer;box-shadow:0 6px 18px rgba(20,35,28,.2)}
 .to-top[hidden]{display:none}
 .btn.more{margin:14px 0 4px}
+
+/* 겨울 비교 표 */
+table.winter{min-width:0;font-size:15px}
+table.winter tbody th{font-weight:600;min-width:9em}
+table.winter tbody th .muted{display:block;font-weight:400;font-size:14px}
+@media (max-width:640px){
+  table.winter,table.winter tbody,table.winter tr,table.winter th,table.winter td{display:block}
+  table.winter thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  table.winter tr{border-bottom:1px solid var(--line);padding:12px 0}
+  table.winter tbody th,table.winter td{border:0;padding:0}
+  table.winter tbody th{margin-bottom:6px}
+  table.winter tbody th .muted{display:inline;margin-left:8px}
+  table.winter td{padding-left:6.5em;text-indent:-6.5em}
+  table.winter td::before{text-indent:0;content:attr(data-l);display:inline-block;min-width:6.5em;padding-right:8px;color:var(--ink-2)}
+  table.winter td.none{display:none}
+}

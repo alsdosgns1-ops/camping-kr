@@ -578,7 +578,7 @@ def _weather_html(days, base):
             f'<p class="muted">기상청 단기예보 ({esc(base)} 발표, 캠핑장 주변 시군구 기준)</p></section>')
 
 
-ASSET_VERSION = "8"
+ASSET_VERSION = "9"
 
 
 class Renderer:
@@ -897,7 +897,7 @@ def _detail(c, do, ds, camps, extras):
 
 # ---------- 도시 근교 ----------
 
-def _near_pages(emit, items):
+def _near_pages(emit, items, winter=None):
     links, pet_links = [], []
     hub = []
     for slug, city, lat, lng in X.CITIES:
@@ -908,10 +908,12 @@ def _near_pages(emit, items):
         camps = [c for _, c in rows]
         notes = {c["id"]: f"{d:.0f}km" for d, c in rows}
         rel = f"near/{slug}/"
+        wlink = (f'<p class="row"><a class="btn ghost" href="/{winter[0]}">겨울 캠핑장 비교 (난방기구 대여·글램핑)</a></p>'
+                 if winter and winter[0].startswith(rel) else "")
         cap = f" 중 가까운 {len(rows):,}곳" if total > len(rows) else ""
         lead = (f"{city} 시청에서 직선거리 {X.NEAR_KM}km 안의 캠핑장 {total:,}곳{cap}을 가까운 순서로 모았습니다. "
                 "실제 이동 시간은 길과 교통에 따라 다르니 길찾기로 확인하세요. " + _summary(camps))
-        body = (f'<h1>{esc(city)} 근교 캠핑장 <em>{total:,}곳</em></h1><p class="lead">{esc(lead)}</p>{_minimap(camps)}'
+        body = (f'<h1>{esc(city)} 근교 캠핑장 <em>{total:,}곳</em></h1><p class="lead">{esc(lead)}</p>{wlink}{_minimap(camps)}'
                 f'<section class="c"><h2>가까운 순서</h2>{_cards(camps, notes=notes)}</section>')
         emit(rel, f"{city} 근교 캠핑장 {total:,}곳 ({X.NEAR_KM}km 안)", lead, body,
              crumbs=[("근교", "near/"), (city, rel)], image=_first_image(camps))
@@ -942,6 +944,100 @@ def _near_pages(emit, items):
              f'<div class="tbl"><table class="facts"><thead><tr><th>도시</th><th>캠핑장</th><th>반려동물</th></tr></thead>'
              f'<tbody>{rows}</tbody></table></div>', crumbs=[("근교", "near/")])
     return links, pet_links
+
+
+WINTER_REL = "near/seoul/winter/"
+WINTER_ROWS = 40
+
+
+def _winter_page(emit, items, today):
+    """서울 근교 겨울 캠핑장 비교. 만들었으면 (경로, 곳 수), 자료가 적으면 None."""
+    _, city, lat, lng = X.CITIES[0]
+    ready = next(p for s, _, p in FACETS if s == "winterready")
+    rows = [(d, c) for d, c in X.near_city(items, lat, lng) if ready(c) and not _closure(c, today)]
+    heat = [(d, c) for d, c in rows if "난방기구" in (c.get("equip") or [])]
+    if len(heat) < MIN_LIST:
+        return None
+    n = len(rows)
+    n_co = sum(1 for _, c in heat if "일산화탄소감지기" in c["equip"])
+    bands = [(0, 30), (30, 60), (60, X.NEAR_KM + 1)]
+    band_txt = ", ".join(f"{a}~{min(b, X.NEAR_KM)}km {sum(1 for d, _ in rows if a <= d < b):,}곳" for a, b in bands)
+
+    def name_cell(d, c):
+        return (f'<th scope="row"><a href="{href(_camp_url(c))}">{esc(c["name"])}</a>'
+                f'<span class="muted">{esc(c["sigungu"] or c["do"])} · {d:.0f}km</span></th>')
+
+    def book(c):
+        tel = f' <a href="tel:{esc(_tel(c["tel"]))}">전화</a>' if _tel(c["tel"]) else ""
+        online = "온라인" if "온라인실시간예약" in c.get("resve", []) else ""
+        return " · ".join(x for x in (online, tel.strip()) if x) or "-"
+
+    def table(caption, heads, trs):
+        th = "".join(f'<th scope="col">{h}</th>' for h in heads)
+        # 휴대폰에서는 줄마다 쌓아 보여 주므로 칸에 이름표를 달고, 빈 칸(-)은 숨긴다
+        for h in heads[1:]:
+            trs = [t.replace("<td>", f'<td data-l="{h}">', 1) for t in trs]
+        trs = [re.sub(r'<td (data-l="[^"]*")>-</td>', r'<td class="none" \1>-</td>', t) for t in trs]
+        return (f'<div class="tbl"><table class="fees winter"><caption class="sr">{esc(caption)}</caption>'
+                f'<thead><tr>{th}</tr></thead><tbody>{"".join(trs)}</tbody></table></div>')
+
+    def more(k, total):
+        return f'<p class="muted">가까운 {k:,}곳만 보여 줍니다 (전체 {total:,}곳).</p>' if total > k else ""
+
+    kinds = lambda c: ", ".join(t for t in c["types"] if t in ("일반야영장", "자동차야영장", "글램핑", "카라반")) or "-"
+    days = lambda c: _pretty(c["days"]) if c["days"] else "-"
+    t_heat = table("난방기구를 빌려주는 캠핑장", ["캠핑장", "유형", "함께 빌리는 것", "운영", "예약"], [
+        f'<tr>{name_cell(d, c)}<td>{esc(kinds(c))}</td>'
+        f'<td>{esc(", ".join(e for e in c["equip"] if e != "난방기구") or "-")}</td>'
+        f'<td>{esc(days(c))}</td><td>{book(c)}</td></tr>' for d, c in heat[:WINTER_ROWS]])
+    # 텐트 없이: 글램핑·카라반 안에 난방기구가 있다고 등록된 곳
+    warm = [(d, c) for d, c in rows
+            if "난방기구" in (c.get("glamp_inner") or []) + (c.get("carav_inner") or [])]
+    warm_html = ""
+    if len(warm) >= MIN_LIST:
+        kind2 = lambda c: ", ".join(k for k, f in (("글램핑", "glamp_inner"), ("카라반", "carav_inner"))
+                                    if "난방기구" in (c.get(f) or []))
+        bath = lambda c: "있음" if "내부화장실" in (c.get("glamp_inner") or []) + (c.get("carav_inner") or []) else "-"
+        warm_html = (
+            f'<section class="c" id="glamping"><h2>텐트 없이 가는 난방 되는 글램핑·카라반 {len(warm):,}곳</h2>'
+            '<p>숙소 안에 난방기구가 있다고 등록된 곳입니다. 겨울 캠핑이 처음이라면 여기부터 보세요.</p>'
+            + table("난방기구가 있는 글램핑·카라반", ["캠핑장", "난방 되는 숙소", "내부 화장실", "운영", "예약"], [
+                f'<tr>{name_cell(d, c)}<td>{kind2(c)}</td><td>{bath(c)}</td><td>{esc(days(c))}</td>'
+                f'<td>{book(c)}</td></tr>' for d, c in warm[:WINTER_ROWS]])
+            + more(WINTER_ROWS, len(warm)) + "</section>")
+    areas = Counter((c["do"], c["sigungu"]) for _, c in rows if c["sigungu"])
+    totals = Counter((c["do"], c["sigungu"]) for c in items)
+    area_html = "".join(
+        f'<a href="{href(f"region/{_do_slug(do)}/{sgg}/")}">{esc(sgg)} <span class="muted">{k:,}곳</span></a>'
+        for (do, sgg), k in areas.most_common(8) if totals[(do, sgg)] >= MIN_LIST)
+    lead = (f"{city}시청에서 직선거리 {X.NEAR_KM}km 안에서 겨울에도 열고 전기와 온수를 쓸 수 있다고 등록된 캠핑장은 {n:,}곳입니다. "
+            f"그중 {len(heat):,}곳은 난방기구를 빌려줍니다.")
+    body = (
+        f'<h1>{city} 근교 겨울 캠핑장 비교 <em>{n:,}곳</em></h1><p class="lead">{esc(lead)}</p>'
+        f'<p class="muted">거리별로는 {band_txt}입니다. 지금 휴장으로 등록된 곳은 뺐습니다.</p>'
+        f'{_minimap([c for _, c in heat], "난방기구 빌려주는 곳 지도로 보기")}'
+        f'<section class="c" id="heater"><h2>난방기구를 빌려주는 곳 {len(heat):,}곳</h2>'
+        f'<p>난로나 전기 난방 기구가 없어도 갈 수 있는 곳을 가까운 순서로 모았습니다. 이 가운데 {n_co:,}곳은 일산화탄소 감지기도 '
+        f'빌려줍니다.</p>{t_heat}{more(WINTER_ROWS, len(heat))}</section>{warm_html}'
+        '<section class="c"><h2>예약 전에 전화로 물어볼 것</h2><ul class="tips">'
+        '<li>온수와 개수대가 한겨울에도 나오는지 (얼어서 막아 두는 곳이 있습니다)</li>'
+        '<li>전기를 얼마나 쓸 수 있는지, 전기 난방 기구를 써도 되는지</li>'
+        '<li>빌리는 난방기구의 종류와 요금, 미리 예약해야 하는지</li>'
+        '<li>눈이 왔을 때 진입로에 차가 올라갈 수 있는지</li></ul></section>'
+        '<section class="c"><h2>난방할 때 꼭 지킬 것</h2><ul class="tips">'
+        '<li><b>텐트 안에서 숯불·화로대·가스버너를 쓰지 마세요.</b> 일산화탄소는 냄새가 없어 중독돼도 알아채기 어렵습니다.</li>'
+        '<li>난로를 쓴다면 자주 환기하고 일산화탄소 경보기를 켜 두세요. 잠들기 전에는 끄세요.</li>'
+        '<li>어지럽거나 머리가 아프면 바로 밖으로 나가 119에 연락하세요.</li></ul>'
+        '<p class="row"><a class="btn ghost" href="/checklist/#winter">겨울 준비물 보기</a>'
+        '<a class="btn ghost" href="/facet/winterready/">전국 겨울 캠핑 준비된 곳</a></p></section>'
+        + (f'<section class="c"><h2>많이 모여 있는 지역</h2><div class="grid">{area_html}</div></section>' if area_html else "")
+        + '<section class="c"><h2>이 표를 만든 방법</h2><p>고캠핑에 등록된 정보에서 운영 계절에 겨울이 있고, 부대시설에 전기와 온수가 '
+        '모두 있는 곳만 골랐습니다. 거리는 직선거리라 실제 이동 거리와 시간은 더 깁니다. 등록된 뒤 바뀐 내용이 있을 수 있으니 '
+        '예약 전에 캠핑장에 확인하세요.</p></section>')
+    emit(WINTER_REL, f"{city} 근교 겨울 캠핑장 비교: 난방기구 대여·난방 글램핑", lead, body,
+         crumbs=[("근교", "near/"), (city, "near/seoul/"), ("겨울 비교", WINTER_REL)],
+         image=_first_image([c for _, c in heat]), aff="winter")
+    return WINTER_REL, n
 
 
 # ---------- 반려동물 여행 ----------
@@ -1259,7 +1355,8 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
          '<p class="muted" id="count" aria-live="polite"></p><div id="results" class="cards sm"></div>',
          crumbs=[("지도", "map/")], wide=True)
 
-    near_links, pet_near_links = _near_pages(emit, items)
+    winter = _winter_page(emit, items, extras["_today"])
+    near_links, pet_near_links = _near_pages(emit, items, winter)
     pet_region_links, n_places = _pet_pages(emit, items, by_do, extras)
     _forest_pages(emit, extras)
     _checklist_page(emit)
@@ -1306,6 +1403,8 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
                  f'{esc(sname)} 테마 캠핑장은 {n_season:,}곳입니다.</p>'
                  '<div class="strip cards-strip">' + "".join(_card(c) for c in season) + '</div>'
                  f'<p class="row"><a class="btn ghost" href="/theme/{slug}/">{esc(sname)} 캠핑장 모두 보기</a>'
+                 + (f'<a class="btn ghost" href="/{winter[0]}">서울 근교 겨울 캠핑장 비교</a>'
+                    if winter and slug == "winter" else "")
                  + ('<a class="btn ghost" href="/facet/winterready/">겨울 캠핑 준비된 곳 (전기·온수)</a>'
                     '<a class="btn ghost" href="/checklist/#winter">겨울 준비물</a>' if slug == "winter" else "")
                  + '</p></section>')
