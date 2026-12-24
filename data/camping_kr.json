@@ -134999,6 +134999,106 @@
   "safety": {}
  },
  {
+  "id": "102418",
+  "name": "홍성솔바람테마파크",
+  "intro": "",
+  "desc": "",
+  "feature": "",
+  "do": "충청남도",
+  "sigungu": "홍성군",
+  "addr": "충청남도 홍성군 장곡면 무한로749번길 54",
+  "lat": 36.480901241187,
+  "lng": 126.733872333453,
+  "tel": "",
+  "homepage": "",
+  "resve_url": "",
+  "resve": [],
+  "image": "",
+  "types": [
+   "일반야영장"
+  ],
+  "env": [],
+  "facilities": [],
+  "extra": "",
+  "play": [],
+  "themes": [],
+  "pets": "",
+  "season": "",
+  "days": "",
+  "sites": {},
+  "bottom": {},
+  "toilets": 0,
+  "showers": 0,
+  "brazier": "",
+  "equip": [],
+  "program": "",
+  "glamp_inner": [],
+  "carav_inner": [],
+  "trailer": false,
+  "carav_ok": false,
+  "direction": "",
+  "modified": "2026-12-24",
+  "fdiv": "",
+  "status": "운영",
+  "hvof": [
+   "",
+   ""
+  ],
+  "spacing": 0,
+  "insured": true,
+  "safety": {}
+ },
+ {
+  "id": "102419",
+  "name": "대부도 더 오크 관광농원",
+  "intro": "",
+  "desc": "",
+  "feature": "",
+  "do": "경기도",
+  "sigungu": "안산시",
+  "addr": "경기도 안산시 단원구 솔개바위산길 20-1 (대부동동)",
+  "lat": 37.2512543951769,
+  "lng": 126.600616912254,
+  "tel": "",
+  "homepage": "",
+  "resve_url": "",
+  "resve": [],
+  "image": "",
+  "types": [
+   "자동차야영장"
+  ],
+  "env": [],
+  "facilities": [],
+  "extra": "",
+  "play": [],
+  "themes": [],
+  "pets": "",
+  "season": "",
+  "days": "",
+  "sites": {},
+  "bottom": {},
+  "toilets": 0,
+  "showers": 0,
+  "brazier": "",
+  "equip": [],
+  "program": "",
+  "glamp_inner": [],
+  "carav_inner": [],
+  "trailer": false,
+  "carav_ok": false,
+  "direction": "",
+  "modified": "2026-12-24",
+  "fdiv": "",
+  "status": "운영",
+  "hvof": [
+   "",
+   ""
+  ],
+  "spacing": 0,
+  "insured": true,
+  "safety": {}
+ },
+ {
   "id": "1025",
   "name": "휴식관광농원캠핑장",
   "intro": "소나무가 빼곡한 숲에서 건강한 캠핑을 즐기는 휴식관광농원캠핑장",
@@ -188506,88 +188606,6 @@
    "방화수": 5,
    "방화사": 5,
    "화재감지기": 4
-  }
- },
- {
-  "id": "7172",
-  "name": "씨밀레자연관광농원",
-  "intro": "유유자적 여유만만 자연친화 캠핑장",
-  "desc": "씨밀레자연관광농원 캠핑장은 경기도 용인시 처인구 이동면 묵리 위치한 캠핑장으로 울창한 산림과 맑은 물이 흐르는 계곡에 접해있어 조용히 자기만의 시간을 즐기기에 좋은 캠핑장이다.    캠핑장은 넓은 통나무 원두막과 폭염을 피할 수 있는 그늘막 시설이 되어 있는 사이트가 특이하며 바닥은 파쇄석이다. 사이트 크기는 6m×10m 24면을 운영 중인 농원형태의 캠핑장이다. 여름에 수영장을 운영하며 공용시설은 모두 깨끗하고 전기, 와이파이 샤워시설이 잘 갖춰져 있으며 이용에 필요한 비품들도 잘 갖춰져 있다.    관리실은 매점과 같이 운영 중이며 캠핑에 필요한 여러 가지 물품들을 비치 판매중이다. 예약은 전화와 현장예약만 가능하다. 주위에 산책로 및 등산로와 연계하여 캠핑장을 이용할 수 있어 좋다. 소형견 출입이 가능한 캠핑장이다.",
-  "feature": "",
-  "do": "경기도",
-  "sigungu": "용인시",
-  "addr": "경기 용인시 처인구 이동읍 이원로601번길 1-5",
-  "lat": 37.1633605,
-  "lng": 127.2491161,
-  "tel": "010-8354-8645",
-  "homepage": "https://map.naver.com/p/entry/place/1668172134",
-  "resve_url": "",
-  "resve": [],
-  "image": "https://gocamping.or.kr/upload/camp/7172/thumb/thumb_720_7697ugCBHfRGDWsteN7CWM3Z.jpg",
-  "types": [
-   "자동차야영장"
-  ],
-  "env": [
-   "산",
-   "숲",
-   "계곡"
-  ],
-  "facilities": [
-   "전기",
-   "무선인터넷",
-   "장작판매",
-   "온수",
-   "놀이터",
-   "운동시설"
-  ],
-  "extra": "",
-  "play": [
-   "계곡 물놀이",
-   "산책로",
-   "강/물놀이",
-   "어린이놀이시설"
-  ],
-  "themes": [
-   "일출명소",
-   "일몰명소",
-   "낚시",
-   "봄꽃여행",
-   "여름물놀이",
-   "가을단풍명소",
-   "겨울눈꽃명소",
-   "걷기길"
-  ],
-  "pets": "가능(소형견)",
-  "season": "봄,여름,가을,겨울",
-  "days": "평일+주말",
-  "sites": {
-   "일반": 24,
-   "자동차": 24
-  },
-  "bottom": {
-   "파쇄석": 24
-  },
-  "toilets": 2,
-  "showers": 2,
-  "brazier": "개별",
-  "equip": [],
-  "program": "",
-  "glamp_inner": [],
-  "carav_inner": [],
-  "trailer": true,
-  "carav_ok": false,
-  "direction": "",
-  "modified": "2024-04-11",
-  "fdiv": "민간",
-  "status": "운영",
-  "hvof": [
-   "",
-   ""
-  ],
-  "spacing": 0,
-  "insured": true,
-  "safety": {
-   "소화기": 13
   }
  },
  {
