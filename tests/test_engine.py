@@ -4,6 +4,7 @@ import pathlib
 import tempfile
 import time
 import unittest
+from datetime import date
 
 from engine import core
 from engine.sites import camping_kr as site
@@ -377,6 +378,22 @@ class TravelTest(unittest.TestCase):
         self.assertNotIn("pet-zone", detail)
         ck = (out / "checklist" / "index.html").read_text("utf-8")
         self.assertIn('id="pet"', ck)
+
+
+class DataDateTest(unittest.TestCase):
+    def _home(self, extras):
+        with tempfile.TemporaryDirectory() as d:
+            site.build(items(), pathlib.Path(d), "https://x.pages.dev", extras=extras)
+            return (pathlib.Path(d) / "index.html").read_text("utf-8")
+
+    def test_footer_shows_when_data_was_received(self):  # 이전 데이터로 배포한 날 오늘 날짜를 쓰면 거짓이 된다
+        self.assertIn("갱신되며(2026-01-02)", self._home({"_data_date": "2026-01-02"}))
+
+    def test_footer_defaults_to_today(self):
+        self.assertIn(f"갱신되며({date.today().isoformat()})", self._home({}))
+
+    def test_camping_uses_snapshot_when_source_is_down(self):
+        self.assertTrue(site.USE_SNAPSHOT_IF_DOWN)
 
 
 if __name__ == "__main__":

@@ -19,6 +19,7 @@ from engine.sites import camping_kr_extra as X
 from engine.core import esc, http_get_json, write_page
 
 KEY_ENV = "DATA_GO_KR_KEY"
+USE_SNAPSHOT_IF_DOWN = True  # 공공데이터포털이 GitHub 러너에서 자주 멈춘다 (2026-12-23~24 네 번)
 REQUIRED = ("id", "name", "do", "addr")
 MIN_COUNT = 500
 SITE_NAME = "캠핑장 찾기"
@@ -582,11 +583,11 @@ ASSET_VERSION = "9"
 
 
 class Renderer:
-    def __init__(self, base_url, coupang_url="", sample=False):
+    def __init__(self, base_url, coupang_url="", sample=False, data_date=None):
         self.base_url = base_url.rstrip("/")
         self.coupang_url = coupang_url
         self.sample = sample
-        self.today = date.today().isoformat()
+        self.data_date = data_date or date.today().isoformat()
 
     def page(self, rel, title, desc, body, crumbs=(), jsonld=None, image="", aff=None, bar="", wide=False):
         crumb, lds = "", []
@@ -625,7 +626,7 @@ class Renderer:
 <header class="top"><div class="w hd"><a class="logo" href="/">{SITE_NAME}</a>
 <nav aria-label="주 메뉴">{self.menu(rel)}</nav></div></header>
 <main id="main" tabindex="-1" class="w{' wide' if wide else ''}">{banner}{crumb}{body}{self.affiliate(aff)}
-<footer><nav class="foot" aria-label="사이트 정보"><a href="/about/">사이트 소개</a><a href="/about/#privacy">개인정보 처리 안내</a><a href="/about/#fix">정보가 틀렸을 때</a><a href="/about/#contact">문의</a></nav>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.today}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
+<footer><nav class="foot" aria-label="사이트 정보"><a href="/about/">사이트 소개</a><a href="/about/#privacy">개인정보 처리 안내</a><a href="/about/#fix">정보가 틀렸을 때</a><a href="/about/#contact">문의</a></nav>데이터 출처: {esc(SOURCE)}. 사진: 고캠핑·한국관광공사(공공누리 제1유형). 정보는 매일 자동으로 갱신되며({self.data_date}), 예약·운영 여부는 캠핑장에 직접 확인하세요.</footer>
 </main>{bar}</body></html>"""
 
     MENU = [("map/", "지도"), ("near/", "근교"), ("theme/", "테마"), ("checklist/", "준비물"), ("saved/", "찜")]
@@ -1249,7 +1250,7 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     weather = extras.get("weather") or {}
     extras["_today"] = datetime.now(X.KST).date()
     extras["_knps_by_camp"] = X.knps_match(items, extras.get("knps") or [])
-    R = Renderer(base_url, coupang_url, sample)
+    R = Renderer(base_url, coupang_url, sample, extras.get("_data_date"))
     rels = []
 
     def emit(rel, title, desc, body, **kw):

@@ -1,6 +1,7 @@
 """엔진 공통 기능: HTTP, 검증, 스냅샷, 변경 비교, 페이지 쓰기, 사이트맵, 텔레그램."""
 import hashlib
 import html
+import http.client
 import json
 import os
 import pathlib
@@ -20,6 +21,16 @@ class ValidationError(Exception):
     """검증 실패: 배포하지 않고 직전 버전을 유지해야 하는 상황."""
 
 
+class SourceDown(RuntimeError):
+    """원본 서버가 끝내 응답하지 않음 (시간 초과, 연결 끊김, 5xx). 키 거절·형식 오류는 여기에 들지 않는다."""
+
+
+def _is_down(e):
+    if isinstance(e, urllib.error.HTTPError):
+        return e.code >= 500
+    return isinstance(e, (OSError, http.client.HTTPException))  # URLError, TimeoutError도 OSError
+
+
 def esc(s):
     return html.escape(str(s if s is not None else ""), quote=True)
 
@@ -34,7 +45,8 @@ def http_get_json(url, retries=6, timeout=60):
                 return json.loads(r.read().decode("utf-8"))
         except Exception as e:
             if attempt == retries - 1:
-                raise RuntimeError(f"API 요청 {retries}회 실패 ({type(e).__name__}: {e})") from e
+                err = SourceDown if _is_down(e) else RuntimeError
+                raise err(f"API 요청 {retries}회 실패 ({type(e).__name__}: {e})") from e
             print(f"API 요청 실패 {attempt + 1}/{retries}: {type(e).__name__}: {e} — 재시도", flush=True)
             time.sleep(10 * (attempt + 1))
 
@@ -88,6 +100,14 @@ def diff(prev, cur):
 def load_snapshot(site):
     p = DATA / f"{site}.json"
     return json.loads(p.read_text("utf-8")) if p.exists() else None
+
+
+def snapshot_date(site):
+    """마지막 스냅샷을 원본에서 받은 날짜. 기록이 없으면 None."""
+    try:
+        return date.fromisoformat((DATA / f"last_run_{site}.txt").read_text("utf-8").strip())
+    except (OSError, ValueError):
+        return None
 
 
 def save_snapshot(site, items):
