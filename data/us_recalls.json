@@ -2531,7 +2531,7 @@
   "id": "15V041000",
   "name": "Jeep Cherokee airbags recall",
   "mfr": "Chrysler (FCA US LLC)",
-  "component": "AIR BAGS:SIDE/WINDOW",
+  "component": "AIR BAGS:SIDE/WINDOW:CURTAIN",
   "vehicles": [
    [
     "JEEP",
@@ -5431,7 +5431,7 @@
   "id": "15V502000",
   "name": "Subaru Legacy transmission/drivetrain recall",
   "mfr": "Subaru of America, Inc.",
-  "component": "POWER TRAIN:DRIVELINE:DRIVESHAFT",
+  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION",
   "vehicles": [
    [
     "SUBARU",
@@ -8728,9 +8728,9 @@
  },
  {
   "id": "16V138000",
-  "name": "Volkswagen E-Golf electrical recall",
+  "name": "Volkswagen E-Golf engine recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
+  "component": "ENGINE AND ENGINE COOLING:ENGINE",
   "vehicles": [
    [
     "VOLKSWAGEN",
@@ -10005,9 +10005,9 @@
  },
  {
   "id": "16V250000",
-  "name": "Ford Fusion seats recall",
+  "name": "Ford Fusion seat belts recall",
   "mfr": "Ford Motor Company",
-  "component": "SEATS",
+  "component": "SEAT BELTS:FRONT:ANCHORAGE",
   "vehicles": [
    [
     "FORD",
@@ -11625,9 +11625,9 @@
  },
  {
   "id": "16V482000",
-  "name": "Ford Transit Connect brakes recall",
+  "name": "Ford Transit Connect stability control recall",
   "mfr": "Ford Motor Company",
-  "component": "SERVICE BRAKES, HYDRAULIC:ANTILOCK/TRACTION CONTROL/ELECTRONIC LIMITED SLIP:CONTROL UNIT/MODULE",
+  "component": "ELECTRONIC STABILITY CONTROL (ESC)",
   "vehicles": [
    [
     "FORD",
@@ -12269,9 +12269,9 @@
  },
  {
   "id": "16V589000",
-  "name": "Chrysler 200 suspension recall",
+  "name": "Chrysler 200 body structure recall",
   "mfr": "Chrysler (FCA US LLC)",
-  "component": "SUSPENSION",
+  "component": "STRUCTURE",
   "vehicles": [
    [
     "CHRYSLER",
@@ -12904,9 +12904,9 @@
  },
  {
   "id": "16V651000",
-  "name": "Buick Encore seat belts recall",
+  "name": "Buick Encore airbags recall",
   "mfr": "General Motors LLC",
-  "component": "SEAT BELTS:PRETENSIONER",
+  "component": "AIR BAGS:FRONTAL:SENSOR/CONTROL MODULE-INACTIVE",
   "vehicles": [
    [
     "BUICK",
@@ -16225,9 +16225,9 @@
  },
  {
   "id": "17V001000",
-  "name": "Audi Q5 visibility (wipers, mirrors, glass) recall",
+  "name": "Audi Q5 airbags recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "VISIBILITY:SUN/MOON ROOF ASSEMBLY",
+  "component": "AIR BAGS:SIDE/WINDOW",
   "vehicles": [
    [
     "AUDI",
@@ -28256,9 +28256,9 @@
  },
  {
   "id": "18V332000",
-  "name": "Chrysler 200 electrical recall",
+  "name": "Chrysler 200 speed control recall",
   "mfr": "Chrysler (FCA US LLC)",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
+  "component": "VEHICLE SPEED CONTROL:CRUISE CONTROL",
   "vehicles": [
    [
     "CHRYSLER",
@@ -29863,9 +29863,9 @@
  },
  {
   "id": "18V464000",
-  "name": "Volkswagen Golf steering recall",
+  "name": "Volkswagen Golf electrical recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "STEERING:COLUMN LOCKING:ANTI-THEFT DEVICE",
+  "component": "ELECTRICAL SYSTEM:IGNITION:ANTI-THEFT:CONTROL MODULE",
   "vehicles": [
    [
     "VOLKSWAGEN",
@@ -32142,7 +32142,7 @@
   "id": "18V656000",
   "name": "Kia Sorento steering recall",
   "mfr": "Kia Motors America",
-  "component": "STEERING:ELECTRIC POWER ASSIST SYSTEM",
+  "component": "STEERING:COLUMN",
   "vehicles": [
    [
     "KIA",
@@ -33118,9 +33118,9 @@
  },
  {
   "id": "18V740000",
-  "name": "Chrysler Pacifica Plug-In Hybrid hybrid/ev system recall",
+  "name": "Chrysler Pacifica Plug-In Hybrid engine recall",
   "mfr": "Chrysler (FCA US LLC)",
-  "component": "HYBRID PROPULSION SYSTEM",
+  "component": "ENGINE AND ENGINE COOLING:EXHAUST SYSTEM:EMISSION CONTROL:CATALYTIC CONVERTER",
   "vehicles": [
    [
     "CHRYSLER",
@@ -33470,7 +33470,7 @@
   "id": "18V774000",
   "name": "Buick Encore airbags recall",
   "mfr": "General Motors LLC",
-  "component": "AIR BAGS",
+  "component": "AIR BAGS: AIR BAG/RESTRAINT CONTROL MODULE",
   "vehicles": [
    [
     "BUICK",
@@ -37894,7 +37894,7 @@
   "id": "19V134000",
   "name": "Lexus LS tires recall",
   "mfr": "Toyota Motor Engineering & Manufacturing",
-  "component": "TIRES",
+  "component": "TIRES:SIDEWALL",
   "vehicles": [
    [
     "LEXUS",
@@ -39289,9 +39289,9 @@
  },
  {
   "id": "19V287000",
-  "name": "Fiat 500X electrical recall",
+  "name": "Fiat 500X airbags recall",
   "mfr": "Chrysler (FCA US LLC)",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
+  "component": "AIR BAGS: AIR BAG/RESTRAINT CONTROL MODULE",
   "vehicles": [
    [
     "FIAT",
@@ -42050,9 +42050,9 @@
  },
  {
   "id": "19V497000",
-  "name": "Mazda CX-5 engine recall",
+  "name": "Mazda CX-5 transmission/drivetrain recall",
   "mfr": "Mazda North American Operations",
-  "component": "ENGINE",
+  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION:CONTROL MODULE (TCM/PCM/TECM)",
   "vehicles": [
    [
     "MAZDA",
@@ -44179,7 +44179,7 @@
   "id": "19V633000",
   "name": "Ford Escape seats recall",
   "mfr": "Ford Motor Company",
-  "component": "SEATS:FRONT ASSEMBLY:RECLINER",
+  "component": "SEATS:MID/REAR ASSEMBLY",
   "vehicles": [
    [
     "FORD",
@@ -50101,9 +50101,9 @@
  },
  {
   "id": "20V047000",
-  "name": "Mercedes-Benz AMG GT 63 transmission/drivetrain recall",
+  "name": "Mercedes-Benz AMG GT 63 electrical recall",
   "mfr": "Mercedes-Benz USA, LLC.",
-  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION",
+  "component": "ELECTRICAL SYSTEM:WIRING",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -51733,9 +51733,9 @@
  },
  {
   "id": "20V152000",
-  "name": "BMW X3 airbags recall",
+  "name": "BMW X3 electrical recall",
   "mfr": "BMW of North America, LLC",
-  "component": "AIR BAGS:FRONTAL:PASSENGER SIDE:INFLATOR MODULE",
+  "component": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
   "vehicles": [
    [
     "BMW",
@@ -53101,7 +53101,7 @@
   "id": "20V254000",
   "name": "Chevrolet Caprice Police Pursuit steering recall",
   "mfr": "General Motors LLC",
-  "component": "STEERING:ELECTRIC POWER ASSIST SYSTEM",
+  "component": "STEERING",
   "vehicles": [
    [
     "CHEVROLET",
@@ -53378,7 +53378,7 @@
   "id": "20V278000",
   "name": "Dodge Grand Caravan fuel system recall",
   "mfr": "Vantage Mobility International, LLC",
-  "component": "FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP",
+  "component": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY",
   "vehicles": [
    [
     "DODGE",
@@ -55360,9 +55360,9 @@
  },
  {
   "id": "20V436000",
-  "name": "Kia Telluride electrical recall",
+  "name": "Kia Telluride collision avoidance recall",
   "mfr": "Kia Motors America",
-  "component": "ELECTRICAL SYSTEM:WIRING",
+  "component": "FORWARD COLLISION AVOIDANCE: ADAPTIVE CRUISE CONTROL",
   "vehicles": [
    [
     "KIA",
@@ -55444,9 +55444,9 @@
  },
  {
   "id": "20V439000",
-  "name": "Honda Odyssey rearview camera recall",
+  "name": "Honda Odyssey electrical recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
+  "component": "ELECTRICAL SYSTEM:SOFTWARE",
   "vehicles": [
    [
     "HONDA",
@@ -55502,9 +55502,9 @@
  },
  {
   "id": "20V440000",
-  "name": "Honda Odyssey rearview camera recall",
+  "name": "Honda Odyssey electrical recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
+  "component": "ELECTRICAL SYSTEM:SOFTWARE",
   "vehicles": [
    [
     "HONDA",
@@ -55862,9 +55862,9 @@
  },
  {
   "id": "20V465000",
-  "name": "BMW X5 electrical recall",
+  "name": "BMW X5 transmission/drivetrain recall",
   "mfr": "BMW of North America, LLC",
-  "component": "ELECTRICAL SYSTEM:STARTER ASSEMBLY",
+  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION",
   "vehicles": [
    [
     "BMW",
@@ -57141,7 +57141,7 @@
   "id": "20V573000",
   "name": "Ford Mustang brakes recall",
   "mfr": "Ford Motor Company",
-  "component": "SERVICE BRAKES, HYDRAULIC:PEDALS AND LINKAGES",
+  "component": "SERVICE BRAKES",
   "vehicles": [
    [
     "FORD",
@@ -57364,7 +57364,7 @@
   "id": "20V581000",
   "name": "Chevrolet Corvette seat belts recall",
   "mfr": "General Motors LLC",
-  "component": "SEAT BELTS",
+  "component": "SEAT BELTS:FRONT:RETRACTOR",
   "vehicles": [
    [
     "CHEVROLET",
@@ -60014,9 +60014,9 @@
  },
  {
   "id": "20V734000",
-  "name": "Toyota Avalon airbags recall",
+  "name": "Toyota Avalon steering recall",
   "mfr": "Toyota Motor Engineering & Manufacturing",
-  "component": "AIR BAGS:FRONTAL",
+  "component": "STEERING:COLUMN",
   "vehicles": [
    [
     "TOYOTA",
@@ -60648,9 +60648,9 @@
  },
  {
   "id": "20V771000",
-  "name": "Honda Accord visibility (wipers, mirrors, glass) recall",
+  "name": "Honda Accord electrical recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "VISIBILITY:POWER WINDOW DEVICES AND CONTROLS",
+  "component": "ELECTRICAL SYSTEM:BODY CONTROL MODULE:SOFTWARE",
   "vehicles": [
    [
     "HONDA",
@@ -61109,7 +61109,7 @@
   "id": "20V798000",
   "name": "Honda Accord Hybrid electrical recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:SOFTWARE",
+  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:DC/DC CONVERTER",
   "vehicles": [
    [
     "HONDA",
@@ -62444,9 +62444,9 @@
  },
  {
   "id": "21V058000",
-  "name": "Mercedes-Benz A 220 communication recall",
+  "name": "Mercedes-Benz A 220 electrical recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "COMMUNICATION: AUTO CRASH NOTIFICATION",
+  "component": "ELECTRICAL SYSTEM:SOFTWARE",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -63670,7 +63670,7 @@
   "id": "21V068000",
   "name": "Nissan Rogue fuel system recall",
   "mfr": "Nissan North America, Inc.",
-  "component": "FUEL SYSTEM, GASOLINE:DELIVERY:HOSES, LINES/PIPING, AND FITTINGS",
+  "component": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY",
   "vehicles": [
    [
     "NISSAN",
@@ -64881,7 +64881,7 @@
   "id": "21V117000",
   "name": "Land Rover Discovery lights recall",
   "mfr": "Jaguar Land Rover North America, LLC",
-  "component": "EXTERIOR LIGHTING:LIGHTING CONTROL MODULE:SOFTWARE",
+  "component": "EXTERIOR LIGHTING:HEADLIGHTS",
   "vehicles": [
    [
     "LAND ROVER",
@@ -67390,7 +67390,7 @@
   "id": "21V229000",
   "name": "Mercedes-Benz AMG CLA45 steering recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "STEERING",
+  "component": "STEERING:GEAR BOX:SHAFT SECTOR",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -68795,9 +68795,9 @@
  },
  {
   "id": "21V318000",
-  "name": "Porsche Cayenne seats recall",
+  "name": "Porsche Cayenne airbags recall",
   "mfr": "Porsche Cars North America, Inc.",
-  "component": "SEATS",
+  "component": "AIR BAGS:SENSOR:OCCUPANT CLASSIFICATION:FRONT PASSENGER",
   "vehicles": [
    [
     "PORSCHE",
@@ -69132,9 +69132,9 @@
  },
  {
   "id": "21V354000",
-  "name": "Mercedes-Benz A 220 electrical recall",
+  "name": "Mercedes-Benz A 220 rearview camera recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
+  "component": "BACK OVER PREVENTION: SENSING SYSTEM: CAMERA",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -70334,9 +70334,9 @@
  },
  {
   "id": "21V414000",
-  "name": "Volvo S60 fuel system recall",
+  "name": "Volvo S60 electrical recall",
   "mfr": "Volvo Car USA, LLC",
-  "component": "FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP",
+  "component": "ELECTRICAL SYSTEM:WIRING:FUSES AND CIRCUIT BREAKERS",
   "vehicles": [
    [
     "VOLVO",
@@ -72954,7 +72954,7 @@
   "id": "21V606000",
   "name": "Audi A4 seat belts recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "SEAT BELTS:REAR/OTHER:RETRACTOR",
+  "component": "SEAT BELTS",
   "vehicles": [
    [
     "AUDI",
@@ -73781,7 +73781,7 @@
   "id": "21V649000",
   "name": "Cadillac XT4 seat belts recall",
   "mfr": "General Motors, LLC",
-  "component": "SEAT BELTS:CRITICAL FASTENERS",
+  "component": "SEAT BELTS:REAR/OTHER:RETRACTOR",
   "vehicles": [
    [
     "CADILLAC",
@@ -74258,9 +74258,9 @@
  },
  {
   "id": "21V688000",
-  "name": "Toyota Tundra electrical recall",
+  "name": "Toyota Tundra lights recall",
   "mfr": "Toyota Motor Engineering & Manufacturing",
-  "component": "ELECTRICAL SYSTEM:WIRING",
+  "component": "EXTERIOR LIGHTING:HEADLIGHTS",
   "vehicles": [
    [
     "TOYOTA",
@@ -74336,7 +74336,7 @@
   "id": "21V695000",
   "name": "Volkswagen Arteon brakes recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "SERVICE BRAKES, HYDRAULIC",
+  "component": "SERVICE BRAKES, HYDRAULIC:CRITICAL FASTENERS",
   "vehicles": [
    [
     "VOLKSWAGEN",
@@ -74504,7 +74504,7 @@
   "id": "21V704000",
   "name": "Mercedes-Benz S 580 fuel system recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "FUEL SYSTEM, GASOLINE:DELIVERY:FUEL PUMP",
+  "component": "FUEL SYSTEM, GASOLINE:STORAGE:TANK ASSEMBLY",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -74800,9 +74800,9 @@
  },
  {
   "id": "21V734000",
-  "name": "Toyota Prius hybrid/ev system recall",
+  "name": "Toyota Prius engine recall",
   "mfr": "Toyota Motor Engineering & Manufacturing",
-  "component": "HYBRID PROPULSION SYSTEM",
+  "component": "ENGINE AND ENGINE COOLING:ENGINE:ENGINE CONTROL MODULE (ECU/ECM):SOFTWARE",
   "vehicles": [
    [
     "TOYOTA",
@@ -76110,9 +76110,9 @@
  },
  {
   "id": "21V839000",
-  "name": "Nissan Rogue hybrid/ev system recall",
+  "name": "Nissan Rogue engine recall",
   "mfr": "Nissan North America, Inc.",
-  "component": "HYBRID PROPULSION SYSTEM",
+  "component": "ENGINE AND ENGINE COOLING:ENGINE:ENGINE CONTROL MODULE (ECU/ECM)",
   "vehicles": [
    [
     "NISSAN",
@@ -77248,9 +77248,9 @@
  },
  {
   "id": "21V908000",
-  "name": "Kia Carnival doors, latches & locks recall",
+  "name": "Kia Carnival body structure recall",
   "mfr": "Kia Motors America",
-  "component": "LATCHES/LOCKS/LINKAGES:ELECTRONIC LOCK/LATCH ACTUATOR",
+  "component": "STRUCTURE:BODY:DOOR",
   "vehicles": [
    [
     "KIA",
@@ -77431,7 +77431,7 @@
   "id": "21V920000",
   "name": "Toyota Sequoia steering recall",
   "mfr": "Toyota Motor Engineering & Manufacturing",
-  "component": "STEERING:HYDRAULIC POWER ASSIST SYSTEM",
+  "component": "STEERING:RACK AND PINION",
   "vehicles": [
    [
     "TOYOTA",
@@ -77710,9 +77710,9 @@
  },
  {
   "id": "21V932000",
-  "name": "Honda Passport doors, latches & locks recall",
+  "name": "Honda Passport body structure recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "LATCHES/LOCKS/LINKAGES:HOOD:LATCH",
+  "component": "STRUCTURE:BODY:HOOD",
   "vehicles": [
    [
     "HONDA",
@@ -78755,9 +78755,9 @@
  },
  {
   "id": "21V990000",
-  "name": "Mercedes-Benz A 220 suspension recall",
+  "name": "Mercedes-Benz A 220 steering recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "SUSPENSION:FRONT",
+  "component": "STEERING",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -81655,7 +81655,7 @@
   "id": "22V167000",
   "name": "Mercedes-Benz EQS 450 lights recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "EXTERIOR LIGHTING:HAZARD FLASHING WARNING LIGHTS",
+  "component": "EXTERIOR LIGHTING:TURN SIGNAL",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -82536,7 +82536,7 @@
   "id": "22V218000",
   "name": "Hyundai Accent seat belts recall",
   "mfr": "Hyundai Motor America",
-  "component": "SEAT BELTS:PRETENSIONER",
+  "component": "SEAT BELTS:FRONT",
   "vehicles": [
    [
     "HYUNDAI",
@@ -94584,9 +94584,9 @@
  },
  {
   "id": "23V010000",
-  "name": "Chrysler Pacifica electrical recall",
+  "name": "Chrysler Pacifica hybrid/ev system recall",
   "mfr": "Chrysler (FCA US, LLC)",
-  "component": "ELECTRICAL SYSTEM:WIRING:CONNECTORS/PLUGS/RECEPTACLES",
+  "component": "HYBRID PROPULSION SYSTEM: INVERTER",
   "vehicles": [
    [
     "CHRYSLER",
@@ -96222,9 +96222,9 @@
  },
  {
   "id": "23V074000",
-  "name": "Mercedes-Benz EQS 580 visibility (wipers, mirrors, glass) recall",
+  "name": "Mercedes-Benz EQS 580 electrical recall",
   "mfr": "Mercedes-Benz USA, LLC",
-  "component": "VISIBILITY:REARVIEW MIRRORS/DEVICES:INTERIOR",
+  "component": "ELECTRICAL SYSTEM:ADAS:DRIVER MONITORING:CAMERA/SENSOR",
   "vehicles": [
    [
     "MERCEDES-BENZ",
@@ -104099,9 +104099,9 @@
  },
  {
   "id": "23V567000",
-  "name": "Chevrolet Bolt EV electrical recall",
+  "name": "Chevrolet Bolt EV airbags recall",
   "mfr": "General Motors, LLC",
-  "component": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
+  "component": "AIR BAGS:FRONTAL",
   "vehicles": [
    [
     "CHEVROLET",
@@ -107348,9 +107348,9 @@
  },
  {
   "id": "23V743000",
-  "name": "Tesla Model S airbags recall",
+  "name": "Tesla Model S steering recall",
   "mfr": "Tesla, Inc.",
-  "component": "AIR BAGS:FRONTAL",
+  "component": "STEERING: STEERING WHEEL/HANDLE BAR",
   "vehicles": [
    [
     "TESLA",
@@ -115637,7 +115637,7 @@
   "id": "24V204000",
   "name": "Genesis GV60 electrical recall",
   "mfr": "Hyundai Motor America",
-  "component": "ELECTRICAL SYSTEM:12V/24V/48V BATTERY",
+  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:SOFTWARE",
   "vehicles": [
    [
     "GENESIS",
@@ -117964,9 +117964,9 @@
  },
  {
   "id": "24V340000",
-  "name": "MINI Countryman body structure recall",
+  "name": "MINI Countryman airbags recall",
   "mfr": "BMW of North America, LLC",
-  "component": "STRUCTURE:INTERIOR PANELS:DOOR",
+  "component": "AIR BAGS:SIDE/WINDOW:THORAX",
   "vehicles": [
    [
     "MINI",
@@ -122023,9 +122023,9 @@
  },
  {
   "id": "24V576000",
-  "name": "BMW 340XI electrical recall",
+  "name": "BMW 340XI engine recall",
   "mfr": "BMW of North America, LLC",
-  "component": "ELECTRICAL SYSTEM:STARTER ASSEMBLY",
+  "component": "ENGINE AND ENGINE COOLING:ENGINE:ENGINE CONTROL MODULE (ECU/ECM):SOFTWARE",
   "vehicles": [
    [
     "BMW",
@@ -124173,7 +124173,7 @@
   "id": "24V700000",
   "name": "Nissan Leaf electrical recall",
   "mfr": "Nissan North America, Inc.",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CHARGING:MODULE:SOFTWARE",
+  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:TRACTION BATTERY",
   "vehicles": [
    [
     "NISSAN",
@@ -128389,9 +128389,9 @@
  },
  {
   "id": "24V910000",
-  "name": "BMW X4 airbags recall",
+  "name": "BMW X4 body structure recall",
   "mfr": "BMW of North America, LLC",
-  "component": "AIR BAGS",
+  "component": "STRUCTURE:BODY:ROOF AND PILLARS",
   "vehicles": [
    [
     "BMW",
@@ -128519,9 +128519,9 @@
  },
  {
   "id": "24V926000",
-  "name": "Jeep Grand Cherokee fuel system recall",
+  "name": "Jeep Grand Cherokee body structure recall",
   "mfr": "Chrysler (FCA US, LLC)",
-  "component": "FUEL SYSTEM, GASOLINE",
+  "component": "STRUCTURE:FRAME AND MEMBERS",
   "vehicles": [
    [
     "JEEP",
@@ -129492,9 +129492,9 @@
  },
  {
   "id": "25V002000",
-  "name": "Tesla Model 3 electrical recall",
+  "name": "Tesla Model 3 rearview camera recall",
   "mfr": "Tesla, Inc.",
-  "component": "ELECTRICAL SYSTEM",
+  "component": "BACK OVER PREVENTION:SOFTWARE",
   "vehicles": [
    [
     "TESLA",
@@ -129770,9 +129770,9 @@
  },
  {
   "id": "25V016000",
-  "name": "Land Rover Defender rearview camera recall",
+  "name": "Land Rover Defender equipment & accessories recall",
   "mfr": "Jaguar Land Rover North America, LLC",
-  "component": "BACK OVER PREVENTION:SOFTWARE",
+  "component": "EQUIPMENT:ELECTRICAL:INFOTAINMENT:VIDEO (TOUCH)SCREEN/MONITOR/UNIT",
   "vehicles": [
    [
     "LAND ROVER",
@@ -130115,9 +130115,9 @@
  },
  {
   "id": "25V031000",
-  "name": "Acura MDX Type S electrical recall",
+  "name": "Acura MDX Type S fuel system recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "ELECTRICAL SYSTEM:SOFTWARE",
+  "component": "FUEL SYSTEM, GASOLINE:FUEL INJECTION SYSTEM",
   "vehicles": [
    [
     "ACURA",
@@ -131165,9 +131165,9 @@
  },
  {
   "id": "25V095000",
-  "name": "Ford Maverick electrical recall",
+  "name": "Ford Maverick lights recall",
   "mfr": "Ford Motor Company",
-  "component": "ELECTRICAL SYSTEM:BODY CONTROL MODULE:SOFTWARE",
+  "component": "EXTERIOR LIGHTING:TAIL LIGHTS",
   "vehicles": [
    [
     "FORD",
@@ -131480,7 +131480,7 @@
   "id": "25V104000",
   "name": "Volvo S90 visibility (wipers, mirrors, glass) recall",
   "mfr": "Volvo Car USA, LLC",
-  "component": "VISIBILITY:GLASS, SIDE/REAR",
+  "component": "VISIBILITY:WINDSHIELD",
   "vehicles": [
    [
     "VOLVO",
@@ -131820,7 +131820,7 @@
   "id": "25V125000",
   "name": "Audi Q4 E-Tron electrical recall",
   "mfr": "Volkswagen Group of America, Inc.",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:DC/DC CONVERTER",
+  "component": "ELECTRICAL SYSTEM:12V/24V/48V BATTERY",
   "vehicles": [
    [
     "AUDI",
@@ -132406,9 +132406,9 @@
  },
  {
   "id": "25V158000",
-  "name": "Ford Bronco Sport electrical recall",
+  "name": "Ford Bronco Sport transmission/drivetrain recall",
   "mfr": "Ford Motor Company",
-  "component": "ELECTRICAL SYSTEM:BODY CONTROL MODULE/BCM",
+  "component": "POWER TRAIN:AUTOMATIC TRANSMISSION:CONTROL MODULE (TCM/PCM/TECM)",
   "vehicles": [
    [
     "FORD",
@@ -137301,9 +137301,9 @@
  },
  {
   "id": "25V389000",
-  "name": "Dodge Charger EV rearview camera recall",
+  "name": "Dodge Charger EV collision avoidance recall",
   "mfr": "Chrysler (FCA US, LLC)",
-  "component": "BACK OVER PREVENTION:WARNINGS:EXTERNAL/PEDESTRIAN ALERT",
+  "component": "FORWARD COLLISION AVOIDANCE: WARNINGS:EXTERNAL/PEDESTRIAN ALERT",
   "vehicles": [
    [
     "DODGE",
@@ -143363,9 +143363,9 @@
  },
  {
   "id": "25V669000",
-  "name": "Lucid Air electrical recall",
+  "name": "Lucid Air transmission/drivetrain recall",
   "mfr": "Lucid USA, Inc.",
-  "component": "ELECTRICAL SYSTEM:PROPULSION SYSTEM:CRITICAL FASTENERS",
+  "component": "POWER TRAIN:DRIVELINE:DRIVESHAFT",
   "vehicles": [
    [
     "LUCID",
@@ -145854,9 +145854,9 @@
  },
  {
   "id": "25V787000",
-  "name": "Ford Escape brakes recall",
+  "name": "Ford Escape stability control recall",
   "mfr": "Ford Motor Company",
-  "component": "SERVICE BRAKES, HYDRAULIC:POWER ASSIST",
+  "component": "ELECTRONIC STABILITY CONTROL (ESC)",
   "vehicles": [
    [
     "FORD",
@@ -151689,9 +151689,9 @@
  },
  {
   "id": "26V112000",
-  "name": "Acura ZDX rearview camera recall",
+  "name": "Acura ZDX electrical recall",
   "mfr": "Honda (American Honda Motor Co.)",
-  "component": "BACK OVER PREVENTION:SOFTWARE",
+  "component": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
   "vehicles": [
    [
     "ACURA",
@@ -155597,9 +155597,9 @@
  },
  {
   "id": "26V255000",
-  "name": "Tesla Cybertruck wheels recall",
+  "name": "Tesla Cybertruck brakes recall",
   "mfr": "Tesla, Inc.",
-  "component": "WHEELS:LUGS/NUTS/BOLTS/STUDS",
+  "component": "SERVICE BRAKES, HYDRAULIC:FOUNDATION COMPONENTS:DISC:ROTOR",
   "vehicles": [
    [
     "TESLA",
@@ -159707,9 +159707,9 @@
  },
  {
   "id": "26V422000",
-  "name": "BMW 530I brakes recall",
+  "name": "BMW 530I stability control recall",
   "mfr": "BMW of North America, LLC",
-  "component": "SERVICE BRAKES, HYDRAULIC:POWER ASSIST:ELECTRIC:CONTROL MODULE",
+  "component": "ELECTRONIC STABILITY CONTROL (ESC)",
   "vehicles": [
    [
     "BMW",
@@ -165266,7 +165266,7 @@
   "id": "26V695000",
   "name": "BMW 530E Iperformance electrical recall",
   "mfr": "BMW of North America, LLC",
-  "component": "ELECTRICAL SYSTEM:STARTER ASSEMBLY",
+  "component": "ELECTRICAL SYSTEM:12V/24V/48V BATTERY:CABLES",
   "vehicles": [
    [
     "BMW",
@@ -167333,7 +167333,7 @@
   "id": "26V821000",
   "name": "MINI Clubman electrical recall",
   "mfr": "BMW of North America, LLC",
-  "component": "ELECTRICAL SYSTEM: INSTRUMENT CLUSTER/PANEL",
+  "component": "ELECTRICAL SYSTEM:SOFTWARE",
   "vehicles": [
    [
     "MINI",
