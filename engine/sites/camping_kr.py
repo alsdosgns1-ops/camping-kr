@@ -9,6 +9,7 @@ import math
 import os
 import pathlib
 import re
+import shutil
 import time
 import urllib.parse
 from collections import Counter, defaultdict
@@ -29,6 +30,7 @@ API = "https://apis.data.go.kr/B551011/GoCamping/basedList"
 IMAGE_API = "https://apis.data.go.kr/B551011/GoCamping/imageList"
 WEATHER_API = "https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst"
 ASSETS = pathlib.Path(__file__).parent / "camping_kr_assets"
+ROOT_FILES = pathlib.Path(__file__).parent / "camping_kr_root"  # 사이트 맨 위 주소에 그대로 나가는 파일(아이콘)
 
 # 카카오 지도 JavaScript 키: 웹페이지에 공개되는 값이며, 카카오 개발자 콘솔에 등록한 도메인에서만 동작한다
 KAKAO_JS_KEY = os.environ.get("KAKAO_JS_KEY") or "7a8b9a4e4e0d4abbb6ded8299e712555"  # campingkr.com 등록 키 (2026-12-21)
@@ -618,7 +620,7 @@ class Renderer:
         return f"""<!DOCTYPE html>
 <html lang="ko" data-kakao="{esc(KAKAO_JS_KEY)}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>{esc(title)} | {SITE_NAME}</title><meta name="description" content="{esc(desc)}">{robots}{VERIFY_META}
-<link rel="canonical" href="{esc(url)}">{og}<meta name="theme-color" content="#1F3A2E">
+<link rel="canonical" href="{esc(url)}">{og}{core.ICON_LINKS}<meta name="theme-color" content="#1F3A2E">
 <link rel="preconnect" href="https://wsrv.nl"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=IBM+Plex+Sans+KR:wght@400;600&display=swap"><link rel="stylesheet" href="/assets/style.css?v={ASSET_VERSION}">
 <script>function imgErr(e){{if(e.dataset.o&&!e.dataset.f){{e.dataset.f=1;e.src=e.dataset.o}}else{{e.remove()}}}}</script>
 <script src="/assets/app.js?v={ASSET_VERSION}" defer></script>{ld}</head>
@@ -1270,6 +1272,7 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
     (out_dir / "assets").mkdir(parents=True, exist_ok=True)
     for f in ASSETS.iterdir():
         (out_dir / "assets" / f.name).write_bytes(f.read_bytes())
+    shutil.copytree(ROOT_FILES, out_dir, dirs_exist_ok=True)
 
     by_do = defaultdict(list)
     for c in items:
@@ -1428,5 +1431,5 @@ def build(items, out_dir, base_url, coupang_url="", sample=False, extras=None):
                  f'<span class="muted">{n_places:,}곳</span></a></p>')
     emit("", "전국 캠핑장 지역·조건·지도로 찾기",
          f"전국 캠핑장 {len(items):,}곳을 지도·지역·도시 근교·조건·계절 테마별로 찾습니다. 정보는 매일 공공데이터로 갱신합니다.",
-         body, image=_first_image(picks))
+         body)  # 공유 이미지는 특정 캠핑장 사진이 아니라 사이트 대표 이미지
     return rels

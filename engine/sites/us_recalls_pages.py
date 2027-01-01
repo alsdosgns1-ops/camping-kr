@@ -14,10 +14,11 @@ import shutil
 from collections import Counter, defaultdict
 from datetime import date, timedelta
 
-from engine.core import esc, write_page
+from engine.core import ICON_LINKS, esc, write_page
 from engine.sites import us_recalls_text as T
 
 ASSETS = pathlib.Path(__file__).parent / "us_recalls_assets"
+ROOT_FILES = pathlib.Path(__file__).parent / "us_recalls_root"  # 사이트 맨 위 주소에 그대로 나가는 파일(아이콘)
 SITE_NAME = "Car Recall Lookup"
 NHTSA_URL = "https://www.nhtsa.gov/recalls"
 HOTLINE = "1-888-327-4236"
@@ -319,7 +320,10 @@ class Layout:
         og = (f'<meta property="og:type" content="website"><meta property="og:site_name" content="{SITE_NAME}">'
               f'<meta property="og:title" content="{esc(title.rsplit(" | ", 1)[0])}">'
               f'<meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{esc(canon)}">'
-              '<meta name="twitter:card" content="summary">')
+              f'<meta property="og:image" content="{esc(self.base)}/assets/og.png">'  # 원본은 tools/og_image_recalls.html
+              '<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">'
+              f'<meta property="og:image:alt" content="{SITE_NAME}">'
+              '<meta name="twitter:card" content="summary_large_image">')
         trail = [("Home", "")] + list(crumbs)
         nav = " <span aria-hidden=true>›</span> ".join(
             f'<a href="/{r}">{esc(n)}</a>' if i < len(trail) - 1 else f'<span aria-current="page">{esc(n)}</span>'
@@ -339,7 +343,7 @@ class Layout:
             '<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width, initial-scale=1">'
             f"<title>{esc(title)}</title><meta name=\"description\" content=\"{esc(desc)}\">"
-            f'<link rel="canonical" href="{esc(canon)}">{og}{robots}'
+            f'<link rel="canonical" href="{esc(canon)}">{og}{robots}{ICON_LINKS}'
             f'<link rel="stylesheet" href="/assets/style.css?v={self.ver}">'
             f'<script type="application/ld+json">{ld}</script>'
             f'<script src="/assets/find.js?v={self.ver}" defer></script></head><body>'
@@ -1115,4 +1119,5 @@ def build_site(items, out_dir, base_url, sample=False, home_extra=""):
     for ms, m in tr.items():
         (out_dir / "vin" / f"{ms}.json").write_text(json.dumps(vin_json(m), separators=(",", ":")), "utf-8")
     shutil.copytree(ASSETS, out_dir / "assets", dirs_exist_ok=True)
+    shutil.copytree(ROOT_FILES, out_dir, dirs_exist_ok=True)
     return [rel for rel, _ in pages]

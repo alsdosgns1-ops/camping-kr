@@ -127,6 +127,12 @@ def write_page(out_dir, rel, content):
     path.write_text(content, "utf-8")
 
 
+# <site>_root 폴더의 아이콘. 구글 검색 결과와 브라우저 탭, 아이폰 홈 화면에 쓰인다 (원본 favicon.svg, tools/make_images.py)
+ICON_LINKS = ('<link rel="icon" href="/favicon.ico" sizes="48x48">'
+              '<link rel="icon" href="/favicon.svg" type="image/svg+xml">'
+              '<link rel="apple-touch-icon" href="/apple-touch-icon.png">')
+
+
 def url_of(base_url, rel):
     return base_url.rstrip("/") + "/" + urllib.parse.quote(rel)
 
