@@ -776,6 +776,15 @@ def _pet_section(c, ds, extras):
     return body
 
 
+def _intro_texts(c):
+    """소개에 보여 줄 글: 특징과 소개글. 한쪽이 다른 쪽에 그대로 들어 있으면 긴 쪽만 쓴다."""
+    feature, desc = c["feature"], c["desc"]
+    f, d = (re.sub(r"\W+", "", s) for s in (feature, desc))
+    if f in d:
+        return [desc] if desc else []
+    return [feature] if d in f else [feature, desc]
+
+
 def _detail(c, do, ds, camps, extras):
     near = sorted(((d, o) for o in camps if o is not c for d in [_dist_km(c, o)] if d is not None),
                   key=lambda t: t[0])[:6]
@@ -845,8 +854,9 @@ def _detail(c, do, ds, camps, extras):
     if chips:
         body += f'<section class="c"><h2>시설과 즐길 거리</h2>{chips}</section>'
 
-    if c["feature"] or c["desc"]:
-        body += (f'<section class="c"><h2>소개</h2><p class="pre">{esc(c["feature"] or c["desc"])}</p>'
+    intro = "".join(f'<p class="pre">{esc(s)}</p>' for s in _intro_texts(c))
+    if intro:
+        body += (f'<section class="c"><h2>소개</h2>{intro}'
                  f'<p class="muted">출처: 고캠핑</p></section>')
     knps = (extras.get("_knps_by_camp") or {}).get(c["id"])
     if knps:

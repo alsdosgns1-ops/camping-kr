@@ -589,3 +589,33 @@ class CampingUsabilityTest(unittest.TestCase):
         facts = html.split('class="facts">')[1].split("</table>")[0]
         self.assertIn('href="tel:', facts)
         self.assertIn('class="copy lnk" data-copy=', facts)
+
+
+class DetailIntroTest(unittest.TestCase):
+    """상세 페이지 '소개': 특징(featureNm)과 소개글(intro)이 둘 다 있으면 둘 다 보여 준다."""
+
+    def intro(self, feature, desc):
+        its = items()
+        its[0].update(feature=feature, desc=desc)
+        with tempfile.TemporaryDirectory() as d:
+            site.build(its, pathlib.Path(d), "https://x.pages.dev")
+            html = (pathlib.Path(d) / "camp" / its[0]["id"] / "index.html").read_text("utf-8")
+        parts = html.split("<h2>소개</h2>")
+        return re.findall(r'<p class="pre">(.*?)</p>', parts[1].split("</section>")[0], re.S) if len(parts) > 1 else None
+
+    def test_shows_both_texts(self):
+        self.assertEqual(self.intro("매주 화요일 휴무", "잣나무 숲속에 있는 야영장이다."),
+                         ["매주 화요일 휴무", "잣나무 숲속에 있는 야영장이다."])
+
+    def test_single_text(self):
+        self.assertEqual(self.intro("동물 모양 카라반", ""), ["동물 모양 카라반"])
+        self.assertEqual(self.intro("", "잣나무 숲속에 있는 야영장이다."), ["잣나무 숲속에 있는 야영장이다."])
+
+    def test_no_section_without_text(self):
+        self.assertIsNone(self.intro("", ""))
+
+    def test_repeated_text_shown_once(self):  # 띄어쓰기·문장부호만 다른 반복도 한 번만
+        long = "계곡 옆 캠핑장! 여름에 시원하다."
+        self.assertEqual(self.intro("계곡옆 캠핑장", long), [long])
+        self.assertEqual(self.intro(long, "계곡옆 캠핑장"), [long])
+        self.assertEqual(self.intro(long, long), [long])
