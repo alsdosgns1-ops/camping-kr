@@ -9047,89 +9047,6 @@
   "safety": {}
  },
  {
-  "id": "100284",
-  "name": "꽃댕이오토캠핑장",
-  "intro": "",
-  "desc": "계곡에 자리한 자연친화적 캠핑장  꽃댕이오토캠핑장은 충북 제천시 백운면에 자리 잡고 있다. 산으로 둘러싸여 있을 뿐만 아니라 계곡이 캠핑장 내에 있어 한여름 무더위를 날리며 캠핑을 즐기기 좋다. 캠핑장에는 파쇄석으로 이루어진 오토캠핑 사이트 15면이 마련되어 있다. 날찍한 크기라서 대형 텐트를 설치하는 데 무리가 없다. 카라반과 트레일러는 평일에만 출입할 수 있다. 관리소에서는 릴선과 화로대를 대여해준다.",
-  "feature": "",
-  "do": "충청북도",
-  "sigungu": "제천시",
-  "addr": "충북 제천시 백운면 화당로2길 176",
-  "lat": 37.185234,
-  "lng": 127.9920708,
-  "tel": "",
-  "homepage": "https://www.instagram.com/flowerdaeng_camp",
-  "resve_url": "https://map.naver.com/p/entry/place/1882794219?entry=plt&c=9.01,0,0,0,dh&isCorrectAnswer=true",
-  "resve": [
-   "온라인실시간예약"
-  ],
-  "image": "https://gocamping.or.kr/upload/camp/100284/thumb/thumb_720_3221N3re3gsrKz8peXtD5I89.jpg",
-  "types": [
-   "일반야영장"
-  ],
-  "env": [
-   "숲",
-   "계곡"
-  ],
-  "facilities": [
-   "전기",
-   "무선인터넷",
-   "장작판매",
-   "온수",
-   "트렘폴린",
-   "물놀이장",
-   "놀이터",
-   "운동시설",
-   "마트.편의점"
-  ],
-  "extra": "펜션",
-  "play": [
-   "계곡 물놀이",
-   "산책로"
-  ],
-  "themes": [
-   "봄꽃여행",
-   "여름물놀이",
-   "가을단풍명소",
-   "겨울눈꽃명소",
-   "걷기길"
-  ],
-  "pets": "가능(소형견)",
-  "season": "봄,여름,가을,겨울",
-  "days": "평일+주말",
-  "sites": {
-   "자동차": 15
-  },
-  "bottom": {
-   "파쇄석": 15
-  },
-  "toilets": 2,
-  "showers": 2,
-  "brazier": "개별",
-  "equip": [
-   "릴선",
-   "화로대"
-  ],
-  "program": "",
-  "glamp_inner": [],
-  "carav_inner": [],
-  "trailer": true,
-  "carav_ok": false,
-  "direction": "",
-  "modified": "2024-04-19",
-  "fdiv": "민간",
-  "status": "운영",
-  "hvof": [
-   "",
-   ""
-  ],
-  "spacing": 0,
-  "insured": true,
-  "safety": {
-   "소화기": 8
-  }
- },
- {
   "id": "100285",
   "name": "한산도 충무공교실 야영장",
   "intro": "",
@@ -135091,56 +135008,6 @@
   "safety": {}
  },
  {
-  "id": "102420",
-  "name": "장흥 캠핑 스테이",
-  "intro": "",
-  "desc": "",
-  "feature": "",
-  "do": "전남광주통합특별시",
-  "sigungu": "장흥군",
-  "addr": "전남광주통합특별시 장흥군 장흥읍 장흥로 98",
-  "lat": 34.6866758309615,
-  "lng": 126.912387316609,
-  "tel": "",
-  "homepage": "",
-  "resve_url": "",
-  "resve": [],
-  "image": "",
-  "types": [
-   "일반야영장"
-  ],
-  "env": [],
-  "facilities": [],
-  "extra": "",
-  "play": [],
-  "themes": [],
-  "pets": "",
-  "season": "",
-  "days": "",
-  "sites": {},
-  "bottom": {},
-  "toilets": 0,
-  "showers": 0,
-  "brazier": "",
-  "equip": [],
-  "program": "",
-  "glamp_inner": [],
-  "carav_inner": [],
-  "trailer": false,
-  "carav_ok": false,
-  "direction": "",
-  "modified": "2026-12-28",
-  "fdiv": "",
-  "status": "운영",
-  "hvof": [
-   "",
-   ""
-  ],
-  "spacing": 0,
-  "insured": true,
-  "safety": {}
- },
- {
   "id": "102421",
   "name": "명월숲 캠프",
   "intro": "",
@@ -135180,6 +135047,106 @@
   "carav_ok": false,
   "direction": "",
   "modified": "2026-12-30",
+  "fdiv": "",
+  "status": "운영",
+  "hvof": [
+   "",
+   ""
+  ],
+  "spacing": 0,
+  "insured": true,
+  "safety": {}
+ },
+ {
+  "id": "102422",
+  "name": "동반 84 글램핑",
+  "intro": "",
+  "desc": "",
+  "feature": "",
+  "do": "경기도",
+  "sigungu": "가평군",
+  "addr": "경기도 가평군 가평읍 태봉두밀로596번길 88",
+  "lat": 37.8109932026299,
+  "lng": 127.429858789874,
+  "tel": "",
+  "homepage": "",
+  "resve_url": "",
+  "resve": [],
+  "image": "",
+  "types": [
+   "일반야영장"
+  ],
+  "env": [],
+  "facilities": [],
+  "extra": "",
+  "play": [],
+  "themes": [],
+  "pets": "",
+  "season": "",
+  "days": "",
+  "sites": {},
+  "bottom": {},
+  "toilets": 0,
+  "showers": 0,
+  "brazier": "",
+  "equip": [],
+  "program": "",
+  "glamp_inner": [],
+  "carav_inner": [],
+  "trailer": false,
+  "carav_ok": false,
+  "direction": "",
+  "modified": "2026-12-31",
+  "fdiv": "",
+  "status": "운영",
+  "hvof": [
+   "",
+   ""
+  ],
+  "spacing": 0,
+  "insured": true,
+  "safety": {}
+ },
+ {
+  "id": "102423",
+  "name": "사유의 섬",
+  "intro": "",
+  "desc": "",
+  "feature": "",
+  "do": "인천광역시",
+  "sigungu": "옹진군",
+  "addr": "인천광역시 옹진군 영흥면 선재로95번길 275",
+  "lat": 37.2329516803612,
+  "lng": 126.517383056247,
+  "tel": "",
+  "homepage": "",
+  "resve_url": "",
+  "resve": [],
+  "image": "",
+  "types": [
+   "일반야영장"
+  ],
+  "env": [],
+  "facilities": [],
+  "extra": "",
+  "play": [],
+  "themes": [],
+  "pets": "",
+  "season": "",
+  "days": "",
+  "sites": {},
+  "bottom": {},
+  "toilets": 0,
+  "showers": 0,
+  "brazier": "",
+  "equip": [],
+  "program": "",
+  "glamp_inner": [],
+  "carav_inner": [],
+  "trailer": false,
+  "carav_ok": false,
+  "direction": "",
+  "modified": "2026-12-31",
   "fdiv": "",
   "status": "운영",
   "hvof": [
@@ -173457,73 +173424,6 @@
   "safety": {}
  },
  {
-  "id": "3587",
-  "name": "횡성군 병지방 오토캠핑장",
-  "intro": "병지방 계곡에 위치한 대형 공공 캠핑장",
-  "desc": "병지방 계곡의 상류에 위치한 병지방 오토캠핑장은 계곡을 따라 길게 조성되어 있다. 산뒷골 37면, 양지말 56면, 당거리 26명등 종합 119면의 캠핑 사이트를 보유한 대형 캠핑장으로 횡성군에서 조성, 위틱운영하고 있다.  샤워장,화장실. 쉼터, 음수대. 물놀이 공원, 체육시성들 다양한 편의시설을 골고루 갖추고 있을 뿐 아니라. 캠핑장내 산책로와 공터에 동물조형물과 캐릭터 벤치를 설해 놓았다. 어린이를 동반한 가족 캠퍼들을 위한 배려다. 이외에도 소나무가 있는 공간에 거울 기둥을 설치해 토포존 역할을 하도록 했으며, 정자옆에는 연못 트릭아트를 그려 시각적 재미를 주고 있다.    캠핑장이 있는 병지방 계곡은 6km에 걸쳐 맑은 물이 흐르고, 바로 옆으로 어답산 등산로가 있어 다양한 아웃도어 여행을 즐길 수 있다.",
-  "feature": "",
-  "do": "강원특별자치도",
-  "sigungu": "횡성군",
-  "addr": "강원특별자치도 횡성군 갑천면 어답산로 516",
-  "lat": 37.5938099833113,
-  "lng": 128.057518715625,
-  "tel": "033-343-7639",
-  "homepage": "http://병지방오토캠핑장.kr",
-  "resve_url": "http://병지방오토캠핑장.kr",
-  "resve": [
-   "온라인실시간예약"
-  ],
-  "image": "https://gocamping.or.kr/upload/camp/3587/thumb/thumb_720_6235D673pE9ZI00TTPE2eCQL.jpg",
-  "types": [
-   "일반야영장"
-  ],
-  "env": [],
-  "facilities": [
-   "전기",
-   "무선인터넷",
-   "온수",
-   "놀이터",
-   "운동시설"
-  ],
-  "extra": "",
-  "play": [
-   "계곡 물놀이",
-   "산책로"
-  ],
-  "themes": [
-   "여름물놀이"
-  ],
-  "pets": "가능",
-  "season": "봄,여름,가을",
-  "days": "평일+주말",
-  "sites": {
-   "일반": 119
-  },
-  "bottom": {
-   "데크": 119
-  },
-  "toilets": 0,
-  "showers": 0,
-  "brazier": "개별",
-  "equip": [],
-  "program": "",
-  "glamp_inner": [],
-  "carav_inner": [],
-  "trailer": false,
-  "carav_ok": false,
-  "direction": "",
-  "modified": "2026-06-17",
-  "fdiv": "민간",
-  "status": "운영",
-  "hvof": [
-   "",
-   ""
-  ],
-  "spacing": 0,
-  "insured": true,
-  "safety": {}
- },
- {
   "id": "3588",
   "name": "횡성산울림오토캠핑장",
   "intro": "신대계곡에 위치한 가족 ,커플 깨끗하고 조용한 캠핑장",
@@ -187172,7 +187072,7 @@
   "trailer": false,
   "carav_ok": false,
   "direction": "",
-  "modified": "2026-12-29",
+  "modified": "2026-12-31",
   "fdiv": "민간",
   "status": "운영",
   "hvof": [
@@ -207335,18 +207235,17 @@
   "do": "경상북도",
   "sigungu": "예천군",
   "addr": "경상북도 예천군 풍양면 삼강리길 47-14",
-  "lat": 36.5643444,
-  "lng": 128.3007398,
+  "lat": 36.5643444091036,
+  "lng": 128.300739830431,
   "tel": "054-652-5554",
-  "homepage": "http://삼강나루캠핑장.kr",
+  "homepage": "https://samgangnaru.kr/",
   "resve_url": "https://booking.ddnayo.com/booking-calendar-status?accommodationId=13543",
   "resve": [
    "온라인실시간예약"
   ],
   "image": "https://gocamping.or.kr/upload/camp/7956/thumb/thumb_720_4250nyN0II6YuhOWbQOm6WCs.jpg",
   "types": [
-   "일반야영장",
-   "카라반"
+   "자동차야영장"
   ],
   "env": [
    "강"
@@ -207356,12 +207255,14 @@
    "무선인터넷",
    "장작판매",
    "온수",
+   "트렘폴린",
    "물놀이장",
+   "놀이터",
    "산책로",
    "운동장",
    "마트.편의점"
   ],
-  "extra": "",
+  "extra": "바베큐 / 세척실 / 바닥분수",
   "play": [
    "산책로",
    "운동장",
@@ -207369,6 +207270,8 @@
    "강/물놀이"
   ],
   "themes": [
+   "수상레저",
+   "여름물놀이",
    "걷기길"
   ],
   "pets": "가능(소형견)",
@@ -207397,10 +207300,10 @@
    "취사도구"
   ],
   "carav_inner": [],
-  "trailer": true,
-  "carav_ok": true,
+  "trailer": false,
+  "carav_ok": false,
   "direction": "경북 예천군 풍양면 삼강리114",
-  "modified": "2026-01-14",
+  "modified": "2026-12-31",
   "fdiv": "민간",
   "status": "운영",
   "hvof": [
